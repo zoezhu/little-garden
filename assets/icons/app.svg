@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" role="img" aria-label="一小株，五瓣连体小花">
+  <title>一小株 · 连体小花 · 几何精修</title>
+  <desc>Five identical circular petal arcs spaced at 72 degrees, joined by tangent quadratic fillets. Exact concentric center, smooth connected stem and single leaf. Original warm botanical palette.</desc>
+  <rect width="1024" height="1024" fill="#F6F1E4"/>
+  <path id="stem-and-leaf" fill="#849071" d="M 197 655 Q 195.34 645.34 204 644 C 325 625 425 678 450 782 C 456 806.96 461 814.87 480 800 C 526 764 551 699 551 621 L 615 621 C 615 757 562 861 477 875 C 342 897.235294 219 783 197 655 Z"/>
+  <path id="five-identical-petals" fill="#E8C776" d="M 442.24919 245.33537 A 118 118 0 0 1 677.75081 245.33537 Q 678.38373 255.05878 687.82682 252.65602 A 118 118 0 0 1 760.60083 476.63137 Q 751.54889 480.23801 756.75213 488.47643 A 118 118 0 0 1 566.22732 626.90081 Q 560.00000 619.40643 553.77268 626.90081 A 118 118 0 0 1 363.24787 488.47643 Q 368.45111 480.23801 359.39917 476.63137 A 118 118 0 0 1 432.17318 252.65602 Q 441.61627 255.05878 442.24919 245.33537 Z"/>
+  <circle id="concentric-center" cx="560" cy="418" r="57" fill="#B89555"/>
+</svg>

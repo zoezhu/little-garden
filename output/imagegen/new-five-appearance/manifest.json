@@ -1,0 +1,54 @@
+{
+  "status": "appearance-review",
+  "stages": [
+    "幼苗",
+    "花苞",
+    "盛开"
+  ],
+  "mode": "built-in image_gen",
+  "assets": [
+    {
+      "id": "oxalis-triangularis",
+      "file": "oxalis-triangularis-stages.png",
+      "source": "/Users/zz/.codex/generated_images/01a19b49-7314-7661-a42e-757f7efea98c/exec-4b7a6a05-2e97-440d-9d82-9f435ef17bcb.png",
+      "sha256": "a1ed8f7948af16c969afff3a07e9a7f7b0671f814f6cc17a77df07090034b528"
+    },
+    {
+      "id": "convallaria-majalis",
+      "file": "convallaria-majalis-stages.png",
+      "source": "/Users/zz/.codex/generated_images/01a19b49-7314-7661-a42e-757f7efea98c/exec-727d6437-f9da-4276-90d5-07f0f8636db7.png",
+      "sha256": "14768e354b57a7c471ff2494988448d6984a3318fbb2dc86d910785a6adafa1e"
+    },
+    {
+      "id": "albuca-spiralis",
+      "file": "albuca-spiralis-stages.png",
+      "source": "/Users/zz/.codex/generated_images/01a19b49-7314-7661-a42e-757f7efea98c/exec-1c4bec89-9e4c-41ff-8d83-d897db924bd6.png",
+      "sha256": "c9e12afdbe55d35fc4d5f5ed7f747a1c28b350a85dc299fe7d27f977d5594ebf"
+    },
+    {
+      "id": "lithops-lesliei",
+      "file": "lithops-lesliei-stages-v2.png",
+      "source": "/Users/zz/.codex/generated_images/01a19b49-7314-7661-a42e-757f7efea98c/exec-94656277-6d01-481c-93ff-8e7d0923259a.png",
+      "sha256": "4ececcd5d0de818e1d6e107a316dcdb511564a570cea0f9ce906c830a45a571b"
+    },
+    {
+      "id": "mimosa-pudica",
+      "file": "mimosa-pudica-stages.png",
+      "source": "/Users/zz/.codex/generated_images/01a19b49-7314-7661-a42e-757f7efea98c/exec-df18c2bb-ac1b-49b3-8589-888db4b2da11.png",
+      "sha256": "102f99d18e617204a2385ed8bca1e24c10140f77a9079ad29261b626aa2acd7c"
+    }
+  ],
+  "botanicalReferences": {
+    "oxalis-triangularis": "https://plants.ces.ncsu.edu/plants/oxalis-triangularis/",
+    "convallaria-majalis": "https://www.rhs.org.uk/plants/4327/convallaria-majalis/details",
+    "albuca-spiralis": "https://www.sanbi.org/wp-content/uploads/2024/05/2011_FPA62.pdf",
+    "lithops-lesliei": "https://www.rhs.org.uk/plants/10367/lithops-lesliei/details",
+    "mimosa-pudica": "https://www.rhs.org.uk/plants/21000/mimosa-pudica/details"
+  },
+  "review": {
+    "images": 5,
+    "stages": 15,
+    "visualCheck": "reviewed all five stage sheets; corrected Lithops to dense narrow flower petals",
+    "integration": "appearance design only"
+  }
+}

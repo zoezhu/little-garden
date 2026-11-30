@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self';"
+    />
+    <title>一小株 · 整株原画动画</title>
+    <link rel="stylesheet" href="./cosmos-bloom.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <p class="eyebrow">C O S M O S</p>
+        <h1>像一株花那样，慢慢舒展</h1>
+        <p class="intro">波斯菊 · 整株原画动作样稿</p>
+      </header>
+      <section class="scenes" aria-label="波斯菊动作预览">
+        <article class="scene closeup">
+          <div class="plant-wrap">
+            <p class="bubble">慢慢伸个懒腰，放松一下。</p>
+            <canvas
+              id="large-plant"
+              width="640"
+              height="640"
+              aria-label="放大的波斯菊动画"
+            ></canvas>
+          </div>
+          <p class="scale-label">放大看动作</p>
+        </article>
+        <article class="scene desktop">
+          <div class="plant-wrap">
+            <p class="bubble">慢慢伸个懒腰，放松一下。</p>
+            <canvas
+              id="small-plant"
+              width="320"
+              height="320"
+              aria-label="桌面大小的波斯菊动画"
+            ></canvas>
+          </div>
+          <p class="scale-label">桌面大小 · 160 px</p>
+        </article>
+      </section>
+      <footer>
+        <p id="status" role="status">正在准备小花……</p>
+        <div class="controls">
+          <button id="replay" type="button" disabled>再看一遍</button>
+          <button id="pause" type="button" disabled>暂停</button>
+        </div>
+      </footer>
+    </main>
+    <script type="module" src="./cosmos-bloom.js"></script>
+  </body>
+</html>

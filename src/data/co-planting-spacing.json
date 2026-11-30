@@ -1,0 +1,7 @@
+{
+  "default": 55,
+  "min": 25,
+  "max": 160,
+  "step": 5,
+  "reference": 100
+}

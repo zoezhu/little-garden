@@ -1,0 +1,261 @@
+{
+  "passed": true,
+  "originalPixelsPreserved": true,
+  "images": [
+    {
+      "file": "saussurea-laniceps/seedling.png",
+      "width": 1254,
+      "height": 1254,
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        255
+      ],
+      "visibleBoundsAtAlpha12": [
+        187,
+        675,
+        1118,
+        1212
+      ],
+      "transparentCorners": true
+    },
+    {
+      "file": "saussurea-laniceps/bud.png",
+      "width": 1254,
+      "height": 1254,
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        255
+      ],
+      "visibleBoundsAtAlpha12": [
+        59,
+        599,
+        1202,
+        1220
+      ],
+      "transparentCorners": true
+    },
+    {
+      "file": "saussurea-laniceps/bloom.png",
+      "width": 1254,
+      "height": 1254,
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        255
+      ],
+      "visibleBoundsAtAlpha12": [
+        99,
+        525,
+        1183,
+        1213
+      ],
+      "transparentCorners": true
+    },
+    {
+      "file": "rheum-nobile/seedling.png",
+      "width": 1254,
+      "height": 1254,
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        255
+      ],
+      "visibleBoundsAtAlpha12": [
+        110,
+        684,
+        1175,
+        1235
+      ],
+      "transparentCorners": true
+    },
+    {
+      "file": "rheum-nobile/bud.png",
+      "width": 1254,
+      "height": 1254,
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        255
+      ],
+      "visibleBoundsAtAlpha12": [
+        84,
+        361,
+        1190,
+        1218
+      ],
+      "transparentCorners": true
+    },
+    {
+      "file": "rheum-nobile/bloom.png",
+      "width": 1254,
+      "height": 1254,
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        255
+      ],
+      "visibleBoundsAtAlpha12": [
+        86,
+        26,
+        1188,
+        1234
+      ],
+      "transparentCorners": true
+    },
+    {
+      "file": "meconopsis-grandis/seedling.png",
+      "width": 1254,
+      "height": 1254,
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        255
+      ],
+      "visibleBoundsAtAlpha12": [
+        290,
+        648,
+        1053,
+        1222
+      ],
+      "transparentCorners": true
+    },
+    {
+      "file": "meconopsis-grandis/bud.png",
+      "width": 1254,
+      "height": 1254,
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        255
+      ],
+      "visibleBoundsAtAlpha12": [
+        287,
+        344,
+        1043,
+        1222
+      ],
+      "transparentCorners": true
+    },
+    {
+      "file": "meconopsis-grandis/bloom.png",
+      "width": 1254,
+      "height": 1254,
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        255
+      ],
+      "visibleBoundsAtAlpha12": [
+        279,
+        60,
+        1042,
+        1220
+      ],
+      "transparentCorners": true
+    },
+    {
+      "file": "androsace-tapete/seedling.png",
+      "width": 1254,
+      "height": 1254,
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        255
+      ],
+      "visibleBoundsAtAlpha12": [
+        56,
+        754,
+        1208,
+        1182
+      ],
+      "transparentCorners": true
+    },
+    {
+      "file": "androsace-tapete/bud.png",
+      "width": 1254,
+      "height": 1254,
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        255
+      ],
+      "visibleBoundsAtAlpha12": [
+        58,
+        607,
+        1206,
+        1179
+      ],
+      "transparentCorners": true
+    },
+    {
+      "file": "androsace-tapete/bloom.png",
+      "width": 1254,
+      "height": 1254,
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        255
+      ],
+      "visibleBoundsAtAlpha12": [
+        59,
+        550,
+        1206,
+        1178
+      ],
+      "transparentCorners": true
+    },
+    {
+      "file": "gentiana-sino-ornata/seedling.png",
+      "width": 1254,
+      "height": 1254,
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        255
+      ],
+      "visibleBoundsAtAlpha12": [
+        237,
+        684,
+        1041,
+        1204
+      ],
+      "transparentCorners": true
+    },
+    {
+      "file": "gentiana-sino-ornata/bud.png",
+      "width": 1254,
+      "height": 1254,
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        255
+      ],
+      "visibleBoundsAtAlpha12": [
+        238,
+        295,
+        1062,
+        1202
+      ],
+      "transparentCorners": true
+    },
+    {
+      "file": "gentiana-sino-ornata/bloom.png",
+      "width": 1254,
+      "height": 1254,
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        255
+      ],
+      "visibleBoundsAtAlpha12": [
+        176,
+        104,
+        1162,
+        1201
+      ],
+      "transparentCorners": true
+    }
+  ]
+}

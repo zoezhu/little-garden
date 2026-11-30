@@ -1,0 +1,81 @@
+{
+  "width": 1360,
+  "height": 2100,
+  "images": [
+    {
+      "file": "saussurea-laniceps/seedling.png",
+      "width": 1254,
+      "height": 1254
+    },
+    {
+      "file": "saussurea-laniceps/bud.png",
+      "width": 1254,
+      "height": 1254
+    },
+    {
+      "file": "saussurea-laniceps/bloom.png",
+      "width": 1254,
+      "height": 1254
+    },
+    {
+      "file": "rheum-nobile/seedling.png",
+      "width": 1254,
+      "height": 1254
+    },
+    {
+      "file": "rheum-nobile/bud.png",
+      "width": 1254,
+      "height": 1254
+    },
+    {
+      "file": "rheum-nobile/bloom.png",
+      "width": 1254,
+      "height": 1254
+    },
+    {
+      "file": "meconopsis-grandis/seedling.png",
+      "width": 1254,
+      "height": 1254
+    },
+    {
+      "file": "meconopsis-grandis/bud.png",
+      "width": 1254,
+      "height": 1254
+    },
+    {
+      "file": "meconopsis-grandis/bloom.png",
+      "width": 1254,
+      "height": 1254
+    },
+    {
+      "file": "androsace-tapete/seedling.png",
+      "width": 1254,
+      "height": 1254
+    },
+    {
+      "file": "androsace-tapete/bud.png",
+      "width": 1254,
+      "height": 1254
+    },
+    {
+      "file": "androsace-tapete/bloom.png",
+      "width": 1254,
+      "height": 1254
+    },
+    {
+      "file": "gentiana-sino-ornata/seedling.png",
+      "width": 1254,
+      "height": 1254
+    },
+    {
+      "file": "gentiana-sino-ornata/bud.png",
+      "width": 1254,
+      "height": 1254
+    },
+    {
+      "file": "gentiana-sino-ornata/bloom.png",
+      "width": 1254,
+      "height": 1254
+    }
+  ]
+}

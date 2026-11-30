@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self'"
+    />
+    <title>一小株</title>
+    <link rel="stylesheet" href="./desktop-flower.css" />
+  </head>
+  <body>
+    <div id="note" role="status" aria-atomic="true">
+      <span id="note-name" hidden></span><span id="note-text" hidden></span>
+    </div>
+    <canvas
+      id="plant"
+      width="560"
+      height="720"
+      aria-label="桌面小花，双击打招呼，拖动调整位置，右键打开菜单"
+    ></canvas>
+    <div id="root-hint" hidden></div>
+    <div id="co-plant-hint" role="status" hidden>松手合栽</div>
+    <script type="module" src="./desktop-flower.js"></script>
+  </body>
+</html>

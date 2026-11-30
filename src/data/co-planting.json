@@ -1,0 +1,162 @@
+{
+  "sunflower": {
+    "heightCm": [80, 200],
+    "habit": "upright",
+    "spread": 0.7,
+    "variation": 0.14,
+    "sourceUrl": "https://w3.biosci.utexas.edu/prc/K12/pdf/Helianthus%20annuus",
+    "calibration": "直立单头园艺外形；采用常见株高段，不使用五米的物种极值。"
+  },
+  "tulip": {
+    "heightCm": [30, 50],
+    "habit": "upright",
+    "spread": 0.58,
+    "variation": 0.13,
+    "sourceUrl": "https://www.rhs.org.uk/plants/18512/tulipa-gesneriana/details",
+    "calibration": "园艺郁金香单花茎；从资料10–50厘米范围选取画稿所示高秆部分。"
+  },
+  "daisy": {
+    "heightCm": [5, 15],
+    "habit": "upright",
+    "spread": 0.7,
+    "variation": 0.12,
+    "sourceUrl": "https://ahdb.org.uk/knowledge-library/distribution-and-biology-of-daisy-in-the-uk",
+    "calibration": "Bellis perennis低矮花茎；不套用高大的滨菊株高。"
+  },
+  "rose": {
+    "heightCm": [15, 30],
+    "habit": "bushy",
+    "spread": 0.72,
+    "variation": 0.12,
+    "sourceUrl": "https://www.rhs.org.uk/plants/roses/small-bush/pruning-guide",
+    "calibration": "微型月季画稿，以约25厘米微型株为中心校准，不使用攀援月季高度。"
+  },
+  "hydrangea": {
+    "heightCm": [60, 90],
+    "habit": "bushy",
+    "spread": 1.05,
+    "variation": 0.11,
+    "sourceUrl": "https://plants.ces.ncsu.edu/plants/hydrangea-macrophylla/",
+    "calibration": "紧凑盆栽绣球外形，参考资料中Pia等2–3英尺矮生类型；不声称画稿为该栽培品种。"
+  },
+  "lavender": {
+    "heightCm": [30, 60],
+    "habit": "bushy",
+    "spread": 0.83,
+    "variation": 0.12,
+    "sourceUrl": "https://plants.ces.ncsu.edu/plants/lavandula-angustifolia/",
+    "calibration": "狭叶薰衣草约1–2英尺花期株高，保留分枝丛生轮廓。"
+  },
+  "daffodil": {
+    "heightCm": [30, 45],
+    "habit": "upright",
+    "spread": 0.66,
+    "variation": 0.13,
+    "sourceUrl": "https://plants.ces.ncsu.edu/plants/narcissus-pseudonarcissus/",
+    "calibration": "喇叭型洋水仙约1–1.5英尺花期株高。"
+  },
+  "pansy": {
+    "heightCm": [10, 23],
+    "habit": "bushy",
+    "spread": 0.85,
+    "variation": 0.12,
+    "sourceUrl": "https://plants.ces.ncsu.edu/plants/viola-x-wittrockiana/",
+    "calibration": "园艺三色堇4–9英寸株高，保持低矮叶丛。"
+  },
+  "marigold": {
+    "heightCm": [15, 30],
+    "habit": "bushy",
+    "spread": 0.82,
+    "variation": 0.12,
+    "sourceUrl": "https://plants.ces.ncsu.edu/plants/tagetes-patula/",
+    "calibration": "矮生法国万寿菊6–12英寸，非高秆非洲万寿菊。"
+  },
+  "cosmos": {
+    "heightCm": [90, 120],
+    "habit": "upright",
+    "spread": 0.77,
+    "variation": 0.14,
+    "sourceUrl": "https://plants.ces.ncsu.edu/plants/cosmos-bipinnatus/",
+    "calibration": "波斯菊常见3–4英尺花期画型，保留纤细花茎。"
+  },
+  "saussurea-laniceps": {
+    "heightCm": [15, 30],
+    "habit": "cushion",
+    "spread": 1.05,
+    "variation": 0.09,
+    "sourceUrl": "https://www.efloras.org/florataxon.aspx?flora_id=3&taxon_id=200024422",
+    "calibration": "物种资料15–45厘米；本项目短圆绒团画稿选用其中紧凑区间，不将画稿强拉成长花序。"
+  },
+  "rheum-nobile": {
+    "heightCm": [100, 200],
+    "habit": "upright",
+    "spread": 0.68,
+    "variation": 0.12,
+    "sourceUrl": "https://www.efloras.org/florataxon.aspx?flora_id=2&taxon_id=128294",
+    "calibration": "塔黄花期塔状苞片株高1–2米。"
+  },
+  "meconopsis-grandis": {
+    "heightCm": [40, 120],
+    "habit": "upright",
+    "spread": 0.74,
+    "variation": 0.13,
+    "sourceUrl": "https://efloras.org/florataxon.aspx?flora_id=2&taxon_id=242331730",
+    "calibration": "大花绿绒蒿资料花茎40–120厘米。"
+  },
+  "androsace-tapete": {
+    "heightCm": [3, 5],
+    "habit": "cushion",
+    "spread": 1.35,
+    "variation": 0.08,
+    "sourceUrl": "https://onlinelibrary.wiley.com/doi/10.1002/ece3.7950",
+    "calibration": "青藏高原垫状植物研究描述约3–5厘米高凸垫；本项目用于贴地株型视觉校准。"
+  },
+  "gentiana-sino-ornata": {
+    "heightCm": [5, 10],
+    "habit": "cushion",
+    "spread": 1.15,
+    "variation": 0.09,
+    "sourceUrl": "https://www.rhs.org.uk/plants/7830/gentiana-sino-ornata/details",
+    "calibration": "华丽龙胆最高约10厘米；不把20厘米匍匐茎长度当成株高。"
+  },
+  "oxalis-triangularis": {
+    "heightCm": [15, 45],
+    "habit": "bushy",
+    "spread": 1.05,
+    "variation": 0.12,
+    "sourceUrl": "https://plants.ces.ncsu.edu/plants/oxalis-triangularis/",
+    "calibration": "紫叶酢浆草6–18英寸株高，以叶丛而非单花的高度定比例。"
+  },
+  "convallaria-majalis": {
+    "heightCm": [15, 25],
+    "habit": "upright",
+    "spread": 0.8,
+    "variation": 0.11,
+    "sourceUrl": "https://plants.ces.ncsu.edu/plants/convallaria-majalis/",
+    "calibration": "铃兰最高约10英寸，宽叶围绕短花梗。"
+  },
+  "albuca-spiralis": {
+    "heightCm": [20, 40],
+    "habit": "upright",
+    "spread": 0.73,
+    "variation": 0.11,
+    "sourceUrl": "https://biodiversityadvisor.sanbi.org/search/detail/2af79179-014a-462e-b9ed-dc4a0bd0bd33",
+    "calibration": "SANBI花期20–40厘米；以花梗顶端计高，卷叶基座保留。"
+  },
+  "lithops-lesliei": {
+    "heightCm": [1, 3],
+    "habit": "succulent",
+    "spread": 1.1,
+    "variation": 0.08,
+    "sourceUrl": "https://www.sanbi.org/wp-content/uploads/2024/05/2017_Strelitzia38.pdf",
+    "calibration": "资料叶体约1厘米露出地面；1–3厘米为包含花朵的桌面画稿校准区间，不伸出高茎。"
+  },
+  "mimosa-pudica": {
+    "heightCm": [25, 50],
+    "habit": "bushy",
+    "spread": 1.15,
+    "variation": 0.12,
+    "sourceUrl": "https://www.nparks.gov.sg/florafaunaweb/resource/-/media/ffw/general/field-guides/wildflowers-in-singapore-management-in-landscaped-gardens.pdf",
+    "calibration": "NParks描述最高约50厘米的开展株型，取紧凑植株而非匍匐枝长。"
+  }
+}

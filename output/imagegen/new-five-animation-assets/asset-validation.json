@@ -1,0 +1,306 @@
+{
+  "passed": true,
+  "images": 15,
+  "records": [
+    {
+      "id": "oxalis-triangularis",
+      "stage": "seedling",
+      "width": 1254,
+      "height": 1254,
+      "alphaZeroPixels": 1461636,
+      "alphaOpaquePixels": 420,
+      "alphaAboveHalfPixels": 89228,
+      "alphaIntermediatePixels": 110460,
+      "visibleBBox": [
+        347,
+        739,
+        906,
+        1211
+      ],
+      "soilStripWidth": 559,
+      "edgePixels": 0,
+      "sha256": "260696e14f0d6dd9691ff1fbe0a68c2428f15fd51036b433db1591c0cc5f6887",
+      "bytes": 377210
+    },
+    {
+      "id": "oxalis-triangularis",
+      "stage": "bud",
+      "width": 1254,
+      "height": 1254,
+      "alphaZeroPixels": 1270523,
+      "alphaOpaquePixels": 480,
+      "alphaAboveHalfPixels": 155821,
+      "alphaIntermediatePixels": 301513,
+      "visibleBBox": [
+        339,
+        357,
+        914,
+        1190
+      ],
+      "soilStripWidth": 544,
+      "edgePixels": 0,
+      "sha256": "c4085be04b69c2c8613b3f37428b137435163e60224c75d80b1c16910e112612",
+      "bytes": 706191
+    },
+    {
+      "id": "oxalis-triangularis",
+      "stage": "bloom",
+      "width": 1254,
+      "height": 1254,
+      "alphaZeroPixels": 1155120,
+      "alphaOpaquePixels": 950,
+      "alphaAboveHalfPixels": 309304,
+      "alphaIntermediatePixels": 416446,
+      "visibleBBox": [
+        252,
+        171,
+        1049,
+        1217
+      ],
+      "soilStripWidth": 577,
+      "edgePixels": 0,
+      "sha256": "8648be56e083babf3dd902130f9cd290c98fc7c3489811b5a36fa5f5a3b799ab",
+      "bytes": 1228099
+    },
+    {
+      "id": "convallaria-majalis",
+      "stage": "seedling",
+      "width": 1254,
+      "height": 1254,
+      "alphaZeroPixels": 1465480,
+      "alphaOpaquePixels": 211,
+      "alphaAboveHalfPixels": 89369,
+      "alphaIntermediatePixels": 106825,
+      "visibleBBox": [
+        331,
+        622,
+        913,
+        1197
+      ],
+      "soilStripWidth": 582,
+      "edgePixels": 0,
+      "sha256": "4882305b556a589f9400935810c9d775eee88b327473f260051078f0df04f99e",
+      "bytes": 335339
+    },
+    {
+      "id": "convallaria-majalis",
+      "stage": "bud",
+      "width": 1254,
+      "height": 1254,
+      "alphaZeroPixels": 1269218,
+      "alphaOpaquePixels": 264,
+      "alphaAboveHalfPixels": 175357,
+      "alphaIntermediatePixels": 303034,
+      "visibleBBox": [
+        324,
+        276,
+        911,
+        1221
+      ],
+      "soilStripWidth": 560,
+      "edgePixels": 0,
+      "sha256": "37c4d5aa5825b9978f6a09c7c09c58c7e748d33fc08f27381a44a9ad4c31f879",
+      "bytes": 724860
+    },
+    {
+      "id": "convallaria-majalis",
+      "stage": "bloom",
+      "width": 1254,
+      "height": 1254,
+      "alphaZeroPixels": 1304255,
+      "alphaOpaquePixels": 573,
+      "alphaAboveHalfPixels": 213566,
+      "alphaIntermediatePixels": 267688,
+      "visibleBBox": [
+        333,
+        138,
+        916,
+        1216
+      ],
+      "soilStripWidth": 567,
+      "edgePixels": 0,
+      "sha256": "6d9ee59b939d9b925e81fc4c48e7b05cf7db03a1a69d5eae56ed7a3af3c858d2",
+      "bytes": 745732
+    },
+    {
+      "id": "albuca-spiralis",
+      "stage": "seedling",
+      "width": 1254,
+      "height": 1254,
+      "alphaZeroPixels": 1463580,
+      "alphaOpaquePixels": 76,
+      "alphaAboveHalfPixels": 71712,
+      "alphaIntermediatePixels": 108860,
+      "visibleBBox": [
+        341,
+        754,
+        915,
+        1191
+      ],
+      "soilStripWidth": 574,
+      "edgePixels": 0,
+      "sha256": "c5d3bd64f8f2fcf69b00eee56867daf9ca986b2afd5e7f6c1589d2d8a07202d3",
+      "bytes": 332115
+    },
+    {
+      "id": "albuca-spiralis",
+      "stage": "bud",
+      "width": 1254,
+      "height": 1254,
+      "alphaZeroPixels": 1374066,
+      "alphaOpaquePixels": 429,
+      "alphaAboveHalfPixels": 128293,
+      "alphaIntermediatePixels": 198021,
+      "visibleBBox": [
+        342,
+        223,
+        916,
+        1182
+      ],
+      "soilStripWidth": 574,
+      "edgePixels": 0,
+      "sha256": "00a74583233a2116643f7460be8d441c4baddf704c4918a71f2127965027883d",
+      "bytes": 575082
+    },
+    {
+      "id": "albuca-spiralis",
+      "stage": "bloom",
+      "width": 1254,
+      "height": 1254,
+      "alphaZeroPixels": 1290723,
+      "alphaOpaquePixels": 432,
+      "alphaAboveHalfPixels": 182129,
+      "alphaIntermediatePixels": 281361,
+      "visibleBBox": [
+        347,
+        126,
+        921,
+        1220
+      ],
+      "soilStripWidth": 574,
+      "edgePixels": 0,
+      "sha256": "21197225174a41603c90dc40cf92b84d55c3cc5e281882dc5d4a90aee4300bf0",
+      "bytes": 807542
+    },
+    {
+      "id": "lithops-lesliei",
+      "stage": "seedling",
+      "width": 1254,
+      "height": 1254,
+      "alphaZeroPixels": 1496085,
+      "alphaOpaquePixels": 418,
+      "alphaAboveHalfPixels": 71108,
+      "alphaIntermediatePixels": 76013,
+      "visibleBBox": [
+        346,
+        954,
+        908,
+        1176
+      ],
+      "soilStripWidth": 562,
+      "edgePixels": 0,
+      "sha256": "35d3beded7d7517e60f9e2dc57afcba958630ab719900d25e4fbe477b070ef3c",
+      "bytes": 255992
+    },
+    {
+      "id": "lithops-lesliei",
+      "stage": "bud",
+      "width": 1254,
+      "height": 1254,
+      "alphaZeroPixels": 1461649,
+      "alphaOpaquePixels": 342,
+      "alphaAboveHalfPixels": 104339,
+      "alphaIntermediatePixels": 110525,
+      "visibleBBox": [
+        339,
+        823,
+        915,
+        1169
+      ],
+      "soilStripWidth": 576,
+      "edgePixels": 0,
+      "sha256": "8d9924c9fe5f43f5d3da0e547be171737f4ac607626b683505f2db0b8da51eba",
+      "bytes": 333440
+    },
+    {
+      "id": "lithops-lesliei",
+      "stage": "bloom",
+      "width": 1254,
+      "height": 1254,
+      "alphaZeroPixels": 1428074,
+      "alphaOpaquePixels": 288,
+      "alphaAboveHalfPixels": 132567,
+      "alphaIntermediatePixels": 144154,
+      "visibleBBox": [
+        361,
+        716,
+        888,
+        1141
+      ],
+      "soilStripWidth": 527,
+      "edgePixels": 0,
+      "sha256": "0bb05cb8d5b124eb9a15b1880063d1cec2071dcb8f5b69e7b1df117188bbdd5b",
+      "bytes": 445540
+    },
+    {
+      "id": "mimosa-pudica",
+      "stage": "seedling",
+      "width": 1254,
+      "height": 1254,
+      "alphaZeroPixels": 1481001,
+      "alphaOpaquePixels": 145,
+      "alphaAboveHalfPixels": 70440,
+      "alphaIntermediatePixels": 91370,
+      "visibleBBox": [
+        351,
+        706,
+        876,
+        1205
+      ],
+      "soilStripWidth": 525,
+      "edgePixels": 0,
+      "sha256": "5931ba4a353c27db041043c1624381d804d0f0b24fb93871a3d169b7fadb7c31",
+      "bytes": 334171
+    },
+    {
+      "id": "mimosa-pudica",
+      "stage": "bud",
+      "width": 1254,
+      "height": 1254,
+      "alphaZeroPixels": 1325239,
+      "alphaOpaquePixels": 198,
+      "alphaAboveHalfPixels": 171917,
+      "alphaIntermediatePixels": 247079,
+      "visibleBBox": [
+        288,
+        327,
+        944,
+        1181
+      ],
+      "soilStripWidth": 566,
+      "edgePixels": 0,
+      "sha256": "3f4dc46ee7bbfdc6960756aab9f5663b83167d1430cea527e25f6527f988ce3d",
+      "bytes": 738528
+    },
+    {
+      "id": "mimosa-pudica",
+      "stage": "bloom",
+      "width": 1254,
+      "height": 1254,
+      "alphaZeroPixels": 1228740,
+      "alphaOpaquePixels": 277,
+      "alphaAboveHalfPixels": 231390,
+      "alphaIntermediatePixels": 343499,
+      "visibleBBox": [
+        234,
+        172,
+        983,
+        1171
+      ],
+      "soilStripWidth": 618,
+      "edgePixels": 0,
+      "sha256": "fc0968fc179ad3c564fd8b14a815a556d87d30be5eab2790d94d8d9a00c3f297",
+      "bytes": 996099
+    }
+  ]
+}

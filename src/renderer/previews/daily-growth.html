@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self';"
+    />
+    <title>一小株 · 每天长一点点</title>
+    <link rel="stylesheet" href="./daily-growth.css" />
+  </head>
+  <body>
+    <header>
+      <div>
+        <p class="eyebrow">A LITTLE DIFFERENT EVERY DAY</p>
+        <h1>每天，长一点点</h1>
+        <p class="intro">茎慢慢长高，叶片慢慢展开。泥土不动，整张图不缩放。</p>
+      </div>
+      <label class="species-control"
+        >花种
+        <select id="species" aria-label="选择花种" disabled></select
+      ></label>
+    </header>
+    <main>
+      <section class="detail" aria-label="相邻两天的细节对照">
+        <div class="detail-controls">
+          <h2>仔细看一看</h2>
+          <p id="detail-label">正在准备小花……</p>
+          <label for="day"
+            >生长时间 <output id="age-label" for="day hour">第 0 天 · 0 小时</output></label
+          >
+          <input
+            id="day"
+            type="range"
+            min="0"
+            max="15"
+            step="1"
+            value="0"
+            disabled
+            aria-label="选择第几天"
+          />
+          <label for="hour">这一天里 <output id="hour-label" for="hour">0 小时</output></label>
+          <input
+            id="hour"
+            type="range"
+            min="0"
+            max="23"
+            step="1"
+            value="0"
+            disabled
+            aria-label="选择当天第几小时"
+          />
+          <button id="play" type="button" disabled>让这一天的小花动一下</button>
+          <p class="quiet-note">
+            只播放这一株，结束后安静停下。<br />这是独立预览，不会改变桌面小花的时间。
+          </p>
+        </div>
+        <div class="comparison">
+          <figure>
+            <canvas id="today" width="560" height="720" aria-label="所选时间的小花"></canvas>
+            <figcaption id="today-label">这一天</figcaption>
+          </figure>
+          <figure>
+            <canvas id="tomorrow" width="560" height="720" aria-label="24 小时后的小花"></canvas>
+            <figcaption id="tomorrow-label">24 小时后</figcaption>
+          </figure>
+        </div>
+      </section>
+      <section aria-label="每日静态生长对照">
+        <div class="gallery-heading">
+          <h2>一天一天，慢慢长大</h2>
+          <p>点击一天，可以看这一株的动作。</p>
+        </div>
+        <div id="gallery"></div>
+      </section>
+    </main>
+    <footer>
+      <p id="status" role="status">正在准备小花……</p>
+      <p>从第 0 天到盛开后第 6 天 · 仅供外观对照，不修改存档</p>
+    </footer>
+    <script type="module" src="./daily-growth.js"></script>
+  </body>
+</html>

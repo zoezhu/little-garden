@@ -1,0 +1,114 @@
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+  user-select: none;
+}
+#plant {
+  position: absolute;
+  inset: 35px 0 0;
+  width: 100%;
+  height: calc(100% - 35px);
+  cursor: grab;
+}
+#plant.dragging {
+  cursor: grabbing;
+}
+#note {
+  position: absolute;
+  top: 2px;
+  left: 8px;
+  width: max-content;
+  max-width: calc(100% - 16px);
+  padding: 10px 13px;
+  background: #fffdf1ed;
+  color: #59624c;
+  border: 1px solid #dddcc5;
+  border-radius: 16px;
+  font:
+    12px/1.55 -apple-system,
+    sans-serif;
+  opacity: 0;
+  transition: opacity 0.2s;
+  pointer-events: none;
+  z-index: 2;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+#note.shown {
+  opacity: 1;
+}
+#note.introducing {
+  padding: 6px 11px;
+  border-radius: 12px;
+}
+#note-name {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #788567;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#note.introducing #note-name {
+  margin: 0;
+  color: #59624c;
+}
+#note-text {
+  display: block;
+}
+#note [hidden] {
+  display: none;
+}
+#root-hint,
+#co-plant-hint {
+  position: absolute;
+  pointer-events: none;
+  z-index: 3;
+}
+#root-hint {
+  border: 1px solid #b9c998bd;
+  border-radius: 50%;
+  box-shadow: 0 0 8px 3px #d9e8bd70;
+  background: #e7edcf20;
+}
+#co-plant-hint {
+  padding: 5px 10px;
+  border-radius: 12px;
+  color: #657653;
+  border: 1px solid #c5cfb6;
+  background: #fcfbf3f5;
+  font:
+    11px/1.4 -apple-system,
+    'PingFang SC',
+    sans-serif;
+  white-space: nowrap;
+  transform: translate(-50%, -100%);
+}
+#plant.co-plant-enter {
+  animation: co-plant-arrive 0.38s ease-out;
+}
+@keyframes co-plant-arrive {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #note {
+    transition: none;
+  }
+  #plant.co-plant-enter {
+    animation: none;
+  }
+}

@@ -1,0 +1,190 @@
+{
+  "catalogSpecies": 20,
+  "addedSpecies": 5,
+  "newBubbleLines": 90,
+  "newBotanicalParagraphs": 15,
+  "copyPolicy": "Unique replies for every species; no sentimental companionship wording or battery context. Greeting copy remains valid before bloom.",
+  "cyclePolicy": "Application experience durations; not a real-cultivation ratio or a promise about seed-to-first-flower time. Paused recovery time is excluded.",
+  "cycles": [
+    {
+      "id": "oxalis-triangularis",
+      "name": "紫叶酢浆草",
+      "origin": "已生根小苗",
+      "initialDays": 3,
+      "juvenileDays": 10,
+      "budDays": 5,
+      "bloomAfterDays": 18,
+      "references": [
+        "https://plants.ces.ncsu.edu/plants/oxalis-triangularis/"
+      ]
+    },
+    {
+      "id": "convallaria-majalis",
+      "name": "铃兰",
+      "origin": "已生根小苗",
+      "initialDays": 4,
+      "juvenileDays": 15,
+      "budDays": 5,
+      "bloomAfterDays": 24,
+      "references": [
+        "https://www.rhs.org.uk/plants/4327/convallaria-majalis/details"
+      ]
+    },
+    {
+      "id": "albuca-spiralis",
+      "name": "螺旋弹簧草",
+      "origin": "已生根小苗",
+      "initialDays": 5,
+      "juvenileDays": 23,
+      "budDays": 7,
+      "bloomAfterDays": 35,
+      "references": [
+        "https://www.rhs.org.uk/plants/73923/albuca-spiralis/details",
+        "https://www.sanbi.org/wp-content/uploads/2024/05/2011_FPA62.pdf"
+      ]
+    },
+    {
+      "id": "lithops-lesliei",
+      "name": "生石花",
+      "origin": "已生根小苗",
+      "initialDays": 5,
+      "juvenileDays": 45,
+      "budDays": 10,
+      "bloomAfterDays": 60,
+      "references": [
+        "https://www.rhs.org.uk/plants/10367/lithops-lesliei/details",
+        "https://redlist.sanbi.org/species.php?species=85-50"
+      ]
+    },
+    {
+      "id": "mimosa-pudica",
+      "name": "含羞草",
+      "origin": "种子",
+      "initialDays": 2,
+      "juvenileDays": 13,
+      "budDays": 6,
+      "bloomAfterDays": 21,
+      "references": [
+        "https://www.rhs.org.uk/plants/21000/mimosa-pudica/details"
+      ]
+    }
+  ],
+  "factReview": {
+    "reviewedAt": "2026-11-20",
+    "scope": "新增五种植物的种属、原产地区、主要形态和习性；应用内周期不作为真实栽培时长。",
+    "simulationNote": "介绍中的昼夜或季节习性描述自然植物；应用不据此模拟季节性休眠、自然衰老或改变已设定的生长周期。",
+    "result": "种属与主要习性核验通过；补充铃兰、螺旋弹簧草和含羞草的地区精度，保留紫叶酢浆草与生石花的现有分类和画稿。",
+    "species": [
+      {
+        "id": "oxalis-triangularis",
+        "conclusion": "Oxalis triangularis 为接受名，属酢浆草属；紫叶型是本次外观说明，不按叶色指定亚种。原产南美洲，三出复叶、夜间收拢、白至粉色五瓣花、地下贮藏器官及过热或干旱时休眠均有资料支持。",
+        "habitat": "南美洲 · 明亮半阴处",
+        "sources": [
+          {
+            "title": "Kew Plants of the World Online: Oxalis triangularis",
+            "url": "https://powo.science.kew.org/taxon/urn%3Alsid%3Aipni.org%3Anames%3A375478-1",
+            "supports": "接受名、属和南美洲原产范围；subsp. papilionacea 在此分类处理中为异名。"
+          },
+          {
+            "title": "North Carolina Extension Gardener Plant Toolbox: Oxalis triangularis",
+            "url": "https://plants.ces.ncsu.edu/plants/oxalis-triangularis/",
+            "supports": "紫叶与三出复叶、夜间叶花收拢、五瓣花、贮藏根茎、光照排水和暂时休眠。"
+          }
+        ]
+      },
+      {
+        "id": "convallaria-majalis",
+        "conclusion": "Convallaria majalis 为接受名，属铃兰属；本次具体采用的种原产欧洲至高加索。成对宽叶、下垂白色芳香钟形花、地下根茎扩展、春花和半阴湿润环境均与资料相符。",
+        "habitat": "欧洲至高加索 · 温带林下",
+        "sources": [
+          {
+            "title": "Kew Plants of the World Online: Convallaria majalis",
+            "url": "https://powo.science.kew.org/taxon/533487-1",
+            "supports": "接受名、铃兰属、欧洲至高加索的原产范围和温带生境。"
+          },
+          {
+            "title": "Royal Horticultural Society: Convallaria majalis",
+            "url": "https://www.rhs.org.uk/plants/4327/convallaria-majalis/details",
+            "supports": "成对椭圆叶、下垂白色芳香钟形花、根茎、春花及林下半阴与腐殖质湿润土壤。"
+          }
+        ]
+      },
+      {
+        "id": "albuca-spiralis",
+        "conclusion": "Albuca 的中文属名采用哨兵花属，有中文科属研究直接支持。Albuca spiralis 原产南非西部，从纳马夸兰延伸至开普半岛，包括北开普和西开普；生长期卷叶、下垂黄绿花、内外花被结构、冬季生长和夏季休眠均有依据。地区范围采用 SANBI 植物志的完整描述，未仅限于 RHS 简写的西开普。",
+        "habitat": "南非西部 · 沙砾土生境",
+        "sources": [
+          {
+            "title": "刘冰等（2015）中国被子植物科属概览：依据 APG III 系统，补充科属表",
+            "url": "https://www.biodiversity-science.net/fileup/1005-0094/SUPPL/supplFile_art_20240110104915.pdf",
+            "supports": "Albuca 对应哨兵花属；中文别名肋瓣花属。"
+          },
+          {
+            "title": "Royal Horticultural Society: Albuca spiralis",
+            "url": "https://www.rhs.org.uk/plants/73923/albuca-spiralis/details",
+            "supports": "南非西开普原产、卷叶与下垂黄绿花、三枚外展和三枚靠拢的花被片、夏季休眠及阳光充足和排水良好条件。"
+          },
+          {
+            "title": "SANBI Biodiversity Advisor: Albuca spiralis, Strelitzia 29/30 原始植物志描述",
+            "url": "https://biodiversityadvisor.sanbi.org/search/detail/2af79179-014a-462e-b9ed-dc4a0bd0bd33",
+            "supports": "分布为纳马夸兰至开普半岛，含北开普与西开普；生境为沙质和砾石坡地；卷叶及带绿色条纹的乳黄至黄色下垂花。"
+          },
+          {
+            "title": "SANBI Flowering Plants of Africa 62 (2011), Albuca spiralis",
+            "url": "https://www.sanbi.org/wp-content/uploads/2024/05/2011_FPA62.pdf",
+            "supports": "冬季生长球根植物；全日照、轻质排水土壤，春末进入休眠后保持干燥。",
+            "access": "搜索索引中的原文段落；直接取回 PDF 超时。"
+          }
+        ]
+      },
+      {
+        "id": "lithops-lesliei",
+        "conclusion": "本次生石花明确采用 Lithops lesliei，属生石花属。成对低矮肉质叶体、褐色与橄榄色纹理、中缝出花和南部非洲砾石草地均符合资料；黄色开花画稿正确，不将该种泛化为仅生长于沙漠。",
+        "habitat": "南部非洲 · 砾石草地",
+        "sources": [
+          {
+            "title": "Royal Horticultural Society: Lithops lesliei",
+            "url": "https://www.rhs.org.uk/plants/10367/lithops-lesliei/details",
+            "supports": "成对褐色肉质叶、橄榄绿斑纹、中缝开花、低矮株型、南非分布和排水需求。"
+          },
+          {
+            "title": "SANBI Strelitzia 38 (2017), p. 170",
+            "url": "https://opus.sanbi.org/sanbiserver/api/core/bitstreams/daf84c79-cfa4-46b1-b43b-4960848c1160/content",
+            "supports": "Lithops lesliei 花瓣为黄色，生境为砾石草地（stony grassland）。"
+          },
+          {
+            "title": "SANBI Red List of South African Plants: Lithops lesliei subsp. lesliei",
+            "url": "https://redlist.sanbi.org/species.php?species=85-50",
+            "supports": "南非中北部及博茨瓦纳分布；用于核对本次具体种的地区范围。",
+            "access": "搜索索引中的 SANBI 条目；页面直接取回返回 403。"
+          }
+        ]
+      },
+      {
+        "id": "mimosa-pudica",
+        "conclusion": "Mimosa pudica 为接受名，属含羞草属，原产墨西哥至美洲热带。二回羽状复叶对触碰敏感，粉至淡紫花头的颜色主要来自花丝；茎上可能有稀疏小刺，喜温暖、明亮且湿润而排水良好的环境。",
+        "habitat": "美洲热带 · 向阳草地",
+        "sources": [
+          {
+            "title": "Kew Plants of the World Online: Mimosa pudica",
+            "url": "https://powo.science.kew.org/taxon/urn%3Alsid%3Aipni.org%3Anames%3A313242-2/general-information",
+            "supports": "接受名、含羞草属、美洲热带原产地、触碰合叶、茎上稀疏小刺和粉紫花丝组成的花头。"
+          },
+          {
+            "title": "Royal Horticultural Society: Mimosa pudica",
+            "url": "https://www.rhs.org.uk/plants/21000/mimosa-pudica/details",
+            "supports": "触碰敏感的复叶、粉紫花头、温暖栽培条件及湿润但排水良好的土壤。"
+          }
+        ]
+      }
+    ]
+  },
+  "validation": {
+    "focusedTestsPassed": 22,
+    "lint": "passed",
+    "format": "passed",
+    "previousSpeciesDeepEqualInstalledArchive": 15,
+    "previousBubbleEntriesDeepEqualInstalledArchive": 15,
+    "newBubbleMaximumCharacters": 25
+  }
+}

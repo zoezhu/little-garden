@@ -1,0 +1,415 @@
+[
+  {
+    "id": "sunflower",
+    "name": "向日葵",
+    "english": "SUNFLOWER",
+    "personality": "温暖热烈",
+    "icon": "🌻",
+    "days": 9,
+    "stages": [1, 5],
+    "origin": "种子",
+    "botany": {
+      "genus": "向日葵属",
+      "taxon": "Helianthus annuus",
+      "habitat": "温带地区 · 向阳开阔地",
+      "introductions": [
+        "看起来是一朵大花，其实花盘由许多小花聚成；宽大的叶片表面，还带着一层粗毛。",
+        "幼株的花蕾会追随日光转动，成熟后通常固定朝东，清晨的阳光能让花盘更快暖起来。",
+        "喜欢温暖和充足日照，生长旺盛时需要水分，适合肥沃、湿润而排水良好的土壤。"
+      ]
+    }
+  },
+  {
+    "id": "tulip",
+    "name": "郁金香",
+    "english": "TULIP",
+    "personality": "安静含蓄",
+    "icon": "🌷",
+    "days": 18,
+    "stages": [12, 16],
+    "origin": "成熟种球",
+    "rootDays": 10,
+    "botany": {
+      "genus": "郁金香属",
+      "taxon": "Tulipa ×gesneriana",
+      "habitat": "温带地区 · 春季栽培",
+      "introductions": [
+        "花朵常呈杯状，花瓣彼此包拢，宽厚而光滑的叶片向上伸展，衬着挺立的花茎。",
+        "花后叶片继续为地下鳞茎积累养分，随后逐渐枯黄，植株进入夏季休眠。",
+        "通常在凉爽的春季开花，喜欢阳光充足的位置，根部需要疏松、肥沃且排水通畅的土壤。"
+      ]
+    }
+  },
+  {
+    "id": "daisy",
+    "name": "雏菊",
+    "english": "DAISY",
+    "personality": "轻盈亲近",
+    "icon": "🌼",
+    "days": 18,
+    "stages": [2, 15],
+    "origin": "种子",
+    "botany": {
+      "genus": "雏菊属",
+      "taxon": "Bellis perennis",
+      "habitat": "温带地区 · 草地",
+      "introductions": [
+        "细花梗托着小花盘，外围常见白色或粉色，中央由许多金黄色的小花紧密聚成。",
+        "匙形叶片贴着地面，围成低矮的莲座；短匍匐茎向周围伸展，慢慢长成一小片。",
+        "喜欢凉爽、略湿润的环境，常见于温带地区的草地和草坪，春夏季生长尤其活跃。"
+      ]
+    }
+  },
+  {
+    "id": "rose",
+    "name": "微型月季",
+    "english": "MINIATURE ROSE",
+    "personality": "温柔笃定",
+    "icon": "🌹",
+    "days": 9,
+    "stages": [2, 7],
+    "origin": "嫩枝扦插",
+    "rootDays": 2,
+    "botany": {
+      "genus": "蔷薇属",
+      "taxon": "微型月季园艺类群",
+      "habitat": "温带地区 · 园艺栽培",
+      "introductions": [
+        "株形紧凑，枝叶和花朵都比较小，花色、花型变化丰富，适合在有限的空间里栽培。",
+        "它是经过选育的月季园艺类群，许多品种能在生长季反复开花，香味的浓淡因品种而异。",
+        "喜欢阳光充足、空气流通的地方，盆栽时需要稳定水分，避免长期干透或根部积水。"
+      ]
+    }
+  },
+  {
+    "id": "hydrangea",
+    "name": "绣球花",
+    "english": "HYDRANGEA",
+    "personality": "耐心包容",
+    "icon": "💠",
+    "days": 30,
+    "stages": [3, 24],
+    "origin": "已生根小苗",
+    "rootDays": 3,
+    "botany": {
+      "genus": "绣球属",
+      "taxon": "Hydrangea macrophylla",
+      "habitat": "温带地区 · 湿润半阴处",
+      "introductions": [
+        "宽大的锯齿叶托着成团花序，显眼的“花瓣”主要是扩大的萼片，让花团显得格外饱满。",
+        "部分品种的花色会随土壤条件在粉、紫、蓝之间变化，能否变色也与品种本身有关。",
+        "喜欢湿润但不积水的土壤，在明亮半阴处生长较好，炎热时宜避开强烈的午后日晒。"
+      ]
+    }
+  },
+  {
+    "id": "lavender",
+    "name": "薰衣草",
+    "english": "LAVENDER",
+    "personality": "安静舒缓",
+    "icon": "🪻",
+    "days": 12,
+    "stages": [2, 9],
+    "origin": "种子",
+    "botany": {
+      "genus": "薰衣草属",
+      "taxon": "Lavandula angustifolia",
+      "habitat": "地中海地区 · 干燥山坡",
+      "introductions": [
+        "灰绿色的细叶间伸出紫蓝色花穗，许多小花沿着花茎聚在一起，轮廓细长而疏朗。",
+        "花和叶都带有芳香，枝条基部会随着生长逐渐木质化，形成能够生长多年的小灌木。",
+        "喜欢阳光充足、通风干爽的地方，成株较耐旱，长期潮湿、积水和闷热容易影响生长。"
+      ]
+    }
+  },
+  {
+    "id": "daffodil",
+    "name": "洋水仙",
+    "english": "DAFFODIL",
+    "personality": "清新从容",
+    "icon": "🌼",
+    "days": 18,
+    "stages": [11, 15],
+    "origin": "成熟种球",
+    "rootDays": 11,
+    "botany": {
+      "genus": "水仙属",
+      "taxon": "水仙属园艺品种及杂交种",
+      "habitat": "温带地区 · 春季栽培",
+      "introductions": [
+        "常见花型由六枚花被片围着中央的副冠，副冠像小杯或喇叭，形态和颜色随品种变化。",
+        "地下鳞茎储存着养分，花谢后叶片还会继续为它积累能量，之后植株才逐渐进入休眠。",
+        "多数园艺品种在凉爽季节生长、春季开花，喜欢阳光和排水良好的土壤，不宜长期积水。"
+      ]
+    }
+  },
+  {
+    "id": "pansy",
+    "name": "三色堇",
+    "english": "PANSY",
+    "personality": "俏皮体贴",
+    "icon": "🌸",
+    "days": 8,
+    "stages": [1, 6],
+    "origin": "种子",
+    "botany": {
+      "genus": "堇菜属",
+      "taxon": "Viola ×wittrockiana",
+      "habitat": "温带地区 · 凉爽环境",
+      "introductions": [
+        "五枚花瓣组成舒展的花面，深色花斑常聚在中央，看起来像一张带着表情的小脸。",
+        "株形低矮，是经过杂交选育的园艺花卉，常作一、二年生栽培，花色并不限于三种。",
+        "喜欢凉爽气候和湿润、排水良好的土壤，适合阳光或明亮半阴处，持续炎热时开花减少。"
+      ]
+    }
+  },
+  {
+    "id": "marigold",
+    "name": "矮生万寿菊",
+    "english": "MARIGOLD",
+    "personality": "明朗踏实",
+    "icon": "🌼",
+    "days": 7,
+    "stages": [1, 5],
+    "origin": "种子",
+    "botany": {
+      "genus": "万寿菊属",
+      "taxon": "Tagetes erecta（矮生品种）",
+      "habitat": "亚热带地区 · 向阳环境",
+      "introductions": [
+        "株形紧凑，重瓣花头饱满，层层褶皱聚成小绒球，常见金黄、橙色和浅黄色。",
+        "叶片分成许多细长小叶，枝叶本身带有明显气味，轻轻碰动时更容易察觉。",
+        "一年生草本，喜欢温暖和充足阳光，夏秋季常持续开花，土壤需要保持排水通畅。"
+      ]
+    }
+  },
+  {
+    "id": "cosmos",
+    "name": "波斯菊",
+    "english": "COSMOS",
+    "personality": "轻快自在",
+    "icon": "🌸",
+    "days": 8,
+    "stages": [1, 6],
+    "origin": "种子",
+    "botany": {
+      "genus": "秋英属",
+      "taxon": "Cosmos bipinnatus",
+      "habitat": "温带地区 · 开阔草地",
+      "introductions": [
+        "茎秆细长，分枝轻盈，叶片细裂成羽毛般的线条，整株在微风里会轻轻摇摆。",
+        "花色常见粉、白和紫红，花心由许多小花聚成。成熟种子落地后，有机会自行萌发。",
+        "喜欢阳光和排水良好的土壤，养分不必过多，施肥过量反而容易使枝叶旺盛、开花减少。"
+      ]
+    }
+  },
+  {
+    "id": "saussurea-laniceps",
+    "name": "绵头雪兔子",
+    "english": "SNOW RABBIT",
+    "personality": "绒绒软软",
+    "icon": "☁️",
+    "days": 60,
+    "stages": [7, 50],
+    "origin": "已生根小苗",
+    "rootDays": 7,
+    "botany": {
+      "genus": "风毛菊属",
+      "taxon": "Saussurea laniceps",
+      "habitat": "高寒山区 · 流石滩",
+      "introductions": [
+        "厚厚的白色或淡褐色绵毛包裹着花序，细小花朵藏在绒毛之间，形成独特的绒团外观。",
+        "生长在四川、云南和西藏等地的高山流石滩，周围多是裸露碎石，环境寒冷而多风。",
+        "自然状态下需要多年生长才开花结实，一生只完成一次繁殖，随后植株结束生命周期。"
+      ]
+    }
+  },
+  {
+    "id": "rheum-nobile",
+    "name": "塔黄",
+    "english": "NOBLE RHUBARB",
+    "personality": "安稳挺拔",
+    "icon": "🌿",
+    "days": 90,
+    "stages": [10, 75],
+    "origin": "已生根小苗",
+    "rootDays": 10,
+    "botany": {
+      "genus": "大黄属",
+      "taxon": "Rheum nobile",
+      "habitat": "喜马拉雅高山 · 流石滩",
+      "introductions": [
+        "奶黄色的半透明苞片层层交叠，将细小花朵藏在里面，整株形成高高的塔形。",
+        "扎根于喜马拉雅高山的流石滩，自然状态下经过多年生长才开花，结实后完成一生。",
+        "花序外的苞片像一座小温室，既能保存热量，也能遮挡风雨，保护里面的小花。"
+      ]
+    }
+  },
+  {
+    "id": "meconopsis-grandis",
+    "name": "大花绿绒蒿",
+    "english": "BLUE POPPY",
+    "personality": "清透轻盈",
+    "icon": "💠",
+    "days": 35,
+    "stages": [5, 28],
+    "origin": "已生根小苗",
+    "rootDays": 5,
+    "botany": {
+      "genus": "绿绒蒿属",
+      "taxon": "Meconopsis grandis",
+      "habitat": "喜马拉雅山地 · 凉润林缘",
+      "introductions": [
+        "大而薄的蓝色花瓣围着金黄花蕊，花朵常微微低垂，主要在夏季开放。",
+        "原生于尼泊尔至不丹西部的山地，常见于林缘和灌丛间，喜欢凉爽湿润的环境。",
+        "叶片和花茎带有细毛，适合稍有遮阴的位置，土壤宜富含腐殖质，同时保持排水通畅。"
+      ]
+    }
+  },
+  {
+    "id": "androsace-tapete",
+    "name": "垫状点地梅",
+    "english": "CUSHION ROCK JASMINE",
+    "personality": "小巧紧凑",
+    "icon": "🌸",
+    "days": 50,
+    "stages": [7, 42],
+    "origin": "已生根小苗",
+    "rootDays": 7,
+    "botany": {
+      "genus": "点地梅属",
+      "taxon": "Androsace tapete",
+      "habitat": "高原地区 · 砾石坡地",
+      "introductions": [
+        "细小叶丛紧密地挨在一起，形成贴地生长的半球形叶垫，株形紧凑而低矮。",
+        "粉色小花几乎没有花梗，像小点一样散落在叶垫表面，通常在六月至七月开放。",
+        "常见于高原砾石坡地、河谷阶地和平缓山顶，喜欢凉爽明亮，根颈不宜长期湿闷。"
+      ]
+    }
+  },
+  {
+    "id": "gentiana-sino-ornata",
+    "name": "华丽龙胆",
+    "english": "AUTUMN GENTIAN",
+    "personality": "明净舒展",
+    "icon": "🪻",
+    "days": 45,
+    "stages": [5, 37],
+    "origin": "已生根小苗",
+    "rootDays": 5,
+    "botany": {
+      "genus": "龙胆属",
+      "taxon": "Gentiana sino-ornata",
+      "habitat": "高山地区 · 湿润草甸",
+      "introductions": [
+        "蓝色花朵呈漏斗形，花冠带着清晰的纵向条纹，从低矮的叶丛中伸出。",
+        "多在秋季开花，适合湿润、富含腐殖质的偏酸性土壤，既怕长期干旱，也怕积水。",
+        "原生于藏东、川西和滇西北等地，常见于高山草甸与河岸湿草地，喜欢凉爽的气候。"
+      ]
+    }
+  },
+  {
+    "id": "oxalis-triangularis",
+    "name": "紫叶酢浆草",
+    "english": "PURPLE SHAMROCK",
+    "personality": "轻巧舒展",
+    "icon": "☘️",
+    "days": 18,
+    "stages": [3, 13],
+    "origin": "已生根小苗",
+    "rootDays": 3,
+    "botany": {
+      "genus": "酢浆草属",
+      "taxon": "Oxalis triangularis（紫叶型）",
+      "habitat": "南美洲 · 明亮半阴处",
+      "introductions": [
+        "每片紫叶由三枚三角形小叶组成，细长叶柄从基部伸出，看起来像几片轻轻张开的翅膀。",
+        "叶片和小花到了夜间会收拢，白天再慢慢舒展；地下的根茎储存着生长所需的养分。",
+        "原生于南美洲，喜欢明亮、排水通畅的位置；过热、过干时可能暂时休眠，再从根茎萌发。"
+      ]
+    }
+  },
+  {
+    "id": "convallaria-majalis",
+    "name": "铃兰",
+    "english": "LILY OF THE VALLEY",
+    "personality": "清雅轻柔",
+    "icon": "🤍",
+    "days": 24,
+    "stages": [4, 19],
+    "origin": "已生根小苗",
+    "rootDays": 4,
+    "botany": {
+      "genus": "铃兰属",
+      "taxon": "Convallaria majalis",
+      "habitat": "欧洲至高加索 · 温带林下",
+      "introductions": [
+        "两片宽叶之间伸出细花梗，一串小白花沿着一侧垂下，花口微微向外翻，带有清香。",
+        "地下根茎会向周围延伸，适合凉爽、湿润的林下环境；春季开花后，叶片继续积累养分。",
+        "喜欢富含腐殖质的土壤和半阴处，夏日宜避开强光；地上部分可随季节枯退，来年再萌发。"
+      ]
+    }
+  },
+  {
+    "id": "albuca-spiralis",
+    "name": "螺旋弹簧草",
+    "english": "CORKSCREW ALBUCA",
+    "personality": "卷卷自在",
+    "icon": "🌿",
+    "days": 35,
+    "stages": [5, 28],
+    "origin": "已生根小苗",
+    "rootDays": 5,
+    "botany": {
+      "genus": "哨兵花属（Albuca）",
+      "taxon": "Albuca spiralis",
+      "habitat": "南非西部 · 沙砾土生境",
+      "introductions": [
+        "细长叶片的上部自然卷曲，圈数和弧度各不相同；中央花葶会开出下垂的黄绿色小花。",
+        "花的三枚外花被片向外展开，另外三枚靠拢成筒状，绿色条纹沿着浅黄色花被延伸。",
+        "原生于南非，适应冬季生长、夏季休眠的节奏；喜欢充足光照和排水良好的沙质土壤。"
+      ]
+    }
+  },
+  {
+    "id": "lithops-lesliei",
+    "name": "生石花",
+    "english": "LIVING STONE",
+    "personality": "小巧沉着",
+    "icon": "🪨",
+    "days": 60,
+    "stages": [5, 50],
+    "origin": "已生根小苗",
+    "rootDays": 5,
+    "botany": {
+      "genus": "生石花属",
+      "taxon": "Lithops lesliei",
+      "habitat": "南部非洲 · 砾石草地",
+      "introductions": [
+        "两片厚厚的肉质叶合成小石头般的叶体，顶面带着橄榄色斑纹，中央留有一道细缝。",
+        "花从两片叶子之间伸出，细窄花瓣围成一圈；叶体接近地面，几乎看不到地上的茎。",
+        "原生于南部非洲，肉质叶能储存水分；喜欢明亮、排水通畅的环境，休眠时不宜持续湿润。"
+      ]
+    }
+  },
+  {
+    "id": "mimosa-pudica",
+    "name": "含羞草",
+    "english": "SENSITIVE PLANT",
+    "personality": "灵巧敏锐",
+    "icon": "🌸",
+    "days": 21,
+    "stages": [2, 15],
+    "origin": "种子",
+    "botany": {
+      "genus": "含羞草属",
+      "taxon": "Mimosa pudica",
+      "habitat": "美洲热带 · 向阳草地",
+      "introductions": [
+        "许多成对的小叶排成羽状复叶，受到触碰时会合拢，叶柄也可能下垂，之后逐渐恢复展开。",
+        "淡粉紫色绒球其实由许多小花聚成，细长花丝向四周伸出，让小花头显得轻盈蓬松。",
+        "原生于美洲热带地区，喜欢温暖、明亮和湿润而排水良好的土壤，细枝上可能带有小刺。"
+      ]
+    }
+  }
+]

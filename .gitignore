@@ -1,0 +1,6 @@
+/node_modules/
+/release/
+/artifacts/
+/output/**/*.png
+/output/**/*.zip
+.DS_Store

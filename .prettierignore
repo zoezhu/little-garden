@@ -1,0 +1,6 @@
+/node_modules/
+/release/
+/artifacts/
+/assets/
+/package-lock.json
+/src/main/native/

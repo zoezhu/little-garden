@@ -1,0 +1,208 @@
+{
+  "icons": {
+    "app": "assets/icons/app.png",
+    "tray": "assets/icons/tray.png"
+  },
+  "overviewVideo": "assets/previews/plant-overview.mp4",
+  "atlases": {
+    "sunflower": "assets/plants/atlases/sunflower.png",
+    "tulip": "assets/plants/atlases/tulip.png",
+    "daisy": "assets/plants/atlases/daisy.png"
+  },
+  "stills": {
+    "rose": {
+      "seedling": "assets/plants/stills/rose/seedling.png",
+      "bud": "assets/plants/stills/rose/bud.png",
+      "bloom": "assets/plants/stills/rose/bloom.png"
+    },
+    "hydrangea": {
+      "seedling": "assets/plants/stills/hydrangea/seedling.png",
+      "bud": "assets/plants/stills/hydrangea/bud.png",
+      "bloom": "assets/plants/stills/hydrangea/bloom.png"
+    },
+    "lavender": {
+      "seedling": "assets/plants/stills/lavender/seedling.png",
+      "bud": "assets/plants/stills/lavender/bud.png",
+      "bloom": "assets/plants/stills/lavender/bloom.png"
+    },
+    "daffodil": {
+      "seedling": "assets/plants/stills/daffodil/seedling.png",
+      "bud": "assets/plants/stills/daffodil/bud.png",
+      "bloom": "assets/plants/stills/daffodil/bloom.png"
+    },
+    "pansy": {
+      "seedling": "assets/plants/stills/pansy/seedling.png",
+      "bud": "assets/plants/stills/pansy/bud.png",
+      "bloom": "assets/plants/stills/pansy/bloom.png"
+    },
+    "marigold": {
+      "seedling": "assets/plants/stills/marigold/seedling.png",
+      "bud": "assets/plants/stills/marigold/bud.png",
+      "bloom": "assets/plants/stills/marigold/bloom.png"
+    },
+    "cosmos": {
+      "seedling": "assets/plants/stills/cosmos/seedling.png",
+      "bud": "assets/plants/stills/cosmos/bud.png",
+      "bloom": "assets/plants/stills/cosmos/bloom.png"
+    },
+    "saussurea-laniceps": {
+      "seedling": "assets/plants/stills/saussurea-laniceps/seedling.png",
+      "bud": "assets/plants/stills/saussurea-laniceps/bud.png",
+      "bloom": "assets/plants/stills/saussurea-laniceps/bloom.png"
+    },
+    "rheum-nobile": {
+      "seedling": "assets/plants/stills/rheum-nobile/seedling.png",
+      "bud": "assets/plants/stills/rheum-nobile/bud.png",
+      "bloom": "assets/plants/stills/rheum-nobile/bloom.png"
+    },
+    "meconopsis-grandis": {
+      "seedling": "assets/plants/stills/meconopsis-grandis/seedling.png",
+      "bud": "assets/plants/stills/meconopsis-grandis/bud.png",
+      "bloom": "assets/plants/stills/meconopsis-grandis/bloom.png"
+    },
+    "androsace-tapete": {
+      "seedling": "assets/plants/stills/androsace-tapete/seedling.png",
+      "bud": "assets/plants/stills/androsace-tapete/bud.png",
+      "bloom": "assets/plants/stills/androsace-tapete/bloom.png"
+    },
+    "gentiana-sino-ornata": {
+      "seedling": "assets/plants/stills/gentiana-sino-ornata/seedling.png",
+      "bud": "assets/plants/stills/gentiana-sino-ornata/bud.png",
+      "bloom": "assets/plants/stills/gentiana-sino-ornata/bloom.png"
+    },
+    "oxalis-triangularis": {
+      "seedling": "assets/plants/stills/oxalis-triangularis/seedling.png",
+      "bud": "assets/plants/stills/oxalis-triangularis/bud.png",
+      "bloom": "assets/plants/stills/oxalis-triangularis/bloom.png"
+    },
+    "convallaria-majalis": {
+      "seedling": "assets/plants/stills/convallaria-majalis/seedling.png",
+      "bud": "assets/plants/stills/convallaria-majalis/bud.png",
+      "bloom": "assets/plants/stills/convallaria-majalis/bloom.png"
+    },
+    "albuca-spiralis": {
+      "seedling": "assets/plants/stills/albuca-spiralis/seedling.png",
+      "bud": "assets/plants/stills/albuca-spiralis/bud.png",
+      "bloom": "assets/plants/stills/albuca-spiralis/bloom.png"
+    },
+    "lithops-lesliei": {
+      "seedling": "assets/plants/stills/lithops-lesliei/seedling.png",
+      "bud": "assets/plants/stills/lithops-lesliei/bud.png",
+      "bloom": "assets/plants/stills/lithops-lesliei/bloom.png"
+    },
+    "mimosa-pudica": {
+      "seedling": "assets/plants/stills/mimosa-pudica/seedling.png",
+      "bud": "assets/plants/stills/mimosa-pudica/bud.png",
+      "bloom": "assets/plants/stills/mimosa-pudica/bloom.png"
+    }
+  },
+  "facing": {
+    "sunflower": {
+      "seedling": "front",
+      "bud": "front",
+      "bloom": "right"
+    },
+    "tulip": {
+      "seedling": "front",
+      "bud": "front",
+      "bloom": "front"
+    },
+    "daisy": {
+      "seedling": "front",
+      "bud": "front",
+      "bloom": "front"
+    },
+    "rose": {
+      "seedling": "front",
+      "bud": "front",
+      "bloom": "left"
+    },
+    "hydrangea": {
+      "seedling": "front",
+      "bud": "front",
+      "bloom": "front"
+    },
+    "lavender": {
+      "seedling": "front",
+      "bud": "front",
+      "bloom": "front"
+    },
+    "daffodil": {
+      "seedling": "front",
+      "bud": "right",
+      "bloom": "right"
+    },
+    "pansy": {
+      "seedling": "front",
+      "bud": "left",
+      "bloom": "front"
+    },
+    "marigold": {
+      "seedling": "front",
+      "bud": "front",
+      "bloom": "front"
+    },
+    "cosmos": {
+      "seedling": "front",
+      "bud": "left",
+      "bloom": "front"
+    },
+    "saussurea-laniceps": {
+      "seedling": "front",
+      "bud": "front",
+      "bloom": "front"
+    },
+    "rheum-nobile": {
+      "seedling": "front",
+      "bud": "front",
+      "bloom": "front"
+    },
+    "meconopsis-grandis": {
+      "seedling": "front",
+      "bud": "left",
+      "bloom": "front"
+    },
+    "androsace-tapete": {
+      "seedling": "front",
+      "bud": "front",
+      "bloom": "front"
+    },
+    "gentiana-sino-ornata": {
+      "seedling": "front",
+      "bud": "front",
+      "bloom": "front"
+    },
+    "oxalis-triangularis": {
+      "seedling": "front",
+      "bud": "front",
+      "bloom": "front"
+    },
+    "convallaria-majalis": {
+      "seedling": "front",
+      "bud": "right",
+      "bloom": "right"
+    },
+    "albuca-spiralis": {
+      "seedling": "front",
+      "bud": "front",
+      "bloom": "front"
+    },
+    "lithops-lesliei": {
+      "seedling": "front",
+      "bud": "front",
+      "bloom": "front"
+    },
+    "mimosa-pudica": {
+      "seedling": "front",
+      "bud": "front",
+      "bloom": "front"
+    }
+  },
+  "pots": {
+    "cream": "assets/pots/cream.png",
+    "clay": "assets/pots/clay.png",
+    "black": "assets/pots/black.png",
+    "enamel": "assets/pots/enamel.png",
+    "pixel": "assets/pots/pixel.png"
+  }
+}

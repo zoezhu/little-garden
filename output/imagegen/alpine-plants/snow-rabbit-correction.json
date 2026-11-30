@@ -1,0 +1,16 @@
+{
+  "corrected": {
+    "bud": "/Users/zz/.codex/generated_images/01a19b49-7314-7661-a42e-757f7efea98c/exec-7a118aca-cc01-4718-9a49-fc3e2b02831a.png",
+    "bloom": "/Users/zz/.codex/generated_images/01a19b49-7314-7661-a42e-757f7efea98c/exec-0f6f626e-bdf9-4451-854b-3317239c9bd1.png"
+  },
+  "prompts": [
+    {
+      "stage": "bud",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent botanical sprite for desktop app. Edit the supplied Saussurea laniceps painting, keeping the watercolor-and-coloured-pencil medium, muted sage leaves, off-white fine wool, warm brown granular soil, square framing, soil mound position and size, fine transparent edges. Correct ONLY plant architecture: the earlier design is too tall, cone-shaped and stacked like a pinecone. Make it a squat compact alpine rosette with a broad SHORT ROUNDED woolly crown sitting directly in a spreading basal leaf rosette. Crown silhouette is low dome / short rounded oval, width about 1.3 times its height, never a tall cylinder or pointed cone. Leaves radiate outward near ground, do not climb in successive ranks up a tall stem. Keep soil bottom at 95% canvas height and approximately same width as input. Finished plant top around 43% canvas height, plenty of transparent space above. No face, no rabbit ears, no pot, no scenery, no words, no labels. Preserve genuine transparent background, including all margins. Stage: bud. A small compact CLOSED fluffy woolly dome, rounded at top, entirely enclosing the buds; NO purple open flowers. Keep wool fine and softly textured, not geometric scales. The leaf rosette is wider than the crown."
+    },
+    {
+      "stage": "bloom",
+      "prompt": "Use case: precise-object-edit. Asset type: transparent botanical sprite for desktop app. Edit the supplied Saussurea laniceps painting, keeping the watercolor-and-coloured-pencil medium, muted sage leaves, off-white fine wool, warm brown granular soil, square framing, soil mound position and size, fine transparent edges. Correct ONLY plant architecture: the earlier design is too tall, cone-shaped and stacked like a pinecone. Make it a squat compact alpine rosette with a broad SHORT ROUNDED woolly crown sitting directly in a spreading basal leaf rosette. Crown silhouette is low dome / short rounded oval, width about 1.3 times its height, never a tall cylinder or pointed cone. Leaves radiate outward near ground, do not climb in successive ranks up a tall stem. Keep soil bottom at 95% canvas height and approximately same width as input. Finished plant top around 43% canvas height, plenty of transparent space above. No face, no rabbit ears, no pot, no scenery, no words, no labels. Preserve genuine transparent background, including all margins. Stage: flowering. A compact broad rounded woolly crown, softly contoured, with only a few tiny dark-purple tubular floret openings within the dense white wool. NOT a daisy, not exposed pom-pom petals. Crown slightly fuller than the bud stage. Do not make a tall spike or add multiple vertical leaf tiers."
+    }
+  ]
+}

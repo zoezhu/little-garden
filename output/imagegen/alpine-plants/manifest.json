@@ -1,0 +1,139 @@
+{
+  "status": "integrated",
+  "generator": "built-in image_gen",
+  "stages": [
+    "seedling",
+    "bud",
+    "bloom"
+  ],
+  "assetCount": 15,
+  "transparentBackground": true,
+  "plants": [
+    {
+      "id": "saussurea-laniceps",
+      "name": "绵头雪兔子",
+      "stageFiles": {
+        "bloom": {
+          "source": "/Users/zz/.codex/generated_images/01a19b49-7314-7661-a42e-757f7efea98c/exec-0f6f626e-bdf9-4451-854b-3317239c9bd1.png",
+          "file": "saussurea-laniceps/bloom.png",
+          "sha256": "c6ed6e528b1b75ccc9accd727dc05735c0a86cb560f59a9aa5de022e0f6c0466",
+          "bytes": 1484643
+        },
+        "seedling": {
+          "source": "/Users/zz/.codex/generated_images/01a13e64-1cf5-7932-b6ef-7d8d52f2a11d/exec-5d8e8573-8b85-4200-9b52-c194356158d1.png",
+          "file": "saussurea-laniceps/seedling.png",
+          "sha256": "0e6fec8f4ce260170c1336028229740322282bac0a49c4c4692b20c98342cef3",
+          "bytes": 995703
+        },
+        "bud": {
+          "source": "/Users/zz/.codex/generated_images/01a19b49-7314-7661-a42e-757f7efea98c/exec-7a118aca-cc01-4718-9a49-fc3e2b02831a.png",
+          "file": "saussurea-laniceps/bud.png",
+          "sha256": "1c600dcc1a550ba976e78985d2ff8ae2fc2bbe41838e740162f36b77fe0b846d",
+          "bytes": 1417506
+        }
+      }
+    },
+    {
+      "id": "rheum-nobile",
+      "name": "塔黄",
+      "stageFiles": {
+        "bloom": {
+          "source": "/Users/zz/.codex/generated_images/01a13e64-1cf5-7932-b6ef-7d8d52f2a11d/exec-0c43dff4-98a1-4189-8d3d-744038ec214a.png",
+          "file": "rheum-nobile/bloom.png",
+          "sha256": "badd06ecc9ed01a74efe20f70d17a8f1552d559c1898c7c2ed4f358317c811c5",
+          "bytes": 1799839
+        },
+        "seedling": {
+          "source": "/Users/zz/.codex/generated_images/01a13e64-1cf5-7932-b6ef-7d8d52f2a11d/exec-c0177135-81a9-46ad-85ce-ce49d230c9dd.png",
+          "file": "rheum-nobile/seedling.png",
+          "sha256": "f3af5bc4a3645e1e6419a15fef3911382782e119ad6e67c5a07c33069ca22204",
+          "bytes": 1244044
+        },
+        "bud": {
+          "source": "/Users/zz/.codex/generated_images/01a13e64-1cf5-7932-b6ef-7d8d52f2a11d/exec-36ecfd12-9888-41fe-ac86-69579d7a6149.png",
+          "file": "rheum-nobile/bud.png",
+          "sha256": "2093be3efcc7402cd088b57ac0ab72fbc25f90eebfc8e128efd7e99f946f5861",
+          "bytes": 1447853
+        }
+      }
+    },
+    {
+      "id": "meconopsis-grandis",
+      "name": "大花绿绒蒿",
+      "stageFiles": {
+        "bloom": {
+          "source": "/Users/zz/.codex/generated_images/01a13e64-1cf5-7932-b6ef-7d8d52f2a11d/exec-a8efb2c8-6adf-4749-8b19-1b32b9b618dd.png",
+          "file": "meconopsis-grandis/bloom.png",
+          "sha256": "11e4f7970c4ba5f712c88fb67add62ceff9577f5cebf11939df3d2e4f97bc702",
+          "bytes": 1607998
+        },
+        "seedling": {
+          "source": "/Users/zz/.codex/generated_images/01a13e64-1cf5-7932-b6ef-7d8d52f2a11d/exec-f172fce9-fd99-47c4-8de7-83f7c400d2f6.png",
+          "file": "meconopsis-grandis/seedling.png",
+          "sha256": "da7d536d175f8c4e76d428bdfcae5e4b107cd5b843d752ac8fd06149de699beb",
+          "bytes": 847387
+        },
+        "bud": {
+          "source": "/Users/zz/.codex/generated_images/01a13e64-1cf5-7932-b6ef-7d8d52f2a11d/exec-2f63d0d4-bee0-4e6d-86d7-7c9a23024ba7.png",
+          "file": "meconopsis-grandis/bud.png",
+          "sha256": "9208319a799d81983099a3eb3835f46d46e0e1e5b94c871da1d45f47ab5fc69a",
+          "bytes": 1115812
+        }
+      }
+    },
+    {
+      "id": "androsace-tapete",
+      "name": "垫状点地梅",
+      "stageFiles": {
+        "bloom": {
+          "source": "/Users/zz/.codex/generated_images/01a13e64-1cf5-7932-b6ef-7d8d52f2a11d/exec-83418256-de9b-4c29-ac82-e1836fb721b1.png",
+          "file": "androsace-tapete/bloom.png",
+          "sha256": "4dfd72e93ba6b17875e350c7b2f0c026d01f1e0ad9881e564f7c7326f318c08f",
+          "bytes": 1713748
+        },
+        "seedling": {
+          "source": "/Users/zz/.codex/generated_images/01a13e64-1cf5-7932-b6ef-7d8d52f2a11d/exec-c268269c-b424-4729-89d1-d5ec5c22afb6.png",
+          "file": "androsace-tapete/seedling.png",
+          "sha256": "d06cee7b9dda8b6321a18181b2ecee269758f0b5e97532c9d5c2e7b5335071f9",
+          "bytes": 939547
+        },
+        "bud": {
+          "source": "/Users/zz/.codex/generated_images/01a13e64-1cf5-7932-b6ef-7d8d52f2a11d/exec-785e1a57-5231-430f-9483-26ac0742ac5c.png",
+          "file": "androsace-tapete/bud.png",
+          "sha256": "85c0b63f2c87b705adc45b22998a8a659cc312f37dccf884647fda22bd2e378e",
+          "bytes": 1522753
+        }
+      }
+    },
+    {
+      "id": "gentiana-sino-ornata",
+      "name": "华丽龙胆",
+      "stageFiles": {
+        "bloom": {
+          "source": "/Users/zz/.codex/generated_images/01a13e64-1cf5-7932-b6ef-7d8d52f2a11d/exec-9cd24947-adb0-466f-894e-17c622b30f84.png",
+          "file": "gentiana-sino-ornata/bloom.png",
+          "sha256": "b8ace52240a3c00350f664e65f9aae68cefe777c1ed2de3d0b995f4a3355cd6e",
+          "bytes": 1764175
+        },
+        "seedling": {
+          "source": "/Users/zz/.codex/generated_images/01a13e64-1cf5-7932-b6ef-7d8d52f2a11d/exec-d13dbacb-a7ff-4bc4-b429-47db2395c821.png",
+          "file": "gentiana-sino-ornata/seedling.png",
+          "sha256": "b12480a91542c27a14a1e90a86336135ce2d3aa4f2ce75fdf388433344701987",
+          "bytes": 779483
+        },
+        "bud": {
+          "source": "/Users/zz/.codex/generated_images/01a13e64-1cf5-7932-b6ef-7d8d52f2a11d/exec-990ffbe2-04dd-4f02-941e-f0aefe6138a4.png",
+          "file": "gentiana-sino-ornata/bud.png",
+          "sha256": "14e1220014e1b20875f2d19c60aa92bb9876e4a8c8e21f3885d7ace93057b9de",
+          "bytes": 1247157
+        }
+      }
+    }
+  ],
+  "createdOn": "2026-11-02",
+  "nativeSize": {
+    "width": 1254,
+    "height": 1254
+  },
+  "adoptedInApplication": true
+}

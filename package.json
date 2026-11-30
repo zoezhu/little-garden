@@ -1,0 +1,83 @@
+{
+  "name": "bloom-desktop",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "在桌面上慢慢生长的小花",
+  "author": "Bloom",
+  "main": "src/main/app.cjs",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/*/*.test.cjs",
+    "preview:flowers": "electron scripts/preview/plant-motion.cjs --show",
+    "preview:growth": "electron scripts/preview/daily-growth.cjs --show",
+    "export:flowers": "electron scripts/preview/plant-motion.cjs --export",
+    "pack": "node scripts/build/package.cjs --dir",
+    "dist:mac": "node scripts/build/package.cjs --mac zip",
+    "dist:mac:dmg": "node scripts/build/build-mac-dmg.cjs",
+    "dist:win": "node scripts/build/package.cjs --win portable",
+    "build:icons": "electron scripts/build/build-icons.cjs",
+    "format": "prettier --write src scripts test package.json eslint.config.js .prettierrc.json",
+    "format:check": "prettier --check src scripts test package.json eslint.config.js .prettierrc.json",
+    "lint": "eslint src scripts test",
+    "check": "npm run format:check && npm run lint && npm test",
+    "deploy:check": "node scripts/deploy/deploy-local.cjs --check",
+    "deploy:local": "node scripts/deploy/deploy-local.cjs --deploy",
+    "build:preview": "electron scripts/build/build-preview-video.cjs"
+  },
+  "build": {
+    "appId": "local.bloom.companion",
+    "productName": "一小株",
+    "npmRebuild": false,
+    "asarUnpack": [
+      "src/main/native/**/*"
+    ],
+    "directories": {
+      "output": "artifacts/builds/v${version}"
+    },
+    "files": [
+      "src/**/*",
+      "assets/icons/*.png",
+      "assets/protected/*.bin",
+      "package.json"
+    ],
+    "electronFuses": {
+      "runAsNode": false,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "enableEmbeddedAsarIntegrityValidation": true,
+      "onlyLoadAppFromAsar": true
+    },
+    "mac": {
+      "category": "public.app-category.lifestyle",
+      "electronLanguages": [
+        "en",
+        "zh_CN",
+        "zh_TW"
+      ],
+      "target": "zip",
+      "identity": "-",
+      "icon": "assets/icons/app.icns",
+      "extendInfo": {
+        "LSUIElement": true
+      },
+      "hardenedRuntime": false
+    },
+    "win": {
+      "target": "portable",
+      "icon": "assets/icons/app.ico"
+    },
+    "icon": "assets/icons/app.png",
+    "artifactName": "${productName}-${version}-${os}-${arch}.${ext}",
+    "compression": "maximum"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "electron": "^41.7.1",
+    "electron-builder": "^26.15.3",
+    "esbuild": "^0.28.2",
+    "eslint": "10.12.0",
+    "globals": "17.13.0",
+    "javascript-obfuscator": "^5.9.0",
+    "prettier": "3.9.10"
+  }
+}

@@ -1,0 +1,148 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const { pathToFileURL } = require('node:url');
+const { createCipheriv, randomBytes, webcrypto } = require('node:crypto');
+
+const logicalPath = 'assets/plants/stills/rose/bloom.png';
+const original = Buffer.from('test image bytes');
+
+function encryptedAsset(content = original, boundPath = logicalPath) {
+  const key = randomBytes(32);
+  const iv = randomBytes(12);
+  const cipher = createCipheriv('aes-256-gcm', key, iv);
+  cipher.setAAD(Buffer.from(boundPath));
+  return {
+    protection: {
+      version: 1,
+      key: key.toString('base64'),
+      assets: {
+        [logicalPath]: { path: 'assets/protected/opaque-name.bin', mime: 'image/png' },
+      },
+    },
+    encrypted: Buffer.concat([iv, cipher.update(content), cipher.final(), cipher.getAuthTag()]),
+  };
+}
+
+function loader(protection, fetchAsset) {
+  const filename = path.join(__dirname, '../../src/rendering/artwork-url.js');
+  const source = fs
+    .readFileSync(filename, 'utf8')
+    .replace(/^import .*;$/m, '')
+    .replace('export function artworkURL', 'function artworkURL')
+    .replace('import.meta.url', JSON.stringify(pathToFileURL(filename).href));
+  const blobs = new Map();
+  const revoked = [];
+  const listeners = {};
+  class ResourceURL extends URL {
+    static createObjectURL(blob) {
+      const url = `blob:test-${blobs.size}`;
+      blobs.set(url, blob);
+      return url;
+    }
+    static revokeObjectURL(url) {
+      revoked.push(url);
+    }
+  }
+  const artworkURL = vm.runInNewContext(source + '\nartworkURL;', {
+    protection,
+    URL: ResourceURL,
+    Blob,
+    Uint8Array,
+    TextEncoder,
+    atob,
+    crypto: webcrypto,
+    fetch: fetchAsset,
+    window: {
+      addEventListener: (event, handler) => {
+        listeners[event] = handler;
+      },
+    },
+  });
+  return { artworkURL, blobs, revoked, close: () => listeners.pagehide() };
+}
+
+function response(bytes) {
+  return { ok: true, arrayBuffer: async () => Uint8Array.from(bytes).buffer };
+}
+
+test('development artwork keeps original file URLs without fetching or decrypting', async () => {
+  const runtime = loader({ version: 1, key: null, assets: {} }, () =>
+    assert.fail('unexpected fetch'),
+  );
+  assert.equal(
+    await runtime.artworkURL(logicalPath),
+    pathToFileURL(path.join(__dirname, '../..', logicalPath)).href,
+  );
+  assert.equal(runtime.blobs.size, 0);
+  for (const invalid of [
+    '../private',
+    'assets/../private',
+    'assets/plant.png?copy',
+    'assets//plant.png',
+  ])
+    await assert.rejects(runtime.artworkURL(invalid), /Invalid artwork path/);
+});
+
+test('protected artwork shares one authenticated Blob URL and releases it on page exit', async () => {
+  const asset = encryptedAsset();
+  let requests = 0;
+  const runtime = loader(asset.protection, async (url) => {
+    requests++;
+    assert.match(url.pathname, /assets\/protected\/opaque-name\.bin$/);
+    return response(asset.encrypted);
+  });
+  const [first, second] = await Promise.all([
+    runtime.artworkURL(logicalPath),
+    runtime.artworkURL(logicalPath),
+  ]);
+  assert.equal(first, second);
+  assert.equal(requests, 1);
+  const blob = runtime.blobs.get(first);
+  assert.equal(blob.type, 'image/png');
+  assert.deepEqual(Buffer.from(await blob.arrayBuffer()), original);
+  runtime.close();
+  assert.deepEqual(runtime.revoked, [first]);
+  await assert.rejects(runtime.artworkURL(logicalPath), /page is closed/);
+});
+
+test('tampered artwork fails authentication and a later request can recover', async () => {
+  const asset = encryptedAsset();
+  const tampered = Buffer.from(asset.encrypted);
+  tampered[tampered.length - 1] ^= 1;
+  let requests = 0;
+  const runtime = loader(asset.protection, async () =>
+    response(++requests === 1 ? tampered : asset.encrypted),
+  );
+  await assert.rejects(runtime.artworkURL(logicalPath));
+  assert.equal(runtime.blobs.size, 0);
+  assert.match(await runtime.artworkURL(logicalPath), /^blob:/);
+  assert.equal(requests, 2);
+});
+
+test('encrypted artwork cannot be substituted for a different logical path', async () => {
+  const asset = encryptedAsset(original, 'assets/plants/stills/rose/bud.png');
+  const runtime = loader(asset.protection, async () => response(asset.encrypted));
+  await assert.rejects(runtime.artworkURL(logicalPath));
+  assert.equal(runtime.blobs.size, 0);
+  await assert.rejects(runtime.artworkURL('assets/plants/unknown.png'), /unavailable/);
+});
+
+test('closing a page during an asset request does not leak a late Blob URL', async () => {
+  const asset = encryptedAsset();
+  let complete;
+  const runtime = loader(
+    asset.protection,
+    () =>
+      new Promise((resolve) => {
+        complete = resolve;
+      }),
+  );
+  const pending = runtime.artworkURL(logicalPath);
+  runtime.close();
+  complete(response(asset.encrypted));
+  await assert.rejects(pending, /page is closed/);
+  assert.equal(runtime.blobs.size, 0);
+});
