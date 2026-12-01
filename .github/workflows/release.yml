@@ -1,0 +1,120 @@
+name: Publish macOS release
+
+on:
+  push:
+    tags:
+      - 'v*'
+    branches:
+      - 'release/v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing version tag to publish, for example v1.0.0
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: macos-15
+    timeout-minutes: 35
+    permissions:
+      contents: write
+    steps:
+      - name: Resolve the existing release tag
+        id: version
+        shell: bash
+        env:
+          REQUESTED_TAG: ${{ inputs.tag }}
+          TRIGGER_REF: ${{ github.ref_name }}
+        run: |
+          release_tag="${REQUESTED_TAG:-${TRIGGER_REF#release/}}"
+          if [[ ! "$release_tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            printf 'Expected a stable version tag, received: %s\n' "$release_tag" >&2
+            exit 1
+          fi
+          printf 'tag=%s\n' "$release_tag" >> "$GITHUB_OUTPUT"
+
+      - name: Check out the tagged source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ steps.version.outputs.tag }}
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Verify the version and platform
+        env:
+          RELEASE_TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          node <<'NODE'
+          const assert = require('node:assert/strict');
+          const { version } = require('./package.json');
+          assert.equal(process.env.RELEASE_TAG, `v${version}`);
+          assert.equal(process.platform, 'darwin');
+          assert.equal(process.arch, 'arm64');
+          NODE
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Check formatting, lint and tests
+        run: npm run check
+
+      - name: Build the application
+        run: npm run pack
+
+      - name: Verify packaged code and original artwork
+        run: node scripts/qa/package-contents-qa.cjs
+
+      - name: Build and verify the DMG
+        run: npm run dist:mac:dmg
+
+      - name: Publish the installer and checksum
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ steps.version.outputs.tag }}
+        shell: bash
+        run: |
+          release_dir="artifacts/releases/$RELEASE_TAG"
+          installer="一小株-${RELEASE_TAG#v}-mac-arm64.dmg"
+          (
+            cd "$release_dir"
+            shasum -a 256 "$installer" > SHA256SUMS.txt
+          )
+          cat > "$RUNNER_TEMP/release-notes.md" <<'NOTES'
+          一小株（Little Garden）是一款桌面养花应用。把喜欢的植物放在桌面上，陪它们慢慢长大、开花。
+
+          ## 下载与安装
+
+          适用于 **Apple 芯片（M 系列）的 Mac**。
+
+          下载下方的 `.dmg` 安装包，打开后将「一小株」拖入「应用程序」。启动后点击菜单栏图标即可打开花房。
+
+          ## 功能
+
+          - 同时养多株植物，观察成长、开花与互动。
+          - 成熟花株可以合栽在同一抔土或同款花盆中，并调整间距。
+          - 支持花盆、大小、透明度及无声休息提醒。
+          - 无需账号，可离线使用，花株和花册保存在本机。
+
+          当前安装包尚未完成 Apple Developer ID 签名和公证，首次打开时 macOS 可能提示无法验证开发者。
+
+          附带 `SHA256SUMS.txt`，可用于核对安装包完整性。
+          NOTES
+          gh release create "$RELEASE_TAG" \
+            "$release_dir/$installer" "$release_dir/SHA256SUMS.txt" \
+            --verify-tag --latest \
+            --title "一小株 $RELEASE_TAG" \
+            --notes-file "$RUNNER_TEMP/release-notes.md"
