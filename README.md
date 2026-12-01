@@ -1,4 +1,4 @@
-# 一小株
+# 一小株 · Little Garden
 
 把喜欢的植物种在桌面上，看它们慢慢长大。
 
@@ -8,9 +8,11 @@
 
 ## 开始使用
 
+**[下载 macOS 安装包（Apple 芯片）](https://github.com/zoezhu/little-garden/releases/download/v1.0.0/%E4%B8%80%E5%B0%8F%E6%A0%AA-1.0.0-mac-arm64.dmg)** · [所有版本](https://github.com/zoezhu/little-garden/releases)
+
 当前安装包适用于 Apple 芯片（M 系列）的 Mac。
 
-1. 打开下载的 `.dmg` 安装包，将「一小株」拖入「应用程序」，再打开应用。
+1. 下载并打开 `.dmg` 安装包，将「一小株」拖入「应用程序」，再打开应用。
 2. 选择喜欢的植物、土壤或花盆，可以给它起名，然后点击「种下这一株」。
 3. 将小花拖到桌面上喜欢的位置。点击屏幕顶部菜单栏的「一小株」图标，就能打开花房。
 

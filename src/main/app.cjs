@@ -69,7 +69,6 @@ let settingsWin,
   lastTick = Date.now();
 let settingsReady = false;
 const smoke = process.argv.includes('--smoke');
-if (smoke) app.setPath('userData', path.join(app.getPath('temp'), 'bloom-smoke'));
 if (!app.requestSingleInstanceLock()) app.exit(0);
 app.on('second-instance', (_event, argv) => {
   if (argv.includes('--preview-note')) previewNote();

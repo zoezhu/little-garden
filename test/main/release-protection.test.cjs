@@ -40,7 +40,7 @@ function fixture(t) {
     root,
     'package.json',
     JSON.stringify({
-      name: 'bloom-desktop',
+      name: 'little-garden',
       version: '1.0.0',
       type: 'module',
       main: 'src/main/app.cjs',
@@ -169,7 +169,7 @@ test('release staging contains encrypted assets and transformed modules while or
   const packageBytes = fs.readFileSync(path.join(stageRoot, 'package.json'));
   assert.equal(receipt.packageSha256, hash(packageBytes));
   assert.deepEqual(JSON.parse(packageBytes), {
-    name: 'bloom-desktop',
+    name: 'little-garden',
     version: '1.0.0',
     type: 'module',
     main: 'src/main/app.cjs',

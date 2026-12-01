@@ -1,8 +1,8 @@
 {
   "mode": "built-in image_gen",
   "referenceImages": [
-    "/Users/zz/MyGit/bloom-desktop/assets/plants/stills/rose/bloom.png",
-    "/Users/zz/MyGit/bloom-desktop/assets/plants/stills/gentiana-sino-ornata/bloom.png"
+    "/Users/zz/MyGit/little-garden/assets/plants/stills/rose/bloom.png",
+    "/Users/zz/MyGit/little-garden/assets/plants/stills/gentiana-sino-ornata/bloom.png"
   ],
   "plants": [
     {

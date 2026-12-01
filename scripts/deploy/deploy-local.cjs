@@ -20,6 +20,7 @@ const {
 } = require('../lib/package-inspection.cjs');
 
 const root = path.resolve(__dirname, '../..');
+// Storage identity predates the little-garden project name and stays stable.
 const garden = path.join(os.homedir(), 'Library/Application Support/bloom-desktop/garden.json');
 const archive = (bundle) => path.join(bundle, 'Contents/Resources/app.asar');
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));

@@ -1,8 +1,10 @@
-# 开发与实现说明
+# Little Garden 开发与实现说明
 
 本文面向项目维护者，记录开发命令、产品行为和发布流程。用户介绍与使用方法见 [README](../README.md)。
 
 当前正式版本：**v1.0.0**。
+
+项目与 npm 包名为 `little-garden`，应用中文名为「一小株」。入口 `src/main/index.cjs` 在启动前固定原有 `bloom-desktop` 存档目录，macOS 对应 `~/Library/Application Support/bloom-desktop/`，保证项目改名后仍能读取已有花株与花册。应用标识 `local.bloom.companion` 保持稳定；`--smoke` 和显式 `--user-data-dir` 使用各自独立的存档与缓存目录。
 
 真正的 Electron 透明桌面窗口，不部署网页，不需要账号或网络。
 
