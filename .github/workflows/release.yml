@@ -88,7 +88,9 @@ jobs:
         shell: bash
         run: |
           release_dir="artifacts/releases/$RELEASE_TAG"
-          installer="一小株-${RELEASE_TAG#v}-mac-arm64.dmg"
+          source_installer="一小株-${RELEASE_TAG#v}-mac-arm64.dmg"
+          installer="little-garden-${RELEASE_TAG#v}-mac-arm64.dmg"
+          cp "$release_dir/$source_installer" "$release_dir/$installer"
           (
             cd "$release_dir"
             shasum -a 256 "$installer" > SHA256SUMS.txt
