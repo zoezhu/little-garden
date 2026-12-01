@@ -75,7 +75,18 @@
         </form>
       </section>
       <section id="co-planting" aria-labelledby="co-planting-title" hidden>
-        <h2 id="co-planting-title">合栽</h2>
+        <div class="co-planting-heading">
+          <h2 id="co-planting-title">合栽</h2>
+          <button
+            id="co-planting-reorder-toggle"
+            type="button"
+            aria-expanded="false"
+            aria-controls="co-planting-reorder"
+            hidden
+          >
+            调整排列
+          </button>
+        </div>
         <p id="co-planting-guide" class="muted"></p>
         <div id="co-planting-group" hidden>
           <div class="co-planting-summary">
@@ -88,6 +99,20 @@
             <div>
               <h3 id="co-planting-caption"></h3>
               <p class="muted">整丛占 1 个名额。每株都保留自己的名字和成长记录。</p>
+            </div>
+          </div>
+          <div id="co-planting-reorder" hidden>
+            <p id="co-planting-reorder-hint" class="muted" role="status"></p>
+            <div
+              id="co-planting-reorder-cards"
+              role="group"
+              aria-label="从左到右的小花，依次选择两株交换位置"
+              aria-describedby="co-planting-reorder-hint"
+            ></div>
+            <div class="co-planting-reorder-actions">
+              <button id="co-planting-swap-pair" type="button" hidden>交换左右</button>
+              <span id="co-planting-reorder-status" role="status"></span>
+              <button id="co-planting-swap-undo" type="button" hidden>撤销</button>
             </div>
           </div>
           <div class="co-planting-spacing">

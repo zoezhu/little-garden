@@ -10,13 +10,20 @@ const { DAY, species } = require('../../src/domain/lifecycle.cjs');
 
 function harness() {
   const main = path.join(__dirname, '../../src/main/app.cjs');
+  const calls = { saved: [], broadcasts: [], menu: [] };
   let invoke,
     serial = 100;
   class Window {
     constructor(bounds) {
       this.bounds = { x: bounds.x, y: bounds.y, width: bounds.width, height: bounds.height };
       this.shown = true;
-      this.webContents = { id: serial++, send() {}, once() {} };
+      const id = serial++;
+      this.webContents = {
+        id,
+        send: (channel, data) => calls.broadcasts.push({ id, channel, data }),
+        once() {},
+      };
+      this.events = {};
     }
     getBounds() {
       return { ...this.bounds };
@@ -36,6 +43,12 @@ function harness() {
     showInactive() {
       this.shown = true;
     }
+    show() {
+      this.shown = true;
+    }
+    focus() {
+      this.focused = true;
+    }
     hide() {
       this.shown = false;
     }
@@ -45,7 +58,10 @@ function harness() {
     setIgnoreMouseEvents() {}
     setAlwaysOnTop() {}
     setVisibleOnAllWorkspaces() {}
-    on() {}
+    setMenuBarVisibility() {}
+    on(name, fn) {
+      this.events[name] = fn;
+    }
     loadFile() {}
   }
   const display = {
@@ -60,6 +76,12 @@ function harness() {
       getLoginItemSettings: () => ({ openAtLogin: false }),
     },
     BrowserWindow: Window,
+    Menu: {
+      buildFromTemplate(items) {
+        calls.menu = items;
+        return { popup() {} };
+      },
+    },
     screen: {
       getAllDisplays: () => [display],
       getPrimaryDisplay: () => display,
@@ -93,22 +115,25 @@ function harness() {
     setTimeout,
     setInterval,
     fixture: garden,
+    calls,
   };
   vm.createContext(sandbox);
   vm.runInContext(fs.readFileSync(main, 'utf8'), sandbox, { filename: main });
   vm.runInContext(
-    `state=fixture;settingsWin={webContents:{id:42},isDestroyed:()=>false};tick=()=>{};save=()=>{};send=()=>{};syncWindows();`,
+    `state=fixture;settingsWin={webContents:{id:42,send:(channel,data)=>calls.broadcasts.push({id:42,channel,data})},isDestroyed:()=>false};
+    tick=()=>{};save=()=>calls.saved.push(JSON.parse(JSON.stringify(state)));const originalSend=send;send=()=>{};syncWindows();`,
     sandbox,
   );
   const run = (code) => vm.runInContext(code, sandbox);
   return {
+    calls,
     ids: garden.flowers.map((r) => r.id),
     run,
     garden: () => run('state'),
     request: (action, data, flowerId) => {
       const senderId = flowerId
         ? run(`runtime(${JSON.stringify(flowerId)}).win.webContents.id`)
-        : 42;
+        : run('settingsWin?.webContents.id ?? 42');
       return invoke({ sender: { id: senderId } }, action, data);
     },
   };
@@ -380,4 +405,120 @@ test('partial and complete split availability reflect their different resulting 
   reply = await h.request('state', undefined, target);
   assert.equal(reply.plantingUnitCount, 3);
   assert.equal(reply.cluster.splitOne.allowed, false);
+});
+
+test('swaps persist and broadcast immediately while keeping the existing shared window and selection', async () => {
+  const h = harness(),
+    [source, owner] = h.ids;
+  await h.request('drag-start', undefined, source);
+  await h.request('drag-end', undefined, source);
+  await h.request('plant', { kind: 'rose' });
+  const before = structuredClone(h.garden()),
+    group = before.clusters[0],
+    window = h.run(`runtime(${JSON.stringify(source)}).win`),
+    bounds = window.getBounds(),
+    expectedOrder = [...group.memberIds].sort((a, b) => group.layout[a].x - group.layout[b].x);
+  h.calls.saved.length = 0;
+  h.calls.broadcasts.length = 0;
+  h.run('send=originalSend');
+  await h.request('cluster-swap', {
+    flowerId: source,
+    clusterId: group.id,
+    firstId: source,
+    secondId: owner,
+    expectedOrder,
+  });
+  assert.equal(h.calls.saved.length, 1);
+  assert.deepEqual(structuredClone(h.calls.saved[0]), structuredClone(h.garden()));
+  assert.equal(h.run(`runtime(${JSON.stringify(source)}).win`), window);
+  assert.deepEqual(window.getBounds(), bounds);
+  assert.equal(h.run(`desktopId(${JSON.stringify(source)})`), owner);
+  assert.equal(h.garden().activeFlowerId, before.activeFlowerId);
+  assert.deepEqual(h.garden().flowers, before.flowers);
+  assert.equal(
+    h.run('flowers.size'),
+    3,
+    'swapping still works when all planting slots are occupied',
+  );
+  const desktopUpdate = h.calls.broadcasts.find(
+    ({ id, channel }) => id === window.webContents.id && channel === 'state',
+  ).data;
+  assert.equal(desktopUpdate.cluster.layout[source].x, group.layout[owner].x);
+  assert.equal(desktopUpdate.cluster.layout[owner].x, group.layout[source].x);
+  assert.equal(desktopUpdate.cluster.layout[source].stem, group.layout[source].stem);
+  assert.ok(h.calls.broadcasts.some(({ id, channel }) => id === 42 && channel === 'state'));
+});
+
+test('only settings can swap, and stale requests cannot swap again after the first update', async () => {
+  const h = harness(),
+    [source, other] = h.ids;
+  await h.request('drag-start', undefined, source);
+  await h.request('drag-end', undefined, source);
+  const group = h.garden().clusters[0],
+    data = {
+      flowerId: source,
+      clusterId: group.id,
+      firstId: source,
+      secondId: other,
+      expectedOrder: [...group.memberIds].sort((a, b) => group.layout[a].x - group.layout[b].x),
+    },
+    before = structuredClone(h.garden());
+  await assert.rejects(h.request('cluster-swap', data, source), /requires the settings window/);
+  assert.deepEqual(h.garden(), before);
+  await h.request('cluster-swap', data);
+  const swapped = structuredClone(h.garden()),
+    saveCount = h.calls.saved.length;
+  await assert.rejects(h.request('cluster-swap', data), /排列已经变化/);
+  assert.equal(h.calls.saved.length, saveCount);
+  assert.deepEqual(h.garden(), swapped);
+});
+
+test('the group menu opens arrangement after first settings readiness and routes again when already open', async () => {
+  const h = harness(),
+    [source] = h.ids;
+  await h.request('menu', undefined, source);
+  assert.equal(
+    h.calls.menu.some((item) => item.label === '调整排列'),
+    false,
+  );
+  await h.request('drag-start', undefined, source);
+  await h.request('drag-end', undefined, source);
+  h.run('settingsWin=null');
+  await h.request('menu', { flowerId: source }, source);
+  h.calls.menu.find((item) => item.label === '调整排列').click();
+  assert.equal(h.garden().activeFlowerId, source);
+  assert.equal(
+    h.calls.broadcasts.some(({ channel }) => channel === 'settings-opened'),
+    false,
+  );
+  await h.request('settings-ready');
+  let opened = h.calls.broadcasts.filter(({ channel }) => channel === 'settings-opened');
+  assert.deepEqual(structuredClone(opened[0].data), { section: 'co-planting', action: 'reorder' });
+  assert.equal(h.run('settingsNavigation'), null);
+  assert.equal(h.run('settingsWin.focused'), true);
+  h.calls.menu.find((item) => item.label === '调整排列').click();
+  opened = h.calls.broadcasts.filter(({ channel }) => channel === 'settings-opened');
+  assert.equal(opened.length, 2);
+  assert.deepEqual(structuredClone(opened[1].data), { section: 'co-planting', action: 'reorder' });
+  h.calls.menu.find((item) => item.label === '打开花房 / 设置').click();
+  assert.equal(
+    h.calls.broadcasts.at(-1).data,
+    null,
+    'ordinary opening clears arrangement navigation',
+  );
+});
+
+test('closing an initializing settings window discards its pending arrangement intent', async () => {
+  const h = harness(),
+    [source] = h.ids;
+  h.run('settingsWin=null');
+  h.run(`openSettings(${JSON.stringify(source)}, {section:'co-planting',action:'reorder'})`);
+  h.run('settingsWin.events.closed()');
+  assert.equal(h.run('settingsNavigation'), null);
+  h.run('openSettings()');
+  await h.request('settings-ready');
+  assert.equal(
+    h.calls.broadcasts.some(({ channel }) => channel === 'settings-opened'),
+    false,
+  );
 });

@@ -43,6 +43,7 @@ const {
   splitCluster,
   splitAvailability,
   setClusterSpacing,
+  swapClusterMembers,
   fullyGrown,
   SHARED_SETTINGS,
 } = require('../domain/co-planting.cjs');
@@ -68,6 +69,7 @@ let settingsWin,
   locked = false,
   lastTick = Date.now();
 let settingsReady = false;
+let settingsNavigation = null;
 const smoke = process.argv.includes('--smoke');
 if (!app.requestSingleInstanceLock()) app.exit(0);
 app.on('second-instance', (_event, argv) => {
@@ -457,15 +459,19 @@ function placeSeparated(previous) {
   const positions = separatedPlacements(items, anchor, screen.getDisplayMatching(anchor).workArea);
   for (const item of items) desktopRecord(item.id).position = positions[item.id];
 }
-function openSettings(id) {
+function openSettings(id, navigation = null) {
   if (typeof id === 'string' && record(id)) {
     state = selectFlower(state, id);
     save();
     send();
   }
+  settingsNavigation = navigation;
   if (settingsWin && !settingsWin.isDestroyed()) {
-    settingsWin.webContents.send('settings-opened');
-    if (settingsReady) focusWindow(settingsWin);
+    if (settingsReady) {
+      settingsWin.webContents.send('settings-opened', settingsNavigation);
+      settingsNavigation = null;
+      focusWindow(settingsWin);
+    }
     return;
   }
   settingsLayout.reset();
@@ -486,6 +492,7 @@ function openSettings(id) {
   settingsWin.on('closed', () => {
     settingsWin = null;
     settingsReady = false;
+    settingsNavigation = null;
   });
 }
 function openMotionPreview() {
@@ -554,6 +561,14 @@ function menu(id) {
   };
   Menu.buildFromTemplate([
     { label: '打开花房 / 设置', click: () => openSettings() },
+    ...(cluster(selectedId)
+      ? [
+          {
+            label: '调整排列',
+            click: () => openSettings(selectedId, { section: 'co-planting', action: 'reorder' }),
+          },
+        ]
+      : []),
     { label: '预览植物动作', click: openMotionPreview },
     { label: '预览每日生长', click: openGrowthPreview },
     {
@@ -829,6 +844,10 @@ ipcMain.handle('bloom', async (e, action, data) => {
   if (!fromSettings) throw Error('This action requires the settings window');
   if (action === 'settings-ready') {
     settingsReady = true;
+    if (settingsNavigation) {
+      settingsWin.webContents.send('settings-opened', settingsNavigation);
+      settingsNavigation = null;
+    }
     focusWindow(settingsWin);
     return true;
   }
@@ -886,6 +905,7 @@ ipcMain.handle('bloom', async (e, action, data) => {
       };
     geometry(data.flowerId);
   }
+  if (action === 'cluster-swap') state = swapClusterMembers(state, data);
   if (action === 'split-cluster') {
     const target = settingsRecord(state, data),
       group = cluster(target.id);

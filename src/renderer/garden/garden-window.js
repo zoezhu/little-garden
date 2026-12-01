@@ -1,11 +1,12 @@
 import { ready, paint } from '../../rendering/plant-renderer.js';
-import { paintCluster, clusterAspect } from '../../rendering/co-planting-renderer.js';
+import { clusterAspect } from '../../rendering/co-planting-renderer.js';
 import { speciesList } from '../../data/species.js';
 import { paintPixelFlower } from './pixel-flowers.js';
 import { createFlowerBook } from './flower-book-view.js';
 import { dailyIntroduction } from './species-details.js';
 import { createTransparencyControl, transparencyLabel } from './transparency-control.js';
 import { createCoPlantingView } from './co-planting-view.js';
+import { paintCoPlantingPreview, paintCoPlantingMember } from './co-planting-art.js';
 import { createCoPlantingSpacingControl, spacingConfig } from './co-planting-spacing-control.js';
 const speciesById = new Map(speciesList.map((kind) => [kind.id, kind])),
   DAY = 86400000;
@@ -20,7 +21,7 @@ let page = 'status',
   planting = false,
   switchingFlower = false,
   namingSaving = false,
-  splittingCluster = false;
+  changingCluster = false;
 let endingBusy = false,
   farewellTarget = null;
 let shownView,
@@ -30,12 +31,13 @@ const vacationDrafts = new Map();
 const nameDrafts = new Map();
 const transparencyControl = createTransparencyControl({
   getState: () => state,
-  isSwitching: () => switchingFlower || splittingCluster,
+  isSwitching: () => switchingFlower || changingCluster,
   save: (values) => call('settings-save', values),
   onChange: renderTransparency,
 });
 let initialized = false,
-  initialBroadcast;
+  initialBroadcast,
+  pendingOpen;
 // Read the garden while the artwork decodes, retaining any newer broadcasts.
 api.listen((next) => {
   if (initialized) render(next);
@@ -49,15 +51,17 @@ const flowerBook = createFlowerBook($('#flower-book'), () => {
 });
 const spacingControl = createCoPlantingSpacingControl({
   getState: () => state,
-  isBusy: () => switchingFlower || namingSaving || endingBusy || splittingCluster,
+  isBusy: () => switchingFlower || namingSaving || endingBusy || changingCluster,
   save: (values) => call('cluster-spacing', values),
   onChange: () => coPlanting.renderSpacing(state?.cluster, spacingControl.value),
 });
 const coPlanting = createCoPlantingView($('#co-planting'), {
   speciesById,
-  paint: paintCluster,
+  paint: paintCoPlantingPreview,
+  paintMember: paintCoPlantingMember,
   aspect: clusterAspect,
   split: splitCoPlanting,
+  swap: swapCoPlanting,
   spacingConfig,
   updateSpacing: (value, immediate) => spacingControl.update(value, immediate),
 });
@@ -153,11 +157,26 @@ document.querySelectorAll('[data-page]').forEach(
       render(state);
     }),
 );
-api.opened(() => {
+function handleSettingsOpened(intent) {
+  if (!initialized) {
+    pendingOpen = intent ?? {};
+    return;
+  }
+  if (intent?.section === 'co-planting' && intent.action === 'reorder' && state?.cluster) {
+    adding = false;
+    showPage('settings');
+    coPlanting.openReorder();
+    requestAnimationFrame(() => $('#co-planting').scrollIntoView({ block: 'start' }));
+    return;
+  }
   if (state && !adding) {
     renderSpeciesDetails();
     showPage('status');
   }
+}
+api.opened(handleSettingsOpened);
+document.addEventListener('keydown', (event) => {
+  if (page === 'settings' && !adding) coPlanting.handleKeydown(event);
 });
 // Reopening or waking a window refreshes the local day's text immediately.
 window.addEventListener('focus', renderSpeciesDetails);
@@ -372,26 +391,26 @@ function updateSettingsBusy() {
   for (const el of document.querySelectorAll(
     '#living input,#living select,#living button,#pots button',
   ))
-    el.disabled = switchingFlower || splittingCluster;
+    el.disabled = switchingFlower || changingCluster;
   for (const el of document.querySelectorAll(
     '#flower-switcher button,#settings-flower-switcher button,#ending-flower-switcher button',
   ))
-    el.disabled = switchingFlower || namingSaving || endingBusy || splittingCluster;
+    el.disabled = switchingFlower || namingSaving || endingBusy || changingCluster;
   for (const el of document.querySelectorAll('#ending .footer-actions button'))
     el.disabled =
-      switchingFlower || namingSaving || endingBusy || splittingCluster || !state?.flower;
+      switchingFlower || namingSaving || endingBusy || changingCluster || !state?.flower;
   for (const el of document.querySelectorAll('#goodbye button')) el.disabled = endingBusy;
   $('#ending').setAttribute('aria-busy', String(switchingFlower || endingBusy));
   updateNameControls();
   $('#settings-flower-section').setAttribute('aria-busy', String(switchingFlower));
-  coPlanting.setBusy(switchingFlower || namingSaving || endingBusy || splittingCluster);
+  coPlanting.setBusy(switchingFlower || namingSaving || endingBusy || changingCluster);
 }
 async function selectSettingsFlower(id) {
   if (
     switchingFlower ||
     namingSaving ||
     endingBusy ||
-    splittingCluster ||
+    changingCluster ||
     id === state.activeFlowerId
   )
     return;
@@ -409,11 +428,11 @@ async function selectSettingsFlower(id) {
   }
 }
 async function splitCoPlanting(target) {
-  if (switchingFlower || namingSaving || endingBusy || splittingCluster) return;
+  if (switchingFlower || namingSaving || endingBusy || changingCluster) return;
   // The rendered row carries both IDs, so a late click cannot split a new group.
   if (state?.cluster?.id !== target.clusterId || !state.cluster.memberIds.includes(target.flowerId))
     return;
-  splittingCluster = true;
+  changingCluster = true;
   coPlanting.message('');
   updateSettingsBusy();
   try {
@@ -425,7 +444,22 @@ async function splitCoPlanting(target) {
   } catch (error) {
     coPlanting.message(error.message);
   } finally {
-    splittingCluster = false;
+    changingCluster = false;
+    updateSettingsBusy();
+  }
+}
+async function swapCoPlanting(target) {
+  if (switchingFlower || namingSaving || endingBusy || changingCluster) return null;
+  if (state?.cluster?.id !== target.clusterId || !state.cluster.memberIds.includes(target.flowerId))
+    throw Error('合栽已经变化，请重新选择。');
+  changingCluster = true;
+  updateSettingsBusy();
+  try {
+    // The main process broadcasts the saved state. Let the view validate the
+    // reply against its current group before offering an undo operation.
+    return await api.call('cluster-swap', target);
+  } finally {
+    changingCluster = false;
     updateSettingsBusy();
   }
 }
@@ -503,14 +537,14 @@ function updateNameControls() {
   const input = $('#flower-name-input'),
     save = $('#flower-name-save');
   input.readOnly = locked;
-  input.disabled = !f || switchingFlower || namingSaving || splittingCluster;
+  input.disabled = !f || switchingFlower || namingSaving || changingCluster;
   save.hidden = locked;
   save.disabled =
     !f ||
     locked ||
     switchingFlower ||
     namingSaving ||
-    splittingCluster ||
+    changingCluster ||
     !input.value.trim() ||
     (naming.assigned && input.value.trim() === f.name);
   save.textContent = namingSaving ? '保存中…' : naming.assigned ? '确认改名' : '起名';
@@ -598,6 +632,9 @@ const initialState = await initialStateRequest;
 if (!initialBroadcast && !initialState) throw Error('Cannot load the garden');
 initialized = true;
 render(initialBroadcast ?? initialState);
+if (pendingOpen) {
+  handleSettingsOpened(pendingOpen);
+}
 $('#flower-name-input').oninput = (e) => {
   if (!state.activeFlowerId || namingState().changes >= 1) return;
   nameDrafts.set(state.activeFlowerId, e.target.value);
@@ -636,7 +673,7 @@ document.querySelectorAll('[data-kind]').forEach(
 document.querySelectorAll('[data-pot]').forEach(
   (b) =>
     (b.onclick = async () => {
-      if (switchingFlower || splittingCluster) return;
+      if (switchingFlower || changingCluster) return;
       selectedPot = b.dataset.pot;
       draw();
       if (state.flower && !adding)
@@ -711,7 +748,7 @@ $('#facing').onchange = (event) => {
 };
 for (const k of ['size', 'reminders', 'quietStart', 'quietEnd', 'top', 'hidden', 'pass'])
   $('#' + k).onchange = (e) => {
-    if (!switchingFlower && !splittingCluster && state.activeFlowerId)
+    if (!switchingFlower && !changingCluster && state.activeFlowerId)
       call('settings-save', {
         flowerId: state.activeFlowerId,
         ...(['size', 'top', 'hidden', 'pass'].includes(k)
@@ -724,7 +761,7 @@ $('#login').onchange = (e) => call('app-settings-save', { login: e.target.checke
 $('#elapsed').onclick = () => call('clock', 'elapsed');
 $('#protect').onclick = () => call('clock', 'protect');
 function endingSnapshot() {
-  if (!state.flower || switchingFlower || namingSaving || endingBusy || splittingCluster)
+  if (!state.flower || switchingFlower || namingSaving || endingBusy || changingCluster)
     return null;
   return {
     flowerId: state.activeFlowerId,

@@ -11,6 +11,7 @@ function element(tag) {
     children: [],
     dataset: {},
     attributes: {},
+    style: {},
     hidden: false,
     disabled: false,
     textContent: '',
@@ -27,7 +28,7 @@ function element(tag) {
 }
 const descendants = (root) => root.children.flatMap((child) => [child, ...descendants(child)]);
 
-function harness() {
+function harness({ swap = async () => null } = {}) {
   const ids = [
     'guide',
     'group',
@@ -39,14 +40,28 @@ function harness() {
     'spacing-value',
     'split-all',
     'message',
+    'reorder-toggle',
+    'reorder',
+    'reorder-cards',
+    'reorder-hint',
+    'swap-pair',
+    'swap-undo',
+    'reorder-status',
   ];
   const nodes = Object.fromEntries(
-    ids.map((id) => [id, element(id === 'split-all' ? 'button' : 'div')]),
+    ids.map((id) => [
+      id,
+      element(
+        ['split-all', 'reorder-toggle', 'swap-pair', 'swap-undo'].includes(id) ? 'button' : 'div',
+      ),
+    ]),
   );
   const root = element('section'),
     actions = [],
     spacingChanges = [],
-    painted = [];
+    painted = [],
+    memberPainted = [],
+    swaps = [];
   root.append(...Object.values(nodes));
   root.querySelector = (selector) => nodes[selector.replace('#co-planting-', '')];
   root.querySelectorAll = (tag) => descendants(root).filter((node) => node.tag === tag);
@@ -67,11 +82,16 @@ function harness() {
       ['sunflower', { name: '向日葵' }],
       ['tulip', { name: '郁金香' }],
     ]),
-    paint: (canvas, cluster) => painted.push({ canvas, cluster }),
+    paint: (canvas, cluster, options) => painted.push({ canvas, cluster, options }),
+    paintMember: (canvas, member, cluster) => memberPainted.push({ canvas, member, cluster }),
+    swap: (target) => {
+      swaps.push(structuredClone(target));
+      return swap(target);
+    },
     split: (target) => actions.push(structuredClone(target)),
     updateSpacing: (value, immediate) => spacingChanges.push({ value, immediate }),
   });
-  return { view, root, nodes, actions, painted, spacingChanges };
+  return { view, root, nodes, actions, painted, memberPainted, swaps, spacingChanges };
 }
 
 const group = (id = 'together') => ({
@@ -293,4 +313,227 @@ test('the spacing view preserves legacy 100% while marking only the new 55% as d
   assert.equal(h.nodes.spacing.value, 55);
   assert.equal(h.nodes['spacing-value'].value, '55% · 默认');
   assert.equal(h.spacingChanges.length, 0, 'passive renders never request a spacing change');
+});
+
+function reorderState(count = 3) {
+  const cluster = group();
+  if (count === 3) {
+    cluster.memberIds.push('c');
+    cluster.members.push({ id: 'c', flower: { kind: 'sunflower', name: '小太阳' } });
+  }
+  cluster.layout = {
+    a: { x: 0.9, variation: 1.1, stem: 1.03 },
+    b: { x: 0.1, variation: 0.9, stem: 1.02 },
+    ...(count === 3 ? { c: { x: 0.5, variation: 1.03, stem: 1.08 } } : {}),
+  };
+  cluster.spacing = 55;
+  return { cluster, activeFlowerId: 'a', recordId: 'a' };
+}
+
+function exchangeState(state, target) {
+  const next = structuredClone(state),
+    first = next.cluster.layout[target.firstId],
+    second = next.cluster.layout[target.secondId];
+  [first.x, second.x] = [second.x, first.x];
+  return next;
+}
+
+function card(h, id) {
+  return h.nodes['reorder-cards'].children.find((node) => node.dataset.flowerId === id);
+}
+
+const cardOrder = (h) => h.nodes['reorder-cards'].children.map((node) => node.dataset.flowerId);
+
+test('reorder cards follow root positions and swap only the two chosen plants', async () => {
+  let state = reorderState();
+  const h = harness({
+    swap: async (target) => (state = exchangeState(state, target)),
+  });
+  h.view.render(state);
+  assert.equal(h.view.openReorder(), true);
+  assert.deepEqual(cardOrder(h), ['b', 'c', 'a']);
+  assert.equal(h.nodes['swap-pair'].hidden, true);
+  assert.deepEqual(
+    h.nodes['reorder-cards'].children.map((node) => node.children[1].textContent),
+    ['小太阳 · 第 2 株', '小太阳 · 第 3 株', '小太阳 · 第 1 株'],
+  );
+  card(h, 'b').onclick();
+  assert.equal(card(h, 'b').attributes['aria-pressed'], 'true');
+  assert.equal(h.painted.at(-1).options.selectedId, 'b');
+  assert.match(h.nodes['reorder-hint'].textContent, /再选一株.*第 2 株/);
+  await card(h, 'a').onclick();
+  assert.deepEqual(h.swaps, [
+    {
+      flowerId: 'a',
+      clusterId: 'together',
+      firstId: 'b',
+      secondId: 'a',
+      expectedOrder: ['b', 'c', 'a'],
+    },
+  ]);
+  assert.deepEqual(cardOrder(h), ['a', 'c', 'b']);
+  assert.equal(card(h, 'b').children[1].textContent, '小太阳 · 第 2 株');
+  assert.equal(h.nodes['reorder-status'].textContent, '已交换');
+  assert.equal(h.nodes['swap-undo'].hidden, false);
+  assert.equal(h.painted.at(-1).options.selectedId, null);
+  await h.nodes['swap-undo'].onclick();
+  assert.deepEqual(cardOrder(h), ['b', 'c', 'a']);
+  assert.deepEqual(h.swaps[1].expectedOrder, ['a', 'c', 'b']);
+  assert.equal(h.nodes['reorder-status'].textContent, '已撤销交换');
+  assert.equal(h.nodes['swap-undo'].hidden, true);
+});
+
+test('two plants exchange with one click even when the garden cannot split', async () => {
+  let state = reorderState(2);
+  state.cluster.splitOne = state.cluster.splitAll = { allowed: false, reason: '名额已满' };
+  const h = harness({ swap: async (target) => (state = exchangeState(state, target)) });
+  h.view.render(state);
+  h.nodes['reorder-toggle'].onclick();
+  assert.equal(h.nodes['swap-pair'].hidden, false);
+  assert.equal(h.nodes['swap-pair'].disabled, false);
+  assert.equal(h.nodes['split-all'].disabled, true);
+  await h.nodes['swap-pair'].onclick();
+  assert.deepEqual(cardOrder(h), ['a', 'b']);
+  assert.equal(h.nodes['swap-undo'].disabled, false);
+  h.nodes['reorder-toggle'].onclick();
+  assert.equal(h.nodes.reorder.hidden, true);
+  assert.equal(h.nodes['reorder-toggle'].textContent, '调整排列');
+});
+
+test('reselecting the first card and Escape cancel selection without swapping', () => {
+  const h = harness();
+  h.view.render(reorderState());
+  h.view.openReorder();
+  card(h, 'a').onclick();
+  card(h, 'a').onclick();
+  assert.equal(card(h, 'a').attributes['aria-pressed'], 'false');
+  card(h, 'c').onclick();
+  let prevented = false;
+  assert.equal(
+    h.view.handleKeydown({ key: 'Escape', preventDefault: () => (prevented = true) }),
+    true,
+  );
+  assert.equal(prevented, true);
+  assert.equal(h.painted.at(-1).options.selectedId, null);
+  assert.equal(h.view.handleKeydown({ key: 'Escape' }), false);
+  assert.equal(h.swaps.length, 0);
+});
+
+test('a pending exchange locks repeated clicks while accepting its early state broadcast', async () => {
+  let resolve;
+  const h = harness({ swap: () => new Promise((done) => (resolve = done)) }),
+    state = reorderState(2);
+  h.view.render(state);
+  h.view.openReorder();
+  const request = h.nodes['swap-pair'].onclick();
+  h.nodes['swap-pair'].onclick();
+  h.nodes['reorder-toggle'].onclick();
+  h.view.setBusy(true);
+  h.view.setBusy(false);
+  assert.equal(h.nodes['swap-pair'].disabled, true);
+  assert.equal(h.nodes['reorder-toggle'].textContent, '完成');
+  assert.equal(h.swaps.length, 1);
+  const saved = exchangeState(state, h.swaps[0]);
+  h.view.render(saved);
+  h.view.render(structuredClone(saved));
+  resolve(saved);
+  await request;
+  assert.equal(h.nodes['swap-pair'].disabled, false);
+  assert.equal(h.nodes['swap-undo'].hidden, false);
+  assert.deepEqual(cardOrder(h), ['a', 'b']);
+});
+
+test('undo survives spacing and normal broadcasts but expires after another layout change', async () => {
+  let state = reorderState();
+  const h = harness({ swap: async (target) => (state = exchangeState(state, target)) });
+  h.view.render(state);
+  h.view.openReorder();
+  card(h, 'a').onclick();
+  await card(h, 'b').onclick();
+  const focused = card(h, 'a');
+  state.cluster.spacing = 90;
+  h.view.render(structuredClone(state));
+  assert.equal(card(h, 'a'), focused);
+  assert.equal(h.nodes['swap-undo'].hidden, false);
+  state = exchangeState(state, { firstId: 'a', secondId: 'c' });
+  h.view.render(state);
+  assert.equal(h.nodes['swap-undo'].hidden, true);
+  h.nodes['swap-undo'].onclick();
+  assert.equal(h.swaps.length, 1);
+});
+
+test('membership changes clear a pending selection and its previous undo', async () => {
+  let state = reorderState();
+  const h = harness({ swap: async (target) => (state = exchangeState(state, target)) });
+  h.view.render(state);
+  h.view.openReorder();
+  card(h, 'a').onclick();
+  await card(h, 'b').onclick();
+  card(h, 'c').onclick();
+  state.cluster.memberIds = state.cluster.memberIds.filter((id) => id !== 'b');
+  state.cluster.members = state.cluster.members.filter(({ id }) => id !== 'b');
+  h.view.render(state);
+  assert.equal(h.nodes['swap-undo'].hidden, true);
+  assert.equal(h.painted.at(-1).options.selectedId, null);
+  assert.equal(h.nodes['swap-pair'].hidden, false);
+});
+
+test('a late result for a replaced group cannot replace the current cards or create undo', async () => {
+  let resolve;
+  const h = harness({ swap: () => new Promise((done) => (resolve = done)) }),
+    state = reorderState(2);
+  h.view.render(state);
+  h.view.openReorder();
+  const stale = card(h, 'a'),
+    request = h.nodes['swap-pair'].onclick();
+  const different = reorderState();
+  different.cluster.id = 'new-group';
+  h.view.render(different);
+  resolve(exchangeState(state, h.swaps[0]));
+  await request;
+  assert.deepEqual(cardOrder(h), ['b', 'c', 'a']);
+  assert.equal(h.nodes['swap-undo'].hidden, true);
+  assert.equal(h.nodes.reorder.hidden, true);
+  h.view.openReorder();
+  stale.onclick();
+  assert.equal(h.painted.at(-1).options.selectedId, null);
+});
+
+test('failed saves report the error and leave the original order available for retry', async () => {
+  const h = harness({
+    swap: async () => {
+      throw Error('合栽已经变化，请重新选择。');
+    },
+  });
+  h.view.render(reorderState(2));
+  h.view.openReorder();
+  await h.nodes['swap-pair'].onclick();
+  assert.deepEqual(cardOrder(h), ['b', 'a']);
+  assert.match(h.nodes['reorder-status'].textContent, /合栽已经变化/);
+  assert.equal(h.nodes['swap-undo'].hidden, true);
+  assert.equal(h.nodes['swap-pair'].disabled, false);
+});
+
+test('thumbnail appearance refreshes for facing and saved height but not clock ticks', () => {
+  const h = harness(),
+    state = reorderState();
+  h.view.render(state);
+  const before = h.memberPainted.length,
+    originalCard = card(h, 'a');
+  state.cluster.members[0].flower.checked = Date.now();
+  h.view.render(state);
+  assert.equal(h.memberPainted.length, before);
+  assert.equal(card(h, 'a'), originalCard);
+  state.cluster.members[0].mirrored = true;
+  h.view.render(state);
+  assert.notEqual(card(h, 'a'), originalCard);
+  assert.equal(h.memberPainted.findLast(({ member }) => member.id === 'a').member.mirrored, true);
+  const facedCard = card(h, 'a');
+  state.cluster.layout.a.stem = 1.2;
+  h.view.render(state);
+  assert.notEqual(card(h, 'a'), facedCard);
+  assert.equal(
+    h.memberPainted.findLast(({ member }) => member.id === 'a').cluster.layout.a.stem,
+    1.2,
+  );
 });

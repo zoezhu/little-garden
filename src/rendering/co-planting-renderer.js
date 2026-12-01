@@ -177,7 +177,7 @@ function transformedBounds(item) {
 export function paintCluster(
   canvas,
   cluster,
-  { activeId = null, progress = 0, interaction = null } = {},
+  { activeId = null, progress = 0, interaction = null, selectedId = null } = {},
 ) {
   const ctx = canvas.getContext('2d'),
     w = canvas.width,
@@ -270,6 +270,10 @@ export function paintCluster(
       item.id === activeId ? interaction : null,
     );
     ctx.save();
+    if (item.id === selectedId) {
+      ctx.shadowColor = '#668250';
+      ctx.shadowBlur = drawingHeight * 0.025;
+    }
     if (item.member.flower.dead) ctx.filter = 'grayscale(1) brightness(.65)';
     else if (item.member.flower.wilt > 0)
       ctx.filter = `saturate(${1 - item.member.flower.wilt * 0.65})`;

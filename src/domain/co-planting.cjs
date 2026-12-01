@@ -275,6 +275,38 @@ function setClusterSpacing(garden, flowerId, clusterId, spacing) {
   return next;
 }
 
+function swapClusterMembers(garden, data) {
+  const { flowerId, clusterId, firstId, secondId, expectedOrder } = object(data) ? data : {};
+  if (typeof flowerId !== 'string' || !garden.flowers.some((record) => record.id === flowerId))
+    throw Error('找不到这棵小花，请重新选择。');
+  const current = clusterFor(garden, flowerId);
+  if (!current || typeof clusterId !== 'string' || current.id !== clusterId)
+    throw Error('合栽已经变化，请重新调整排列。');
+  if (
+    typeof firstId !== 'string' ||
+    typeof secondId !== 'string' ||
+    firstId === secondId ||
+    !current.memberIds.includes(firstId) ||
+    !current.memberIds.includes(secondId)
+  )
+    throw Error('请选择这组合栽中的两株不同小花。');
+  const order = [...current.memberIds].sort((a, b) => current.layout[a].x - current.layout[b].x);
+  if (
+    !Array.isArray(expectedOrder) ||
+    expectedOrder.length !== order.length ||
+    order.some((id, index) => expectedOrder[index] !== id)
+  )
+    throw Error('花株排列已经变化，请重新选择。');
+  const next = copy(garden),
+    cluster = clusterFor(next, flowerId),
+    first = cluster.layout[firstId],
+    second = cluster.layout[secondId];
+  // Identity, height and depth belong to the plant; only its horizontal place moves.
+  [first.x, second.x] = [second.x, first.x];
+  clearClusterBounds(cluster);
+  return next;
+}
+
 function clearClusterBounds(cluster) {
   delete cluster.flowerBounds;
   delete cluster.rootBounds;
@@ -455,6 +487,7 @@ module.exports = {
   canCoPlant,
   mergeClusters,
   setClusterSpacing,
+  swapClusterMembers,
   splitCluster,
   splitAvailability,
   normalizeClusters,

@@ -654,6 +654,13 @@ body:has(#planting[hidden]) .hero > div {
   padding: 18px 0;
 }
 #co-planting h2 {
+  margin: 0;
+}
+.co-planting-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
   margin-bottom: 9px;
 }
 #co-planting-guide {
@@ -668,8 +675,87 @@ body:has(#planting[hidden]) .hero > div {
 }
 #co-planting-preview {
   width: 156px;
-  height: 96px;
+  max-width: 100%;
+  height: auto;
   flex: none;
+}
+#co-planting[data-reordering='true'] .co-planting-summary {
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0 12px;
+  text-align: center;
+}
+#co-planting[data-reordering='true'] #co-planting-members,
+#co-planting[data-reordering='true'] .co-planting-actions,
+#co-planting[data-reordering='true'] #co-planting-capacity {
+  display: none;
+}
+#co-planting-reorder-hint {
+  margin: 0 0 10px;
+  font-size: 12px;
+}
+#co-planting-reorder-cards {
+  display: flex;
+  gap: 9px;
+  overflow-x: auto;
+  padding: 3px 2px 10px;
+  scrollbar-width: thin;
+}
+#co-planting button.co-planting-reorder-card {
+  display: flex;
+  flex: 1 0 82px;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  max-width: 140px;
+  padding: 7px 7px 10px;
+  border: 1px solid #e1e5d9;
+  border-radius: 12px;
+  background: #faf9f3;
+  text-align: center;
+  transition:
+    border-color 120ms ease,
+    background-color 120ms ease;
+}
+#co-planting button.co-planting-reorder-card:hover:not(:disabled) {
+  border-color: #a7b69a;
+  background: #f0f3e9;
+}
+#co-planting button.co-planting-reorder-card[aria-pressed='true'] {
+  border-color: #7c926b;
+  background: #eaf0e1;
+  box-shadow: 0 0 0 1px #7c926b;
+}
+#co-planting button.co-planting-reorder-card:focus-visible {
+  outline: 2px solid #7c926b;
+  outline-offset: 2px;
+}
+.co-planting-reorder-card canvas {
+  width: 72px;
+  height: 86px;
+  max-width: 100%;
+}
+.co-planting-reorder-card span {
+  width: 100%;
+  font-size: 11px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.co-planting-reorder-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-height: 30px;
+  margin-bottom: 12px;
+}
+#co-planting-reorder-status {
+  color: #728366;
+  font-size: 12px;
+}
+#co-planting #co-planting-swap-pair {
+  background: #edf1e5;
 }
 .co-planting-summary h3 {
   margin: 0 0 6px;

@@ -14,6 +14,7 @@ const {
   canCoPlant,
   mergeClusters,
   setClusterSpacing,
+  swapClusterMembers,
   splitCluster,
   validateClusters,
   profiles,
@@ -48,6 +49,107 @@ const appearanceOnly = (appearance) => ({
   variation: appearance.variation,
   stem: appearance.stem,
   lean: appearance.lean,
+});
+const visualOrder = (cluster) =>
+  [...cluster.memberIds].sort((a, b) => cluster.layout[a].x - cluster.layout[b].x);
+
+test('swapping nonadjacent flowers only moves those two horizontal positions', () => {
+  let garden = gardenOf(['sunflower', 'sunflower', 'tulip', 'lavender', 'rose']);
+  garden = mergeClusters(garden, 'plant-1', 'plant-0', { seed: 81 });
+  garden = mergeClusters(garden, 'plant-2', 'plant-0', { seed: 82 });
+  garden = mergeClusters(garden, 'plant-4', 'plant-3', { seed: 83 });
+  const group = clusterFor(garden, 'plant-0');
+  group.flowerBounds = { left: 0.1, top: 0.1, right: 0.9, bottom: 0.9 };
+  group.rootBounds = { left: 0.2, top: 0.8, right: 0.8, bottom: 0.9 };
+  const before = structuredClone(garden),
+    order = visualOrder(group),
+    firstId = order[0],
+    secondId = order[2],
+    swapped = swapClusterMembers(garden, {
+      flowerId: 'plant-1',
+      clusterId: group.id,
+      firstId,
+      secondId,
+      expectedOrder: order,
+    }),
+    expected = structuredClone(before),
+    nextGroup = clusterFor(expected, 'plant-0');
+  nextGroup.layout[firstId].x = group.layout[secondId].x;
+  nextGroup.layout[secondId].x = group.layout[firstId].x;
+  delete nextGroup.flowerBounds;
+  delete nextGroup.rootBounds;
+  assert.deepEqual(
+    swapped,
+    expected,
+    'appearance, window owner, depth, spacing and other groups survive',
+  );
+  assert.deepEqual(garden, before, 'the original garden is not mutated');
+  assert.deepEqual(visualOrder(clusterFor(swapped, 'plant-0')), [order[2], order[1], order[0]]);
+  validateClusters(swapped);
+});
+
+test('swap refuses stale order, invalid members and stale scope without changing any plant', () => {
+  const garden = mergeClusters(gardenOf(['sunflower', 'tulip', 'rose']), 'plant-0', 'plant-1', {
+      seed: 84,
+    }),
+    group = garden.clusters[0],
+    before = structuredClone(garden),
+    target = {
+      flowerId: 'plant-0',
+      clusterId: group.id,
+      firstId: 'plant-0',
+      secondId: 'plant-1',
+      expectedOrder: visualOrder(group),
+    };
+  for (const patch of [
+    { flowerId: undefined },
+    { flowerId: 'missing' },
+    { flowerId: 'plant-2' },
+    { clusterId: 'stale' },
+    { firstId: 'plant-2' },
+    { firstId: 'constructor' },
+    { secondId: 'plant-0' },
+    { secondId: null },
+    { expectedOrder: undefined },
+    { expectedOrder: ['plant-0', 'plant-0'] },
+    { expectedOrder: [...target.expectedOrder].reverse() },
+    { expectedOrder: [...target.expectedOrder, 'plant-2'] },
+  ]) {
+    assert.throws(() => swapClusterMembers(garden, { ...target, ...patch }));
+    assert.deepEqual(garden, before);
+  }
+  assert.throws(() => swapClusterMembers(garden, null), /找不到/);
+  const swapped = swapClusterMembers(garden, target);
+  assert.throws(() => swapClusterMembers(swapped, target), /排列已经变化/);
+  assert.throws(() => swapClusterMembers(splitCluster(garden, 'plant-0'), target), /合栽已经变化/);
+});
+
+test('a persisted swap can be undone without rolling back later spacing or individual settings', (t) => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'bloom-order-domain-'));
+  t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+  const file = path.join(directory, 'garden.json'),
+    garden = mergeClusters(gardenOf(), 'plant-0', 'plant-1', { seed: 85 }),
+    group = garden.clusters[0],
+    target = {
+      flowerId: 'plant-0',
+      clusterId: group.id,
+      firstId: 'plant-0',
+      secondId: 'plant-1',
+      expectedOrder: visualOrder(group),
+    };
+  const swapped = swapClusterMembers(garden, target);
+  saveGarden(file, swapped);
+  let loaded = loadGarden(file, DEFAULT_SETTINGS);
+  assert.deepEqual(loaded, swapped);
+  loaded = setClusterSpacing(loaded, 'plant-0', group.id, 120);
+  loaded.flowers[0].settings.reminders = 3;
+  const undone = swapClusterMembers(loaded, {
+    ...target,
+    expectedOrder: visualOrder(loaded.clusters[0]),
+  });
+  assert.deepEqual(undone.clusters[0].layout, group.layout);
+  assert.equal(undone.clusters[0].spacing, 120);
+  assert.equal(undone.flowers[0].settings.reminders, 3);
 });
 
 test('eligibility waits until every flower finishes the five-day bloom settling period', () => {
