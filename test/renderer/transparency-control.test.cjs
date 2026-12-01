@@ -122,6 +122,23 @@ test('releasing the slider flushes its pending timer without saving twice', asyn
   assert.equal(h.controller.value, 45);
 });
 
+test('releasing an in-flight value does not duplicate the save or rewrite an unchanged setting', async () => {
+  const h = await control();
+  h.render(state('first', 25));
+  h.controller.update('25', true);
+  assert.equal(h.requests.length, 0);
+  assert.equal(h.timers.size, 0);
+  h.controller.update('45');
+  h.flush();
+  assert.equal(h.requests.length, 1);
+  h.controller.update('45', true);
+  h.requests[0].resolve(state('first', 45));
+  await settle();
+  assert.equal(h.requests.length, 1);
+  assert.equal(h.timers.size, 0);
+  assert.equal(h.controller.value, 45);
+});
+
 test('transparency labels describe opaque, transparent and intermediate values', async () => {
   const { transparencyLabel } = await moduleReady;
   assert.equal(transparencyLabel(0), '0%，不透明');

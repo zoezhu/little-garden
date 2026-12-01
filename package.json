@@ -28,6 +28,7 @@
     "appId": "local.bloom.companion",
     "productName": "一小株",
     "npmRebuild": false,
+    "afterPack": "./scripts/build/clean-package.cjs",
     "asarUnpack": [
       "src/main/native/**/*"
     ],

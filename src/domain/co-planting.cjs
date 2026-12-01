@@ -80,13 +80,8 @@ function heightBase(kind) {
   return 0.3 + 0.7 * Math.sqrt((range[0] + range[1]) / 2 / 200);
 }
 
-function buildLayout(garden, ids, seed, previous = {}) {
-  // Saved ids are opaque strings; a legacy id may equal an Object member.
-  // Only explicitly saved appearances count as existing companions.
-  previous = Object.assign(Object.create(null), previous);
-  const random = randomGenerator(seed);
-  const layout = Object.fromEntries(ids.map((id) => [id, null]));
-  const records = ids.map((id) => garden.flowers.find((record) => record.id === id));
+function layoutHeights(records, previous, random) {
+  const layout = Object.fromEntries(records.map(({ id }) => [id, null]));
   const byKind = new Map();
   for (const record of records) {
     const list = byKind.get(record.flower.kind) || [];
@@ -179,6 +174,10 @@ function buildLayout(garden, ids, seed, previous = {}) {
           };
     }
   }
+  return layout;
+}
+
+function positionLayout(garden, records, previous, layout, random) {
   // Prefer the user's original left-to-right order. New joins receive room
   // at the edge, while existing flower dimensions are retained when possible.
   const sorted = records
@@ -203,21 +202,31 @@ function buildLayout(garden, ids, seed, previous = {}) {
   sorted.forEach(({ record }, index) => {
     const appearance = layout[record.id];
     const height = heightBase(record.flower.kind) * appearance.variation * appearance.stem;
-    const spacing = 0.76 / Math.max(1, ids.length - 1),
+    const spacing = 0.76 / Math.max(1, records.length - 1),
       jitter =
         (Math.min(0.04, spacing * 0.2) * (random() - 0.5)) /
         Math.max(1, profiles[record.flower.kind].spread);
     // A bounded perturbation creates uneven gaps without swapping plants or
     // collapsing neighbouring root positions; broad crowns get less jitter.
-    appearance.x = ids.length === 1 ? 0.5 : 0.12 + spacing * index + jitter;
+    appearance.x = records.length === 1 ? 0.5 : 0.12 + spacing * index + jitter;
     // Lower depth values are further back. Root depth is placement, never
     // used to fake a taller plant by lifting it above the soil.
     appearance.depth =
-      ids.length <= 2
+      records.length <= 2
         ? 0.45 + (random() - 0.5) * 0.18
         : 0.25 + (max === min ? 0.5 : (max - height) / (max - min)) * 0.5 + (random() - 0.5) * 0.08;
   });
   return layout;
+}
+
+function buildLayout(garden, ids, seed, previous = {}) {
+  // Saved ids are opaque strings; a legacy id may equal an Object member.
+  // Only explicitly saved appearances count as existing companions.
+  previous = Object.assign(Object.create(null), previous);
+  const random = randomGenerator(seed),
+    records = ids.map((id) => garden.flowers.find((record) => record.id === id)),
+    layout = layoutHeights(records, previous, random);
+  return positionLayout(garden, records, previous, layout, random);
 }
 
 function mergeClusters(garden, sourceId, targetId, options = {}) {
@@ -262,11 +271,19 @@ function setClusterSpacing(garden, flowerId, clusterId, spacing) {
   const next = copy(garden),
     cluster = clusterFor(next, flowerId);
   cluster.spacing = spacing;
-  if (spacing !== (current.spacing ?? spacingRange.reference)) {
-    delete cluster.flowerBounds;
-    delete cluster.rootBounds;
-  }
+  if (spacing !== (current.spacing ?? spacingRange.reference)) clearClusterBounds(cluster);
   return next;
+}
+
+function clearClusterBounds(cluster) {
+  delete cluster.flowerBounds;
+  delete cluster.rootBounds;
+}
+
+function retainClusterMembers(cluster, ids) {
+  cluster.memberIds = ids;
+  cluster.layout = Object.fromEntries(ids.map((id) => [id, cluster.layout[id]]));
+  clearClusterBounds(cluster);
 }
 
 function spreadApart(garden, cluster, ids, remaining) {
@@ -274,18 +291,15 @@ function spreadApart(garden, cluster, ids, remaining) {
     cluster.position ||
     garden.flowers.find((record) => record.id === cluster.memberIds[0])?.position;
   if (!anchor) return;
-  const baseline = anchor.y + anchor.height;
-  const total = ids.reduce(
-    (sum, id) =>
-      sum + (garden.flowers.find((record) => record.id === id)?.settings.size || 220) + 20,
-    0,
-  );
+  const baseline = anchor.y + anchor.height,
+    placements = ids
+      .map((id) => garden.flowers.find((record) => record.id === id))
+      .filter(Boolean)
+      .map((record) => ({ record, width: record.settings.size || 220 })),
+    total = placements.reduce((sum, { width }) => sum + width + 20, 0);
   let x = remaining ? anchor.x + anchor.width + 24 : anchor.x + (anchor.width - total + 20) / 2;
-  for (const id of ids) {
-    const record = garden.flowers.find((item) => item.id === id);
-    if (!record) continue;
-    const width = record.settings.size || 220,
-      height = Math.round(width * 1.55);
+  for (const { record, width } of placements) {
+    const height = Math.round(width * 1.55);
     record.position = { x: Math.round(x), y: Math.round(baseline - height), width, height };
     x += width + 20;
   }
@@ -326,10 +340,7 @@ function splitCluster(garden, flowerId, all = false) {
     next.clusters = next.clusters.filter((item) => item.id !== cluster.id);
   } else {
     spreadApart(next, cluster, removed, true);
-    cluster.memberIds = rest;
-    cluster.layout = Object.fromEntries(rest.map((id) => [id, cluster.layout[id]]));
-    delete cluster.flowerBounds;
-    delete cluster.rootBounds;
+    retainClusterMembers(cluster, rest);
   }
   return next;
 }
@@ -350,12 +361,7 @@ function pruneClusters(garden) {
       spreadApart(garden, cluster, remaining, false);
       return false;
     }
-    if (remaining.length !== cluster.memberIds.length) {
-      cluster.memberIds = remaining;
-      cluster.layout = Object.fromEntries(remaining.map((id) => [id, cluster.layout[id]]));
-      delete cluster.flowerBounds;
-      delete cluster.rootBounds;
-    }
+    if (remaining.length !== cluster.memberIds.length) retainClusterMembers(cluster, remaining);
     return true;
   });
   return garden;

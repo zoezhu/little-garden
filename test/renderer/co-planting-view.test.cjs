@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const spacingConfig = require('../../src/data/co-planting-spacing.json');
 
 function element(tag) {
   return {
@@ -61,6 +62,7 @@ function harness() {
     context,
   );
   const view = context.createView(root, {
+    spacingConfig,
     speciesById: new Map([
       ['sunflower', { name: '向日葵' }],
       ['tulip', { name: '郁金香' }],
@@ -79,6 +81,16 @@ const group = (id = 'together') => ({
     { id: 'a', flower: { kind: 'sunflower', name: '小太阳' } },
     { id: 'b', flower: { kind: 'sunflower', name: '小太阳' } },
   ],
+});
+
+test('the spacing controls initialize from the shared configuration before the first state', () => {
+  const h = harness();
+  assert.equal(h.nodes.spacing.min, spacingConfig.min);
+  assert.equal(h.nodes.spacing.max, spacingConfig.max);
+  assert.equal(h.nodes.spacing.step, spacingConfig.step);
+  assert.equal(h.nodes.spacing.value, spacingConfig.default);
+  assert.equal(h.nodes['spacing-value'].value, `${spacingConfig.default}% · 默认`);
+  assert.equal(h.painted.length, 0);
 });
 
 test('same-name members keep distinct labels and split their own ID without changing selection', () => {

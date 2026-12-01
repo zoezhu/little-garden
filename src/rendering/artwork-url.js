@@ -32,14 +32,15 @@ async function loadArtwork(logicalPath) {
     protection.version !== 1 ||
     !asset ||
     !/^assets\/protected\/[a-zA-Z0-9_-]+\.bin$/.test(asset.path) ||
-    !['image/png', 'video/mp4'].includes(asset.mime)
+    !['image/png', 'video/mp4'].includes(asset.mime) ||
+    (asset.compression !== undefined && asset.compression !== 'gzip')
   )
     throw Error('Protected artwork is unavailable: ' + logicalPath);
   const response = await fetch(new URL(asset.path, root));
   if (!response.ok) throw Error('Cannot load protected artwork: ' + logicalPath);
   const encrypted = new Uint8Array(await response.arrayBuffer());
   if (encrypted.byteLength <= 28) throw Error('Protected artwork is incomplete: ' + logicalPath);
-  const bytes = await crypto.subtle.decrypt(
+  let bytes = await crypto.subtle.decrypt(
     {
       name: 'AES-GCM',
       iv: encrypted.subarray(0, 12),
@@ -49,6 +50,10 @@ async function loadArtwork(logicalPath) {
     await decryptionKey(),
     encrypted.subarray(12),
   );
+  if (asset.compression === 'gzip') {
+    const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+    bytes = await new Response(stream).arrayBuffer();
+  }
   if (disposed) throw Error('Artwork page is closed');
   const url = URL.createObjectURL(new Blob([bytes], { type: asset.mime }));
   blobURLs.add(url);

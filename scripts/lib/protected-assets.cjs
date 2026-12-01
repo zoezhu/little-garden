@@ -1,6 +1,7 @@
 const fs = require('node:fs');
 const crypto = require('node:crypto');
 const vm = require('node:vm');
+const { gunzipSync } = require('node:zlib');
 const asar = require('@electron/asar');
 const { transformSync } = require('esbuild');
 
@@ -70,7 +71,8 @@ function readProtection(archive) {
       !safeAssetPath(logical) ||
       !entry ||
       !/^assets\/protected\/[A-Za-z0-9_-]+\.bin$/.test(entry.path) ||
-      !['image/png', 'video/mp4'].includes(entry.mime)
+      !['image/png', 'video/mp4'].includes(entry.mime) ||
+      (entry.compression !== undefined && entry.compression !== 'gzip')
     )
       throw Error(`Invalid encrypted asset mapping: ${logical}`);
     if (packed.has(entry.path)) throw Error(`Duplicate encrypted asset path: ${entry.path}`);
@@ -94,8 +96,11 @@ function readAsset(archive, logicalPath, protection = readProtection(archive)) {
       throw Error(`Missing encrypted asset mapping: ${logicalPath}`);
     return readArchiveFile(archive, logicalPath);
   }
+  if (entry.compression !== undefined && entry.compression !== 'gzip')
+    throw Error(`Unsupported encrypted asset compression: ${logicalPath}`);
   const bytes = readArchiveFile(archive, entry.path);
   if (bytes.length < 28) throw Error(`Truncated encrypted asset: ${logicalPath}`);
+  let plaintext;
   try {
     const decipher = crypto.createDecipheriv(
       'aes-256-gcm',
@@ -104,9 +109,15 @@ function readAsset(archive, logicalPath, protection = readProtection(archive)) {
     );
     decipher.setAAD(Buffer.from(logicalPath, 'utf8'));
     decipher.setAuthTag(bytes.subarray(-16));
-    return Buffer.concat([decipher.update(bytes.subarray(12, -16)), decipher.final()]);
+    plaintext = Buffer.concat([decipher.update(bytes.subarray(12, -16)), decipher.final()]);
   } catch (error) {
     throw Error(`Encrypted asset authentication failed: ${logicalPath}`, { cause: error });
+  }
+  if (entry.compression !== 'gzip') return plaintext;
+  try {
+    return gunzipSync(plaintext);
+  } catch (error) {
+    throw Error(`Encrypted asset decompression failed: ${logicalPath}`, { cause: error });
   }
 }
 

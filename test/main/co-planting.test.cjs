@@ -173,6 +173,40 @@ test('group display changes preserve individual originals, while reminders and f
   assert.equal(h.run(`visible(${JSON.stringify(other)})`), true);
 });
 
+test('joining a group keeps its spacing while sizing the new window for the drop target', async () => {
+  for (const moveGroup of [false, true]) {
+    const h = harness(),
+      [first, groupId, solo] = h.ids;
+    await h.request('drag-start', undefined, first);
+    await h.request('drag-end', undefined, first);
+    const clusterId = h.garden().clusters[0].id;
+    await h.request('cluster-spacing', { flowerId: first, clusterId, spacing: 65 });
+    await h.request('settings-save', { flowerId: first, clusterId, size: 280 });
+    await h.request('settings-save', { flowerId: solo, size: 160 });
+    // Simulate the renderer reporting roots, then align the two root centres.
+    h.run(`{
+      cluster(${JSON.stringify(groupId)}).rootBounds = {left:.2,top:.82,right:.8,bottom:.94};
+      const groupRoot = rootArea(${JSON.stringify(groupId)}), soloRoot = rootArea(${JSON.stringify(solo)});
+      const win = runtime(${JSON.stringify(solo)}).win, bounds = win.getBounds();
+      win.setPosition(
+        bounds.x + (groupRoot.left + groupRoot.right - soloRoot.left - soloRoot.right) / 2,
+        bounds.y + (groupRoot.top + groupRoot.bottom - soloRoot.top - soloRoot.bottom) / 2
+      );
+    }`);
+    const source = moveGroup ? groupId : solo;
+    await h.request('drag-start', undefined, source);
+    await h.request('drag-end', undefined, source);
+    const group = h.garden().clusters[0],
+      bounds = h.run(`runtime(${JSON.stringify(source)}).win.getBounds()`);
+    assert.equal(group.memberIds.length, 3);
+    assert.equal(group.spacing, 65);
+    assert.equal(group.settings.size, moveGroup ? 160 : 280);
+    assert.equal(bounds.width, moveGroup ? 276 : 483);
+    assert.equal(bounds.height, moveGroup ? 248 : 434);
+    assert.equal(h.run('flowers.size'), 1);
+  }
+});
+
 test('spacing resizes one shared window around its center without changing the plants or their random layout', async () => {
   const h = harness(),
     [source, target, other] = h.ids;

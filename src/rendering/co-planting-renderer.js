@@ -1,5 +1,6 @@
 import profiles from '../data/co-planting.json' with { type: 'json' };
 import spacingConfig from '../data/co-planting-spacing.json' with { type: 'json' };
+import { NOTE_MARGIN, spacingRatio, clusterDimensions } from '../shared/planting-geometry.js';
 import { assets } from './plant-sources.js';
 import { plantSource, soilSource } from './plant-cutout.js';
 import { potPlantAnchors } from './pot-root-anchors.js';
@@ -13,30 +14,17 @@ import { clusterSoil } from './cluster-soil.js';
 export { ready } from './plant-renderer.js';
 
 const measurements = new Map(),
-  snapshots = new Map();
+  snapshotsByCanvas = new WeakMap();
 const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
 const midpoint = (range) => (range[0] + range[1]) / 2;
 const tallest = 200;
-function spacingRatio(value) {
-  return (
-    clamp(
-      Number.isFinite(value) ? value : spacingConfig.reference,
-      spacingConfig.min,
-      spacingConfig.max,
-    ) / 100
-  );
-}
-
 // Match native-window rounding, including its fixed 35px note margin. Settings
 // previews can resize only their width to this aspect and keep flowers steady.
 function frameAspect(cluster, spacing, padded = true) {
   const size = cluster.settings?.size || 220,
     count = cluster.memberIds?.length || cluster.members?.length || 2,
-    ratio = spacingRatio(spacing),
-    crownRoom = padded && count === 2 ? 0.12 + 0.22 * Math.max(0, ratio - 1) : 0,
-    width = Math.round(size * (1.1 + 0.48 * (count - 1) * ratio + crownRoom)),
-    height = Math.round(size * 1.55) - 35;
-  return width / height;
+    { width, height } = clusterDimensions(size, count, spacing, { crownPadding: padded });
+  return width / (height - NOTE_MARGIN);
 }
 export function clusterAspect(cluster, spacing = cluster.spacing) {
   return frameAspect(cluster, spacing);
@@ -105,15 +93,26 @@ export function singleRootBounds(canvas, flower, pot = 'soil') {
   );
 }
 
-function snapshot(member, layout, progress, interaction) {
+function activeSnapshots(canvas, members) {
+  let cache = snapshotsByCanvas.get(canvas);
+  if (!cache) {
+    cache = new Map();
+    snapshotsByCanvas.set(canvas, cache);
+  }
+  const activeIds = new Set(members.map((member) => member.id));
+  for (const id of cache.keys()) if (!activeIds.has(id)) cache.delete(id);
+  return cache;
+}
+
+function snapshot(cache, member, layout, progress, interaction) {
   const profile = growthProfile(member.flower),
     key = JSON.stringify([member.flower, layout.stem, profile]);
-  let cached = snapshots.get(member.id);
+  let cached = cache.get(member.id);
   if (!cached) {
     const image = document.createElement('canvas');
     image.width = image.height = 1000;
     cached = { image, key: null };
-    snapshots.set(member.id, cached);
+    cache.set(member.id, cached);
   }
   const active = progress > 0 && progress < 1;
   if (cached.key !== key || active || cached.animated) {
@@ -184,8 +183,14 @@ export function paintCluster(
     w = canvas.width,
     h = canvas.height;
   ctx.clearRect(0, 0, w, h);
-  if (!cluster?.members?.length) return { members: [], rootBounds: null };
-  const pot = cluster.settings?.pot || 'soil',
+  if (!cluster?.members?.length) {
+    snapshotsByCanvas.delete(canvas);
+    return { members: [], rootBounds: null };
+  }
+  // A preview and desktop canvas may draw the same IDs with different poses.
+  // Own snapshots per surface and release departed members' 1000px images.
+  const snapshots = activeSnapshots(canvas, cluster.members),
+    pot = cluster.settings?.pot || 'soil',
     potted = pot !== 'soil' && !!potAssets[pot],
     ratio = spacingRatio(cluster.spacing),
     aspect = clusterAspect(cluster),
@@ -258,6 +263,7 @@ export function paintCluster(
   entries.sort((a, b) => (a.layout.depth ?? 0.5) - (b.layout.depth ?? 0.5) || b.height - a.height);
   for (const item of entries) {
     item.image = snapshot(
+      snapshots,
       item.member,
       item.layout,
       item.id === activeId ? progress : 0,

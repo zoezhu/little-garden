@@ -76,8 +76,13 @@ export function createTransparencyControl({
       const target = scope(state);
       if (isSwitching() || !target) return;
       // Batch input while preserving the newest value through delayed broadcasts.
-      const { key, ...identity } = target;
-      drafts.set(key, { ...identity, transparency: Number(value) });
+      const { key, ...identity } = target,
+        transparency = Number(value),
+        draft = drafts.get(key);
+      if (!draft && transparency === (state.settings.transparency ?? 0)) return;
+      // A range input emits the same value again on release. Retain the draft
+      // identity so an in-flight save acknowledges it without writing twice.
+      if (draft?.transparency !== transparency) drafts.set(key, { ...identity, transparency });
       onChange();
       schedule(key, immediate);
     },

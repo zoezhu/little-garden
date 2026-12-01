@@ -1,0 +1,81 @@
+{
+  "source": "src/rendering/co-planting-renderer.js",
+  "command": "node_modules/.bin/electron scripts/preview/readme-hero.cjs",
+  "recipe": {
+    "kinds": [
+      "lavender",
+      "meconopsis-grandis",
+      "rose",
+      "oxalis-triangularis",
+      "convallaria-majalis"
+    ],
+    "facings": [
+      "original",
+      "mirrored",
+      "original",
+      "original",
+      "original"
+    ],
+    "seed": 11494,
+    "spacing": 70,
+    "size": 280,
+    "bloomAgeDays": 8,
+    "date": 1796083200000,
+    "width": 1600,
+    "height": 760,
+    "padding": 32,
+    "renderScale": 3
+  },
+  "layout": {
+    "hero-0": {
+      "variation": 0.9784306488631294,
+      "stem": 0.9261976957706255,
+      "lean": -0.003140436683315784,
+      "x": 0.1295153168416582,
+      "depth": 0.6090755562745157
+    },
+    "hero-1": {
+      "variation": 1.0056414967503864,
+      "stem": 1.0187807981785304,
+      "lean": -0.006639643895905466,
+      "x": 0.297505332254339,
+      "depth": 0.28567675694823264
+    },
+    "hero-2": {
+      "variation": 1.001538317512162,
+      "stem": 1.005142109300452,
+      "lean": 0.0066037587379105395,
+      "x": 0.5125127608114853,
+      "depth": 0.7273158330764692
+    },
+    "hero-3": {
+      "variation": 1.0052075354618952,
+      "stem": 1.0173436056267453,
+      "lean": -0.006639643895905466,
+      "x": 0.6984884729019056,
+      "depth": 0.6156412465425062
+    },
+    "hero-4": {
+      "variation": 0.9952004859838169,
+      "stem": 0.9838545715618224,
+      "lean": -0.0012578009674325586,
+      "x": 0.8788904919000342,
+      "depth": 0.7115892048366368
+    }
+  },
+  "framing": {
+    "dimensions": {
+      "width": 684,
+      "height": 434
+    },
+    "crop": {
+      "left": 271,
+      "top": 386,
+      "right": 1790,
+      "bottom": 1134
+    },
+    "scale": 0.93048128342246
+  },
+  "transparent": true,
+  "originalArtwork": true
+}

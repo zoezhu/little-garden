@@ -80,6 +80,8 @@ function inspectProtected({
       throw Error(`Encrypted asset path mismatch: ${file.path}`);
     if (mapping && mapping.mime !== (file.path.endsWith('.mp4') ? 'video/mp4' : 'image/png'))
       throw Error(`Encrypted asset MIME mismatch: ${file.path}`);
+    if (file.compression !== mapping?.compression)
+      throw Error(`Encrypted asset compression mismatch: ${file.path}`);
   }
   exactFiles(
     'Source files',

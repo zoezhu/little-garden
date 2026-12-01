@@ -1,6 +1,7 @@
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
+const { gzipSync } = require('node:zlib');
 const esbuild = require('esbuild');
 const JavaScriptObfuscator = require('javascript-obfuscator');
 const { readArtwork, runtimeAssets } = require('../lib/artwork-files.cjs');
@@ -118,14 +119,23 @@ function stageRelease(projectRoot) {
         throw Error(`Release asset must be a regular file: ${logicalPath}`);
       const original = fs.readFileSync(originalFile);
       const protectedAsset = !publicAssets.has(logicalPath);
+      // Compress before encryption: encrypted bytes cannot benefit from the
+      // installer's compression. Keep the exact original file recoverable.
+      const compressed = protectedAsset ? gzipSync(original, { level: 9 }) : original;
+      const compression = compressed.length < original.length ? 'gzip' : undefined;
+      const plaintext = compression ? compressed : original;
       const packagedPath = protectedAsset
         ? `assets/protected/${crypto.randomBytes(16).toString('hex')}.bin`
         : logicalPath;
-      const packaged = protectedAsset ? encryptAsset(original, key, logicalPath) : original;
+      const packaged = protectedAsset ? encryptAsset(plaintext, key, logicalPath) : original;
       if (protectedAsset) {
         const mime = { '.png': 'image/png', '.mp4': 'video/mp4' }[path.extname(logicalPath)];
         if (!mime) throw Error(`Unsupported protected asset type: ${logicalPath}`);
-        configuration.assets[logicalPath] = { path: packagedPath, mime };
+        configuration.assets[logicalPath] = {
+          path: packagedPath,
+          mime,
+          ...(compression ? { compression } : {}),
+        };
       }
       writeFile(temporary, packagedPath, packaged);
       receipt.assets.push({
@@ -135,6 +145,7 @@ function stageRelease(projectRoot) {
         packagedSha256: sha256(packaged),
         bytes: original.length,
         packagedBytes: packaged.length,
+        ...(compression ? { compression } : {}),
       });
     }
 

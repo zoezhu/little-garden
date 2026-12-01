@@ -1,19 +1,5 @@
 const spacingConfig = require('../data/co-planting-spacing.json');
-
-function clusterDimensions(size, count, spacing = spacingConfig.reference) {
-  const ratio =
-      Math.max(
-        spacingConfig.min,
-        Math.min(spacingConfig.max, Number.isFinite(spacing) ? spacing : spacingConfig.reference),
-      ) / 100,
-    // Two roots have the smallest frame; keep asymmetric crowns clear even
-    // when the bed is wide. This margin never changes the root distances.
-    crownRoom = count === 2 ? 0.12 + 0.22 * Math.max(0, ratio - 1) : 0;
-  return {
-    width: Math.round(size * (1.1 + 0.48 * (count - 1) * ratio + crownRoom)),
-    height: Math.round(size * 1.55),
-  };
-}
+const { NOTE_MARGIN, clusterDimensions } = require('../shared/planting-geometry.js');
 
 function validShape(shape) {
   return !!(
@@ -29,12 +15,12 @@ function validShape(shape) {
 // Shapes use the canvas below the 35px bubble margin, not the entire window.
 function surfaceRect(bounds, shape) {
   if (!bounds || !validShape(shape)) return null;
-  const height = bounds.height - 35;
+  const height = bounds.height - NOTE_MARGIN;
   return {
     left: bounds.x + shape.left * bounds.width,
     right: bounds.x + shape.right * bounds.width,
-    top: bounds.y + 35 + shape.top * height,
-    bottom: bounds.y + 35 + shape.bottom * height,
+    top: bounds.y + NOTE_MARGIN + shape.top * height,
+    bottom: bounds.y + NOTE_MARGIN + shape.bottom * height,
   };
 }
 
@@ -61,7 +47,9 @@ function clusterPlacement(
     ...dimensions,
     x: Math.round((targetRoot.left + targetRoot.right - dimensions.width) / 2),
     y: Math.round(
-      targetRoot.bottom - 35 - (dimensions.height - 35) * (pot === 'soil' ? 0.94 : 0.79),
+      targetRoot.bottom -
+        NOTE_MARGIN -
+        (dimensions.height - NOTE_MARGIN) * (pot === 'soil' ? 0.94 : 0.79),
     ),
   };
 }

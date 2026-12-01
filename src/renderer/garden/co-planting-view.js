@@ -2,14 +2,7 @@
 // independently of selection, including for plants with identical names.
 export function createCoPlantingView(
   root,
-  {
-    speciesById,
-    paint,
-    aspect = null,
-    split,
-    spacingConfig = { min: 25, max: 160, step: 5, default: 55, reference: 100 },
-    updateSpacing = () => {},
-  },
+  { speciesById, paint, aspect = null, split, spacingConfig, updateSpacing = () => {} },
 ) {
   const get = (selector) => root.querySelector(selector),
     guide = get('#co-planting-guide'),
@@ -50,7 +43,7 @@ export function createCoPlantingView(
   }
 
   const savedSpacing = (cluster) =>
-    cluster ? (cluster.spacing ?? spacingConfig.reference ?? 100) : spacingConfig.default;
+    cluster ? (cluster.spacing ?? spacingConfig.reference) : spacingConfig.default;
 
   function renderSpacing(cluster, value = savedSpacing(cluster)) {
     spacing.value = value;
@@ -76,6 +69,8 @@ export function createCoPlantingView(
       return `${label}后将占 ${plan.resultingCount} 个名额，最多 ${plan.max ?? 3} 个。`;
     return `${label}：${plan.reason || '没有足够的种植名额。'}`;
   }
+
+  renderSpacing(null);
 
   return {
     setBusy,

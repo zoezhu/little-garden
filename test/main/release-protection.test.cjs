@@ -6,6 +6,10 @@ const path = require('node:path');
 const { test } = require('node:test');
 const { pathToFileURL } = require('node:url');
 const vm = require('node:vm');
+const asar = require('@electron/asar');
+const { gunzipSync } = require('node:zlib');
+const { readAsset, readProtection } = require('../../scripts/lib/protected-assets.cjs');
+const { inspectPackage } = require('../../scripts/lib/package-inspection.cjs');
 const {
   encryptAsset,
   stageRelease,
@@ -187,4 +191,71 @@ test('a failed transformation preserves the last complete protected stage and re
     'protected-app',
     'protection-manifest.json',
   ]);
+});
+
+test('staging compresses only smaller protected assets and audits their exact original bytes', async (t) => {
+  const root = fixture(t),
+    compressedPath = 'assets/plants/atlases/sunflower.png',
+    plainPath = 'assets/pots/cream.png',
+    publicPath = 'assets/icons/app.png',
+    original = Buffer.from('original watercolor pixels\n'.repeat(1000));
+  write(root, compressedPath, original);
+  write(root, plainPath, crypto.randomBytes(4096));
+  write(root, publicPath, original);
+  const { stageRoot, receiptFile, receipt } = stageRelease(root),
+    archive = path.join(root, 'compressed.asar');
+  await asar.createPackage(stageRoot, archive);
+  const configuration = readProtection(archive),
+    compressed = configuration.assets[compressedPath],
+    recorded = receipt.assets.find((asset) => asset.path === compressedPath),
+    encrypted = fs.readFileSync(path.join(stageRoot, compressed.path)),
+    decoded = decrypt(encrypted, Buffer.from(configuration.key, 'base64'), compressedPath);
+  assert.equal(compressed.compression, 'gzip');
+  assert.equal(recorded.compression, 'gzip');
+  assert.ok(recorded.packagedBytes < recorded.bytes);
+  assert.deepEqual(gunzipSync(decoded), original);
+  assert.equal(configuration.assets[plainPath].compression, undefined);
+  assert.equal(configuration.assets[publicPath], undefined);
+  for (const file of [compressedPath, plainPath, publicPath])
+    assert.deepEqual(readAsset(archive, file), fs.readFileSync(path.join(root, file)));
+  const audited = inspectPackage({ projectRoot: root, archive });
+  assert.equal(audited.passed, true);
+  assert.equal(recorded.sha256, hash(original));
+  assert.deepEqual(fs.readFileSync(path.join(root, compressedPath)), original);
+  delete recorded.compression;
+  fs.writeFileSync(receiptFile, JSON.stringify(receipt));
+  assert.throws(() => inspectPackage({ projectRoot: root, archive }), /compression mismatch/);
+});
+
+test('archive readers reject unknown compression and authenticated invalid gzip', async (t) => {
+  const root = fixture(t),
+    file = 'assets/plants/atlases/sunflower.png';
+  write(root, file, Buffer.from('compressible painting\n'.repeat(100)));
+  const { stageRoot } = stageRelease(root),
+    { default: configuration } = await import(
+      pathToFileURL(path.join(stageRoot, 'src/data/asset-protection.js')).href
+    ),
+    entry = configuration.assets[file],
+    invalidStream = encryptAsset(
+      Buffer.from('authenticated bytes that are not gzip'),
+      Buffer.from(configuration.key, 'base64'),
+      file,
+    );
+  write(stageRoot, entry.path, invalidStream);
+  const invalidArchive = path.join(root, 'invalid-gzip.asar');
+  await asar.createPackage(stageRoot, invalidArchive);
+  assert.throws(() => readAsset(invalidArchive, file), /decompression failed/);
+  entry.compression = 'brotli';
+  write(
+    stageRoot,
+    'src/data/asset-protection.js',
+    `export default ${JSON.stringify(configuration)};`,
+  );
+  const unsupportedArchive = path.join(root, 'unsupported-compression.asar');
+  await asar.createPackage(stageRoot, unsupportedArchive);
+  assert.throws(() => readProtection(unsupportedArchive), /Invalid encrypted asset mapping/);
+  assert.throws(
+    () => readAsset(invalidArchive, file, configuration),
+    /Unsupported encrypted asset compression/,
+  );
 });

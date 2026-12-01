@@ -46,7 +46,7 @@ const {
   fullyGrown,
   SHARED_SETTINGS,
 } = require('../domain/co-planting.cjs');
-const spacingConfig = require('../data/co-planting-spacing.json');
+const { singleDimensions } = require('../shared/planting-geometry.js');
 const {
   clusterDimensions,
   validShape,
@@ -105,6 +105,13 @@ function effectiveSettings(id) {
 }
 function sharedSettings(id) {
   return desktopRecord(id)?.settings;
+}
+function desktopDimensions(id) {
+  const group = cluster(id),
+    size = effectiveSettings(id).size;
+  return group
+    ? clusterDimensions(size, group.memberIds.length, group.spacing)
+    : singleDimensions(size);
 }
 function save() {
   if (storage && state) saveGarden(storage, state);
@@ -269,15 +276,11 @@ function geometry(id) {
   const settings = effectiveSettings(id),
     group = cluster(id),
     desktop = group || r,
-    s = settings.size,
     b = rt.win.getBounds(),
-    dimensions = group
-      ? clusterDimensions(s, group.memberIds.length, group.spacing)
-      : { width: s, height: Math.round(s * 1.55) },
     desired = {
       x: desktop.position?.x ?? b.x,
       y: desktop.position?.y ?? b.y,
-      ...dimensions,
+      ...desktopDimensions(id),
     };
   if (!rt.dragging) updateFacing(r, desired);
   rt.win.setBounds(boundsSafe(desired, r));
@@ -309,15 +312,14 @@ function syncWindows() {
       group = cluster(r.id),
       desktop = group || r,
       s = effectiveSettings(r.id).size,
+      dimensions = desktopDimensions(r.id),
       anchor = state.flowers[0]?.position;
     const desired = {
       x:
         desktop.position?.x ??
         (anchor?.x ?? a.x + a.width - s - 24) - index * (Math.round(s * 0.7) + 20),
-      y: desktop.position?.y ?? anchor?.y ?? a.y + a.height - Math.round(s * 1.55) - 12,
-      ...(group
-        ? clusterDimensions(s, group.memberIds.length, group.spacing)
-        : { width: s, height: Math.round(s * 1.55) }),
+      y: desktop.position?.y ?? anchor?.y ?? a.y + a.height - dimensions.height - 12,
+      ...dimensions,
     };
     updateFacing(r, desired);
     const b = boundsSafe(desired, r);
@@ -418,16 +420,16 @@ function finishDrag(id, canceled = false) {
   showMergeHint(id, null);
   const target = wasDragging && !canceled ? mergeCandidate(id) : null;
   if (target) {
-    const destination = effectiveSettings(target.id),
-      targetGroup = cluster(target.id),
-      sourceGroup = cluster(id),
-      spacing =
-        targetGroup || sourceGroup
-          ? ((targetGroup || sourceGroup).spacing ?? spacingConfig.reference)
-          : spacingConfig.default,
-      count = (cluster(id)?.memberIds.length || 1) + (cluster(target.id)?.memberIds.length || 1),
-      position = clusterPlacement(target.area, destination.size, count, destination.pot, spacing);
-    state = mergeClusters(state, id, target.id, { position });
+    const next = mergeClusters(state, id, target.id),
+      group = clusterFor(next, target.id);
+    group.position = clusterPlacement(
+      target.area,
+      group.settings.size,
+      group.memberIds.length,
+      group.settings.pot,
+      group.spacing,
+    );
+    state = next;
     syncWindows();
   } else {
     updateFacing(r, rt.win.getBounds());
@@ -444,15 +446,12 @@ function placeSeparated(previous) {
   const items = owners
     .map((id) => {
       const group = cluster(id),
-        size = effectiveSettings(id).size,
         ids = group?.memberIds || [id];
       return {
         id,
         order:
           ids.reduce((sum, memberId) => sum + (previous.layout[memberId]?.x || 0), 0) / ids.length,
-        ...(group
-          ? clusterDimensions(size, ids.length, group.spacing)
-          : { width: size, height: Math.round(size * 1.55) }),
+        ...desktopDimensions(id),
       };
     })
     .sort((a, b) => a.order - b.order);
