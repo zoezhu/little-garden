@@ -29,9 +29,9 @@ export function createCoPlantingView(
     hint = get('#co-planting-reorder-hint'),
     pair = get('#co-planting-swap-pair'),
     undoButton = get('#co-planting-swap-undo'),
-    status = get('#co-planting-reorder-status');
+    status = get('#co-planting-reorder-status'),
+    memberCards = new Map();
   let signature = '',
-    cardsSignature = '',
     groupId = null,
     composition = '',
     currentState = null,
@@ -120,9 +120,7 @@ export function createCoPlantingView(
     reorder.hidden = !editing || !cluster;
     pair.hidden = members.length !== 2;
     undoButton.hidden = !undo;
-    if (!cluster) {
-      cardsSignature = '';
-      cards.replaceChildren();
+    if (!cluster || !editing) {
       updateDisabled();
       return;
     }
@@ -132,48 +130,78 @@ export function createCoPlantingView(
       : members.length === 2
         ? '点击“交换左右”，或依次点选两株小花。'
         : '依次点选两株，交换它们的位置。';
-    const nextSignature = JSON.stringify(
-      members.map((member) => {
-        const appearance = cluster.layout?.[member.id];
-        return [
-          member.id,
-          member.flower.kind,
-          labelOf(member, cluster),
-          member.mirrored,
-          member.flower.wilt,
-          member.flower.dead,
-          appearance?.variation,
-          appearance?.stem,
-          appearance?.lean,
-        ];
-      }),
-    );
-    if (cardsSignature !== nextSignature) {
-      cardsSignature = nextSignature;
-      cards.replaceChildren();
-      for (const member of members) {
+    const activeIds = new Set(members.map(({ id }) => id)),
+      focused = document.activeElement,
+      scrollLeft = cards.scrollLeft;
+    for (const [id, card] of memberCards) {
+      if (activeIds.has(id)) continue;
+      card.button.remove();
+      memberCards.delete(id);
+    }
+    for (const [index, member] of members.entries()) {
+      let card = memberCards.get(member.id);
+      if (!card) {
         const button = document.createElement('button'),
           art = document.createElement('canvas'),
           label = document.createElement('span');
         button.type = 'button';
         button.className = 'co-planting-reorder-card';
         button.dataset.flowerId = member.id;
-        button.setAttribute('aria-label', `选择「${labelOf(member, cluster)}」交换位置`);
         art.width = 160;
         art.height = 190;
         art.setAttribute('aria-hidden', 'true');
-        label.textContent = labelOf(member, cluster);
         button.append(art, label);
         button.onclick = (event) => {
           if (!(event?.detail > 1)) return choose(member.id, cluster.id);
         };
-        cards.append(button);
-        paintMember(art, member, cluster);
+        card = { button, art, label, appearance: '' };
+        memberCards.set(member.id, card);
+      }
+      const label = labelOf(member, cluster),
+        layout = cluster.layout?.[member.id],
+        // Keep a recognizable snapshot while editing. Clock ticks, names and
+        // horizontal slots do not require repainting; opening refreshes its pose.
+        appearance = JSON.stringify([
+          member.flower.kind,
+          member.mirrored,
+          member.flower.wilt,
+          member.flower.dead,
+          layout?.variation,
+          layout?.stem,
+          layout?.lean,
+          layout?.depth,
+          cluster.settings?.size,
+          cluster.seed,
+        ]);
+      card.label.textContent = label;
+      card.button.setAttribute('aria-label', `选择「${label}」交换位置`);
+      card.button.setAttribute('aria-pressed', String(member.id === selectedId));
+      if (cards.children[index] !== card.button)
+        cards.insertBefore(card.button, cards.children[index] || null);
+      if (card.appearance !== appearance) {
+        paintMember(card.art, member, cluster);
+        card.appearance = appearance;
       }
     }
-    for (const button of cards.children)
-      button.setAttribute('aria-pressed', String(button.dataset.flowerId === selectedId));
     updateDisabled();
+    if (cards.contains(focused)) restoreFocus(focused);
+    cards.scrollLeft = scrollLeft;
+  }
+
+  function restoreFocus(element) {
+    if (
+      element &&
+      editing &&
+      !blocked() &&
+      !root.hidden &&
+      !document.hidden &&
+      document.hasFocus() &&
+      root.contains(element) &&
+      !element.disabled &&
+      !element.hidden &&
+      document.activeElement === document.body
+    )
+      element.focus({ preventScroll: true });
   }
 
   function refreshReorder() {
@@ -183,6 +211,7 @@ export function createCoPlantingView(
 
   function openReorder() {
     if (blocked() || !currentState?.cluster) return false;
+    for (const card of memberCards.values()) card.appearance = '';
     editing = true;
     selectedId = null;
     refreshReorder();
@@ -212,6 +241,13 @@ export function createCoPlantingView(
       after: keyOf(cluster, nextOrder),
       invalidated: false,
     };
+    const active = document.activeElement,
+      focused = cards.contains(active) || active === pair || active === undoButton ? active : null;
+    let focusMoved = false;
+    const onFocus = ({ target }) => {
+      if (target !== focused && target !== document.body) focusMoved = true;
+    };
+    document.addEventListener('focusin', onFocus);
     pending = operation;
     selectedId = null;
     status.textContent = '';
@@ -238,8 +274,10 @@ export function createCoPlantingView(
       if (currentState?.cluster?.id === cluster.id && !operation.invalidated)
         status.textContent = error.message;
     } finally {
+      document.removeEventListener('focusin', onFocus);
       pending = null;
       refreshReorder();
+      if (!operation.invalidated && !focusMoved) restoreFocus(focused);
     }
   }
 
@@ -280,7 +318,8 @@ export function createCoPlantingView(
       editing = false;
       selectedId = null;
       undo = null;
-      cardsSignature = '';
+      memberCards.clear();
+      cards.replaceChildren();
       if (pending) pending.invalidated = true;
     }
     if (composition !== nextComposition) {

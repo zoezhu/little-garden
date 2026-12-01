@@ -5,7 +5,8 @@ const path = require('node:path');
 const vm = require('node:vm');
 const spacingConfig = require('../../src/data/co-planting-spacing.json');
 
-function element(tag) {
+function element(tag, document) {
+  let disabled = false;
   return {
     tag,
     children: [],
@@ -13,13 +14,42 @@ function element(tag) {
     attributes: {},
     style: {},
     hidden: false,
-    disabled: false,
+    scrollLeft: 0,
+    get disabled() {
+      return disabled;
+    },
+    set disabled(value) {
+      disabled = value;
+      if (value && document.activeElement === this) document.activeElement = document.body;
+    },
     textContent: '',
     append(...items) {
-      this.children.push(...items);
+      for (const item of items) this.insertBefore(item, null);
+    },
+    insertBefore(item, before) {
+      item.remove();
+      const index = before ? this.children.indexOf(before) : this.children.length;
+      this.children.splice(index, 0, item);
+      item.parentNode = this;
+    },
+    remove() {
+      if (this.contains(document.activeElement)) document.activeElement = document.body;
+      if (this.parentNode)
+        this.parentNode.children.splice(this.parentNode.children.indexOf(this), 1);
+      this.parentNode = null;
     },
     replaceChildren(...items) {
-      this.children = items;
+      for (const child of [...this.children]) child.remove();
+      this.append(...items);
+    },
+    contains(item) {
+      return item === this || this.children.some((child) => child.contains(item));
+    },
+    focus(options) {
+      if (this.disabled || this.hidden) return;
+      document.activeElement = this;
+      this.focusOptions = options;
+      for (const listener of document.focusListeners) listener({ target: this });
     },
     setAttribute(name, value) {
       this.attributes[name] = value;
@@ -29,6 +59,16 @@ function element(tag) {
 const descendants = (root) => root.children.flatMap((child) => [child, ...descendants(child)]);
 
 function harness({ swap = async () => null } = {}) {
+  const document = {
+    focusListeners: new Set(),
+    hidden: false,
+    focused: true,
+    hasFocus: () => document.focused,
+    createElement: (tag) => element(tag, document),
+    addEventListener: (_, listener) => document.focusListeners.add(listener),
+    removeEventListener: (_, listener) => document.focusListeners.delete(listener),
+  };
+  document.body = document.activeElement = document.createElement('body');
   const ids = [
     'guide',
     'group',
@@ -51,21 +91,22 @@ function harness({ swap = async () => null } = {}) {
   const nodes = Object.fromEntries(
     ids.map((id) => [
       id,
-      element(
+      document.createElement(
         ['split-all', 'reorder-toggle', 'swap-pair', 'swap-undo'].includes(id) ? 'button' : 'div',
       ),
     ]),
   );
-  const root = element('section'),
+  const root = document.createElement('section'),
     actions = [],
     spacingChanges = [],
     painted = [],
     memberPainted = [],
     swaps = [];
   root.append(...Object.values(nodes));
+  document.body.append(root);
   root.querySelector = (selector) => nodes[selector.replace('#co-planting-', '')];
   root.querySelectorAll = (tag) => descendants(root).filter((node) => node.tag === tag);
-  const context = { document: { createElement: element } };
+  const context = { document };
   vm.createContext(context);
   const source = fs.readFileSync(
     path.join(__dirname, '../../src/renderer/garden/co-planting-view.js'),
@@ -91,7 +132,7 @@ function harness({ swap = async () => null } = {}) {
     split: (target) => actions.push(structuredClone(target)),
     updateSpacing: (value, immediate) => spacingChanges.push({ value, immediate }),
   });
-  return { view, root, nodes, actions, painted, memberPainted, swaps, spacingChanges };
+  return { view, root, document, nodes, actions, painted, memberPainted, swaps, spacingChanges };
 }
 
 const group = (id = 'together') => ({
@@ -491,10 +532,11 @@ test('a late result for a replaced group cannot replace the current cards or cre
   h.view.render(different);
   resolve(exchangeState(state, h.swaps[0]));
   await request;
-  assert.deepEqual(cardOrder(h), ['b', 'c', 'a']);
+  assert.deepEqual(cardOrder(h), [], 'the replacement group waits until its editor is opened');
   assert.equal(h.nodes['swap-undo'].hidden, true);
   assert.equal(h.nodes.reorder.hidden, true);
   h.view.openReorder();
+  assert.deepEqual(cardOrder(h), ['b', 'c', 'a']);
   stale.onclick();
   assert.equal(h.painted.at(-1).options.selectedId, null);
 });
@@ -514,26 +556,112 @@ test('failed saves report the error and leave the original order available for r
   assert.equal(h.nodes['swap-pair'].disabled, false);
 });
 
-test('thumbnail appearance refreshes for facing and saved height but not clock ticks', () => {
+test('the closed editor defers thumbnail work and reuses its cards when opened again', () => {
   const h = harness(),
     state = reorderState();
   h.view.render(state);
+  h.view.render(structuredClone(state));
+  assert.deepEqual(cardOrder(h), []);
+  assert.equal(h.memberPainted.length, 0);
+  h.view.openReorder();
+  assert.equal(h.memberPainted.length, 3);
+  const originalCard = card(h, 'a');
+  h.nodes['reorder-toggle'].onclick();
+  state.cluster.members[0].mirrored = true;
+  h.view.render(state);
+  assert.equal(h.memberPainted.length, 3, 'hidden thumbnails wait until the editor is reopened');
+  h.view.openReorder();
+  assert.equal(h.memberPainted.length, 6, 'reopening refreshes the latest plant poses');
+  assert.equal(card(h, 'a'), originalCard);
+  assert.equal(h.memberPainted.at(-1).member.id, 'a');
+});
+
+test('appearance changes repaint only the affected card without replacing its focused button', () => {
+  const h = harness(),
+    state = reorderState();
+  h.view.render(state);
+  h.view.openReorder();
   const before = h.memberPainted.length,
     originalCard = card(h, 'a');
+  originalCard.focus();
   state.cluster.members[0].flower.checked = Date.now();
   h.view.render(state);
   assert.equal(h.memberPainted.length, before);
   assert.equal(card(h, 'a'), originalCard);
   state.cluster.members[0].mirrored = true;
   h.view.render(state);
-  assert.notEqual(card(h, 'a'), originalCard);
-  assert.equal(h.memberPainted.findLast(({ member }) => member.id === 'a').member.mirrored, true);
-  const facedCard = card(h, 'a');
+  assert.equal(h.memberPainted.length, before + 1);
+  assert.equal(h.memberPainted.at(-1).canvas, originalCard.children[0]);
+  assert.equal(h.memberPainted.at(-1).member.mirrored, true);
   state.cluster.layout.a.stem = 1.2;
   h.view.render(state);
-  assert.notEqual(card(h, 'a'), facedCard);
-  assert.equal(
-    h.memberPainted.findLast(({ member }) => member.id === 'a').cluster.layout.a.stem,
-    1.2,
-  );
+  assert.equal(h.memberPainted.length, before + 2);
+  assert.equal(h.memberPainted.at(-1).cluster.layout.a.stem, 1.2);
+  state.cluster.layout.a.depth = 0.8;
+  h.view.render(state);
+  assert.equal(h.memberPainted.length, before + 3);
+  state.cluster.members[0].flower.name = '我的太阳';
+  h.view.render(state);
+  assert.equal(h.memberPainted.length, before + 3, 'renaming changes labels without repainting');
+  assert.equal(card(h, 'a'), originalCard);
+  assert.equal(h.document.activeElement, originalCard);
+  assert.equal(originalCard.children[1].textContent, '我的太阳');
+  assert.equal(originalCard.attributes['aria-label'], '选择「我的太阳」交换位置');
+});
+
+test('keyboard exchanges retain card identity, focus and scroll without repainting thumbnails', async () => {
+  let resolve;
+  const h = harness({ swap: () => new Promise((done) => (resolve = done)) }),
+    state = reorderState();
+  h.view.render(state);
+  h.view.openReorder();
+  const originalCards = [...h.nodes['reorder-cards'].children],
+    focused = card(h, 'a');
+  h.nodes['reorder-cards'].scrollLeft = 80;
+  card(h, 'b').onclick();
+  focused.focus();
+  const request = focused.onclick({ detail: 0 });
+  assert.equal(h.document.activeElement, h.document.body, 'disabling the button blurs it');
+  const saved = exchangeState(state, h.swaps[0]);
+  h.view.render(saved);
+  resolve(saved);
+  await request;
+  assert.deepEqual(cardOrder(h), ['a', 'c', 'b']);
+  for (const button of originalCards) assert.equal(card(h, button.dataset.flowerId), button);
+  assert.equal(h.document.activeElement, focused);
+  assert.equal(focused.focusOptions.preventScroll, true);
+  assert.equal(h.nodes['reorder-cards'].scrollLeft, 80);
+  assert.equal(h.memberPainted.length, 3);
+  assert.equal(h.document.focusListeners.size, 0);
+
+  h.view.render(state);
+  assert.equal(h.document.activeElement, focused, 'external reordering also preserves focus');
+  assert.equal(h.nodes['reorder-cards'].scrollLeft, 80);
+  assert.equal(h.memberPainted.length, 3);
+});
+
+test('a late exchange does not reclaim focus after navigation or another focus choice', async () => {
+  for (const leave of [
+    (h) => (h.root.hidden = true),
+    (h) => (h.document.focused = false),
+    (h) => {
+      const other = h.document.createElement('button');
+      h.document.body.append(other);
+      other.focus();
+      other.remove();
+    },
+  ]) {
+    let resolve;
+    const h = harness({ swap: () => new Promise((done) => (resolve = done)) }),
+      state = reorderState(2);
+    h.view.render(state);
+    h.view.openReorder();
+    h.nodes['swap-pair'].focus();
+    const request = h.nodes['swap-pair'].onclick();
+    leave(h);
+    resolve(exchangeState(state, h.swaps[0]));
+    await request;
+    assert.equal(h.document.activeElement, h.document.body);
+    assert.equal(h.document.focusListeners.size, 0);
+  }
 });

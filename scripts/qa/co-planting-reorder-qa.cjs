@@ -116,6 +116,26 @@ const call = (win, action, data) =>
   run(win, `window.bloom.call(${JSON.stringify(action)},${JSON.stringify(data)})`);
 const click = (win, selector) =>
   run(win, `document.querySelector(${JSON.stringify(selector)}).click()`);
+async function focusAndClick(win, selector) {
+  win.focus();
+  await until(() => run(win, 'document.hasFocus()'), 'settings focus');
+  await run(
+    win,
+    `window.qaFocusedControl = document.querySelector(${JSON.stringify(selector)});
+    window.qaFocusedControl.focus();
+    window.qaFocusedControl.click();`,
+  );
+}
+async function assertRetainedFocus(win) {
+  await until(
+    () =>
+      run(
+        win,
+        'document.querySelector("#co-planting").getAttribute("aria-busy") === "false" && document.activeElement === window.qaFocusedControl',
+      ),
+    'original control keeps keyboard focus',
+  );
+}
 const cardSelector = (id) => `.co-planting-reorder-card[data-flower-id="${id}"]`;
 const order = (cluster) =>
   [...cluster.memberIds].sort((a, b) => cluster.layout[a].x - cluster.layout[b].x);
@@ -275,13 +295,15 @@ app.whenReady().then(async () => {
       );
 
       await click(settings, cardSelector(first));
-      await click(settings, cardSelector(last));
+      await focusAndClick(settings, cardSelector(last));
       await waitForOrder(entry, swapped);
       await until(
         async () => JSON.stringify(await visibleOrder(settings)) === JSON.stringify(swapped),
         'card refresh after swap',
       );
       await assertAppearance(entry, initial, bounds, nativeId);
+      await assertRetainedFocus(settings);
+      pass('swapping retains the triggering card DOM node and keyboard focus');
       assert.deepEqual(
         order(JSON.parse(fs.readFileSync(file, 'utf8')).clusters[0]),
         swapped,
@@ -321,8 +343,9 @@ app.whenReady().then(async () => {
         'two-member quick swap',
       );
       const before = order(two.cluster);
-      await click(settings, '#co-planting-swap-pair');
+      await focusAndClick(settings, '#co-planting-swap-pair');
       await waitForOrder(entry, [...before].reverse());
+      await assertRetainedFocus(settings);
       await picture(settings, '05-two-plant-swap.png');
       await click(settings, '#co-planting-swap-undo');
       await waitForOrder(entry, before);

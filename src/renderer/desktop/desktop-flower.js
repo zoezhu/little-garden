@@ -197,13 +197,12 @@ window.addEventListener('resize', () => {
   positionHint();
 });
 function render(s) {
-  const clusterChanged = state?.cluster?.id !== s.cluster?.id;
-  if (clusterChanged || state?.cluster?.spacing !== s.cluster?.spacing) {
-    // Spacing invalidates saved geometry. Report fresh bounds even if a
-    // resized composition happens to have the same normalized silhouette.
-    lastRootShape = '';
-    lastShape = '';
-  }
+  const clusterChanged = state?.cluster?.id !== s.cluster?.id,
+    geometryChanged = clusterChanged || state?.cluster?.spacing !== s.cluster?.spacing;
+  // Main clears saved bounds after layout changes. Even an unchanged pot
+  // opening or silhouette must be reported again so dragging can merge it.
+  if (geometryChanged || !s.rootBounds) lastRootShape = '';
+  if (geometryChanged || !s.flowerBounds) lastShape = '';
   const changed =
     state?.flower &&
     (!s.flower || state.flower.planted !== s.flower.planted || state.flower.kind !== s.flower.kind);

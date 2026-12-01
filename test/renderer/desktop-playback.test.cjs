@@ -64,7 +64,7 @@ async function desktop(options = {}) {
     frames = new Map(),
     paints = [],
     calls = [];
-  const state = {
+  let state = {
     facing: options.facing ?? 'right',
     mirrored: options.mirrored ?? false,
     flower: options.noFlower
@@ -154,9 +154,16 @@ async function desktop(options = {}) {
   const api = {
     call(action, data) {
       calls.push({ at: now, action, data });
+      if (action === 'root-bounds' || action === 'plant-bounds')
+        state = {
+          ...state,
+          [action === 'root-bounds' ? 'rootBounds' : 'flowerBounds']: structuredClone(data),
+        };
       if (action === 'state' && options.initialBroadcast)
-        listener({ ...state, flower: { ...state.flower, ...options.initialBroadcast } });
-      return Promise.resolve(action === 'state' ? state : undefined);
+        listener(
+          structuredClone({ ...state, flower: { ...state.flower, ...options.initialBroadcast } }),
+        );
+      return Promise.resolve(action === 'state' ? structuredClone(state) : undefined);
     },
     listen(callback) {
       listener = callback;
@@ -238,7 +245,9 @@ async function desktop(options = {}) {
     { filename: 'desktop-flower.js' },
   );
   return {
-    state,
+    get state() {
+      return state;
+    },
     canvas,
     note,
     noteName,
@@ -272,7 +281,8 @@ async function desktop(options = {}) {
       noteListener(text);
     },
     update(next = state) {
-      listener(next);
+      state = structuredClone(next);
+      listener(structuredClone(state));
     },
     pointer(type, overrides = {}) {
       const event = {
@@ -1088,6 +1098,66 @@ function groupedState(d) {
       ],
     },
   };
+}
+
+test('reordering a potted group restores cleared bounds even when both outlines stay unchanged', async () => {
+  const d = await desktop(),
+    next = groupedState(d),
+    reports = () =>
+      d.calls.filter(({ action }) => ['root-bounds', 'plant-bounds'].includes(action));
+  next.settings.pot = next.cluster.settings.pot = 'cream';
+  next.cluster.spacing = 55;
+  next.cluster.layout = { first: { x: 0.2 }, second: { x: 0.8 } };
+  next.rootBounds = next.flowerBounds = null;
+  d.update(next);
+  const original = structuredClone(d.state),
+    before = reports().length;
+  d.update();
+  assert.equal(reports().length, before, 'saved bounds confirm the initial cluster reports');
+
+  const swapped = structuredClone(d.state);
+  [swapped.cluster.layout.first.x, swapped.cluster.layout.second.x] = [
+    swapped.cluster.layout.second.x,
+    swapped.cluster.layout.first.x,
+  ];
+  swapped.rootBounds = swapped.flowerBounds = null;
+  d.update(swapped);
+  assert.deepEqual(
+    reports()
+      .slice(before)
+      .map(({ action }) => action),
+    ['root-bounds', 'plant-bounds'],
+    'main must recover both bounds after invalidating the previous arrangement',
+  );
+  assert.deepEqual(d.state.rootBounds, original.rootBounds, 'the pot opening did not change');
+  assert.deepEqual(d.state.flowerBounds, original.flowerBounds, 'the silhouette did not change');
+  d.update();
+  d.window.dispatch('resize');
+  d.update();
+  assert.equal(
+    reports().length,
+    before + 2,
+    'saved bounds prevent repeated reports on ticks and resize',
+  );
+});
+
+for (const [field, action] of [
+  ['rootBounds', 'root-bounds'],
+  ['flowerBounds', 'plant-bounds'],
+]) {
+  test(`a missing ${field} refreshes only its own report`, async () => {
+    const d = await desktop();
+    d.update(groupedState(d));
+    d.update();
+    const before = d.calls.length;
+    d.update({ ...d.state, [field]: null });
+    assert.deepEqual(
+      d.calls.slice(before).map((call) => call.action),
+      [action],
+    );
+    d.update();
+    assert.equal(d.calls.length, before + 1, 'confirmed bounds resume normal deduplication');
+  });
 }
 
 test('a shared garden greets the clicked member and keeps its animation through broadcasts', async () => {
