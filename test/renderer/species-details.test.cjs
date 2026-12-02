@@ -103,10 +103,10 @@ test('different species use only their own copy without modifying the catalogue'
   assert.deepEqual([kind, other], before);
 });
 
-test('all twenty real species rotate three complete botanical introductions without sharing fallback copy', async () => {
+test('all selectable species rotate three complete botanical introductions without sharing fallback copy', async () => {
   const { dailyIntroduction } = await moduleReady;
   const catalog = require('../../src/data/species.json');
-  assert.equal(catalog.length, 20);
+  assert.ok(catalog.length >= 20);
   const before = structuredClone(catalog),
     allParagraphs = [];
   for (const species of catalog) {
@@ -123,7 +123,7 @@ test('all twenty real species rotate three complete botanical introductions with
     }
     allParagraphs.push(...displayed);
   }
-  assert.equal(new Set(allParagraphs).size, 60);
+  assert.equal(new Set(allParagraphs).size, catalog.length * 3);
   assert.deepEqual(catalog, before, 'daily display never rewrites the species data');
 });
 

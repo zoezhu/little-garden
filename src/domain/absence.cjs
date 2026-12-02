@@ -49,7 +49,13 @@ function* segments(start, end, policy = {}) {
   if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) return;
   // Validate a saved vacation list once per interval, not again for every day.
   const periods = vacations(policy),
-    breaks = periods
+    pauses = (Array.isArray(policy.pauses) ? policy.pauses : []).filter(
+      (period) =>
+        period &&
+        Number.isFinite(period.start) &&
+        (period.end === null || (Number.isFinite(period.end) && period.end >= period.start)),
+    ),
+    breaks = [...periods, ...pauses]
       .flatMap((v) => [v.start, v.end])
       .filter((t) => t > start && t < end)
       .sort((a, b) => a - b);
@@ -59,13 +65,21 @@ function* segments(start, end, policy = {}) {
     const d = new Date(at),
       nextDay = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1).getTime();
     const next = Math.min(end, nextDay, breaks[i] ?? Infinity);
-    yield { start: at, end: next, protected: dayProtected(at) || inVacation(at, periods) };
+    yield {
+      start: at,
+      end: next,
+      protected: dayProtected(at) || inVacation(at, periods),
+      paused: pauses.some(
+        (period) => at >= period.start && (period.end === null || at < period.end),
+      ),
+    };
     at = next;
   }
 }
 function absenceTime(start, end, policy = {}) {
   let total = 0;
-  for (const s of segments(start, end, policy)) if (!s.protected) total += s.end - s.start;
+  for (const s of segments(start, end, policy))
+    if (!s.protected && !s.paused) total += s.end - s.start;
   return total;
 }
 function setVacation(policy, value, now) {

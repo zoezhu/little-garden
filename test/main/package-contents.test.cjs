@@ -246,7 +246,7 @@ test('the project artwork manifest controls the expected paths and rejects ambig
   await finished(await asar.createPackage(root, archive));
   const report = inspectPackage({ projectRoot: root, archive });
   assert.ok(report.assets.some((file) => file.path === artwork.icons.app));
-  assert.equal(plantSources(artwork).length, 54);
+  assert.equal(plantSources(artwork).length, 64);
   assert.equal(potSources(artwork).length, 5);
   for (const invalidPath of [
     '../outside.png',

@@ -12,7 +12,8 @@ const assert = require('node:assert/strict'),
 const root = path.join(__dirname, '../..'),
   archiveArg = process.argv.find((a) => a.startsWith('--archive='));
 const sourceRoot = archiveArg ? path.resolve(archiveArg.slice(10)) : root;
-const { DAY, create } = require(path.join(sourceRoot, 'src/domain/lifecycle.cjs'));
+const { DAY, create, species } = require(path.join(sourceRoot, 'src/domain/lifecycle.cjs'));
+const { singleDimensions } = require(path.join(sourceRoot, 'src/shared/planting-geometry.js'));
 const out = qaDirectory(root, 'individual-settings' + (archiveArg ? '-packaged' : ''));
 const restore = process.argv.includes('--restore'),
   manifestPath = path.join(out, 'restart.json');
@@ -51,9 +52,15 @@ if (!restore)
         const flower = create(
           i === 2 ? 'tulip' : 'sunflower',
           i === 2 ? '三号小花' : '同名小花',
-          now - DAY + i * 1000,
+          now - 100 * DAY + i * 1000,
         );
-        Object.assign(flower, { checked: now, lastSeen: now, growth: DAY, together: 0 });
+        Object.assign(flower, {
+          checked: now,
+          lastSeen: now,
+          growth: species[flower.kind].days * DAY,
+          bloomed: now - 12 * DAY,
+          together: 0,
+        });
         return {
           id,
           flower,
@@ -251,10 +258,10 @@ async function choose(id) {
   return call('state');
 }
 async function desktopStates() {
-  const saved = garden().flowers,
+  const saved = garden().flowers.filter((r) => !r.settings.hidden),
     wins = await until(
       () => windows('desktop-flower').length === saved.length && windows('desktop-flower'),
-      'one desktop window per plant',
+      'one desktop window per displayed plant',
     ),
     result = [];
   for (const win of wins) {
@@ -293,12 +300,9 @@ async function assertDesktops() {
   for (const e of entries) {
     const expected = record(e.id).settings;
     assert.deepEqual(e.state.settings, expected, e.id + ' renderer receives only its own settings');
-    assert.equal(e.bounds.width, expected.size, e.id + ' has own native width');
-    assert.equal(
-      e.bounds.height,
-      Math.round(expected.size * 1.55),
-      e.id + ' has own native height',
-    );
+    const dimensions = singleDimensions(expected.size);
+    assert.equal(e.bounds.width, dimensions.width, e.id + ' has own native width');
+    assert.equal(e.bounds.height, dimensions.height, e.id + ' has own native height');
     assert.equal(e.visible, !expected.hidden, e.id + ' has own visibility');
     assert.equal(e.top, expected.top, e.id + ' has own stacking');
     assert.equal(e.pass, expected.pass, e.id + ' has own mouse behavior');
@@ -329,7 +333,7 @@ async function setVacationUI(id, date) {
 async function assertControls(id) {
   const s = record(id).settings;
   const controls = await run(
-    `({values:Object.fromEntries(['size','reminders','quietStart','quietEnd'].map(k=>[k,Number(document.querySelector('#'+k).value)])),checks:Object.fromEntries(['top','hidden','pass'].map(k=>[k,document.querySelector('#'+k).checked])),pot:document.querySelector('[data-pot].selected')?.dataset.pot,date:document.querySelector('#vacation-return').value})`,
+    `({values:Object.fromEntries(['size','reminders','quietStart','quietEnd'].map(k=>[k,Number(document.querySelector('#'+k).value)])),checks:Object.fromEntries(['top','pass'].map(k=>[k,document.querySelector('#'+k).checked]).concat([['hidden',document.querySelector('#plant-display').dataset.shown==='false']])),pot:document.querySelector('[data-pot].selected')?.dataset.pot,date:document.querySelector('#vacation-return').value})`,
   );
   for (const [key, value] of Object.entries({ ...controls.values, ...controls.checks }))
     assert.equal(value, s[key], id + ' restores ' + key);
@@ -346,7 +350,17 @@ async function configureUI(id, values, date) {
       .map(({ win, state, ...e }) => e);
   for (const [key, value] of Object.entries(values)) {
     if (key === 'pot') await click(`[data-pot="${value}"]`);
-    else await setControl(key, value);
+    else if (key === 'hidden') {
+      if (record(id).settings.hidden !== value) await click('#plant-display');
+      await until(
+        async () =>
+          record(id).settings.hidden === value &&
+          (await run(
+            'document.querySelector("#plant-display").getAttribute("aria-busy") === "false"',
+          )),
+        id + ' completes its individual display change',
+      );
+    } else await setControl(key, value);
     await until(() => record(id).settings[key] === value, id + ' saves ' + key);
   }
   await setVacationUI(id, date);
@@ -521,12 +535,7 @@ async function lifecycle() {
   assert.equal((await call('state')).login, true);
   pass('Application login uses its own save action; native login writes were mocked throughout QA');
 
-  // Free one slot, then plant while the selected flower has a vacation. Only
-  // disposable records are affected, and new planting must start fresh.
-  await page('ending');
-  await click('#farewell');
-  await click('#leave');
-  await until(() => garden().flowers.length === 2, 'remove isolated third flower');
+  // Plant while the selected flower has a vacation; the new plant starts fresh.
   await page('settings');
   await choose(ids[0]);
   assert.ok(activeVacation(record(ids[0]).settings));
@@ -539,8 +548,8 @@ async function lifecycle() {
   );
   let state = await until(async () => {
     const s = await call('state');
-    return s.flowers.length === 3 && s.flower.name === '新种的小花' && s;
-  }, 'plant replacement');
+    return s.flowers.length === 4 && s.flower.name === '新种的小花' && s;
+  }, 'plant with independent settings');
   const newId = state.activeFlowerId;
   assert.equal(
     activeVacation(record(newId).settings),
@@ -571,12 +580,12 @@ async function lifecycle() {
   fs.writeFileSync(manifestPath, JSON.stringify(expected, null, 2));
   await capture('03-new-flower-settings.png');
   measurements.saved = expected;
-  pass('All three independent setting groups are persisted for a real second-process restart');
+  pass('All four independent setting groups are persisted for a real second-process restart');
 }
 async function restored() {
   let state = await call('state');
   assert.equal(state.activeFlowerId, previous.activeFlowerId);
-  assert.equal(state.flowers.length, 3);
+  assert.equal(state.flowers.length, 4);
   assert.equal(state.login, previous.login);
   const before = garden();
   for (const expected of previous.entries) {

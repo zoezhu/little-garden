@@ -8,13 +8,21 @@ import { createTransparencyControl, transparencyLabel } from './transparency-con
 import { createCoPlantingView } from './co-planting-view.js';
 import { paintCoPlantingPreview, paintCoPlantingMember } from './co-planting-art.js';
 import { createCoPlantingSpacingControl, spacingConfig } from './co-planting-spacing-control.js';
+import { createPlantDisplayControl, displayState } from './plant-display-control.js';
+import {
+  createSpeciesSelection,
+  speciesCategories,
+  speciesCategory,
+  plantingTime,
+} from './species-selection.js';
 const speciesById = new Map(speciesList.map((kind) => [kind.id, kind])),
   DAY = 86400000;
+const speciesSelection = createSpeciesSelection(speciesList);
 const $ = (s) => document.querySelector(s),
   api = window.bloom,
   preview = $('#preview');
 let state,
-  selected = speciesList[0].id,
+  selected = speciesSelection.selected,
   selectedPot = 'soil';
 let page = 'status',
   adding = false,
@@ -22,8 +30,8 @@ let page = 'status',
   switchingFlower = false,
   namingSaving = false,
   changingCluster = false;
-let endingBusy = false,
-  farewellTarget = null;
+let recordBusy = false,
+  displayMessage = '';
 let shownView,
   layoutFrame,
   lastLayoutRequest = '';
@@ -34,6 +42,16 @@ const transparencyControl = createTransparencyControl({
   isSwitching: () => switchingFlower || changingCluster,
   save: (values) => call('settings-save', values),
   onChange: renderTransparency,
+});
+const displayControl = createPlantDisplayControl({
+  getState: () => state,
+  isBusy: () => switchingFlower || namingSaving || recordBusy || changingCluster,
+  save: (values) => api.call('plant-display', values),
+  onChange: updateSettingsBusy,
+  onSaved: render,
+  onMessage: (message) => {
+    displayMessage = message;
+  },
 });
 let initialized = false,
   initialBroadcast,
@@ -51,7 +69,8 @@ const flowerBook = createFlowerBook($('#flower-book'), () => {
 });
 const spacingControl = createCoPlantingSpacingControl({
   getState: () => state,
-  isBusy: () => switchingFlower || namingSaving || endingBusy || changingCluster,
+  isBusy: () =>
+    switchingFlower || namingSaving || recordBusy || changingCluster || displayControl.busy,
   save: (values) => call('cluster-spacing', values),
   onChange: () => coPlanting.renderSpacing(state?.cluster, spacingControl.value),
 });
@@ -67,13 +86,13 @@ const coPlanting = createCoPlantingView($('#co-planting'), {
 });
 const flowers = () => state?.flowers || (state?.flower ? [state.flower] : []);
 const canPlant = () =>
-  state?.canPlant ?? (state?.plantingUnitCount ?? flowers().length) < (state?.maxFlowers || 3);
+  state?.canPlant ?? (state?.plantingUnitCount ?? flowers().length) < (state?.maxFlowers || 5);
 function fitWindowToPage() {
   if (layoutFrame) return;
   layoutFrame = requestAnimationFrame(() => {
     layoutFrame = 0;
     if (!state) return;
-    const view = page === 'book' ? 'book' : adding || !state.flower ? 'planting' : page,
+    const view = page === 'status' && (adding || !state.flower) ? 'planting' : page,
       main = $('main');
     let height = 0;
     if (view !== 'status') {
@@ -111,30 +130,35 @@ contentSizeObserver.observe($('main'));
 for (const section of $('main').children) contentSizeObserver.observe(section);
 document.fonts.ready.then(fitWindowToPage);
 function showPage(next = page) {
-  page = state?.flower || next === 'book' ? next : 'status';
+  page = ['status', 'settings', 'book'].includes(next) ? next : 'status';
   const hasFlower = !!state?.flower,
-    choosingPlant = page !== 'book' && (adding || !hasFlower);
+    choosingPlant = page === 'status' && (adding || !hasFlower),
+    settingPlant = page === 'settings' && hasFlower;
   $('#flower-book').hidden = page !== 'book';
   $('.hero').hidden = choosingPlant || page !== 'status';
   $('#planting').hidden = !choosingPlant;
   $('#plant-action').hidden = !choosingPlant;
-  $('#pot-section').hidden = !choosingPlant && page !== 'settings';
-  $('#living').hidden = choosingPlant || page !== 'settings';
-  $('#settings-flower-section').hidden = choosingPlant || page !== 'settings';
-  $('#co-planting').hidden = choosingPlant || page !== 'settings';
-  $('#app-settings').hidden = choosingPlant || page !== 'settings';
-  $('#ending').hidden = choosingPlant || page !== 'ending';
+  $('#pot-section').hidden = !choosingPlant && !settingPlant;
+  $('#living').hidden = !settingPlant;
+  $('#settings-flower-section').hidden = !settingPlant;
+  $('#co-planting').hidden = !settingPlant;
+  $('#plant-memory').hidden = !settingPlant;
+  $('#app-settings').hidden = page !== 'settings';
   $('#clock').hidden = adding || !state?.clockQuestion || page !== 'status';
   $('#cancel-plant').hidden = !adding;
   $('#add-flower').hidden = !hasFlower || adding || page !== 'status';
-  $('#add-flower').disabled = !canPlant();
-  const capacityNote = `最多养 ${state?.maxFlowers || 3} 株，合栽花丛算 1 株`;
-  $('#add-flower').title = canPlant() ? '再种一棵 · ' + capacityNote : capacityNote;
-  $('#planting-capacity-note').textContent =
-    `${capacityNote}。当前占 ${state?.plantingUnitCount ?? flowers().length} 个名额。`;
+  const capacity = state?.maxFlowers || 5,
+    used = state?.plantingUnitCount ?? flowers().length,
+    full = !canPlant(),
+    addLabel = full ? '浏览植物 · 名额已满' : '再种一棵';
+  $('#add-flower').title = addLabel;
+  $('#add-flower').setAttribute('aria-label', addLabel);
+  $('#planting-capacity-note').classList.toggle('capacity-full', full);
+  $('#planting-capacity-note').textContent = full
+    ? `名额已满（${used}/${capacity}）。可以先浏览，关闭符合条件植物的桌面显示，或合栽腾出名额后再种。`
+    : `最多同时显示 ${capacity} 处，合栽的一丛算 1 处。当前占 ${used} 个名额，未显示的植物不占名额。`;
   $('#flower-switcher').hidden = adding || page !== 'status' || flowers().length < 2;
   document.querySelectorAll('[data-page]').forEach((b) => {
-    b.hidden = !['status', 'book'].includes(b.dataset.page) && (choosingPlant || !hasFlower);
     b.setAttribute('aria-pressed', String(b.dataset.page === page));
   });
   const view = choosingPlant ? 'planting' : page;
@@ -160,6 +184,14 @@ document.querySelectorAll('[data-page]').forEach(
 function handleSettingsOpened(intent) {
   if (!initialized) {
     pendingOpen = intent ?? {};
+    return;
+  }
+  if (intent?.section === 'display') {
+    adding = false;
+    displayMessage = intent.message || '';
+    render(state);
+    showPage('settings');
+    requestAnimationFrame(() => $('#display-preferences').scrollIntoView({ block: 'start' }));
     return;
   }
   if (intent?.section === 'co-planting' && intent.action === 'reorder' && state?.cluster) {
@@ -246,7 +278,7 @@ function buildSpeciesPicker() {
         kind.botany.taxon,
         kind.botany.habitat,
         kind.origin,
-        '约 ' + kind.days + ' 天开花',
+        plantingTime(kind),
       ].join('，'),
     );
     const canvas = document.createElement('canvas');
@@ -261,7 +293,7 @@ function buildSpeciesPicker() {
     personality.textContent = kind.personality;
     const timing = document.createElement('small');
     timing.className = 'species-timing';
-    timing.textContent = '约 ' + kind.days + ' 天开花';
+    timing.textContent = plantingTime(kind);
     const origin = document.createElement('small');
     origin.className = 'species-origin';
     origin.textContent = kind.origin;
@@ -283,6 +315,32 @@ function buildSpeciesPicker() {
   }
 }
 buildSpeciesPicker();
+function renderSpeciesPicker() {
+  $('#add-flower').disabled = planting;
+  for (const button of document.querySelectorAll('[data-category]')) {
+    const active = button.dataset.category === speciesSelection.category;
+    button.setAttribute('aria-selected', String(active));
+    button.tabIndex = active ? 0 : -1;
+    button.disabled = planting;
+  }
+  $('#species-panel').setAttribute('aria-labelledby', 'category-' + speciesSelection.category);
+  for (const button of document.querySelectorAll('[data-kind]')) {
+    button.hidden =
+      speciesCategory(speciesById.get(button.dataset.kind)) !== speciesSelection.category;
+    button.disabled = planting;
+  }
+  $('#species-empty').hidden = speciesSelection.selected !== null;
+  $('#plant').disabled = planting || !speciesSelection.selected || !canPlant();
+  $('#plant').textContent = !canPlant() ? '名额已满，暂不能种下' : '种下这一株';
+}
+function selectCategory(category, focus = false) {
+  if (planting || !speciesSelection.selectCategory(category)) return;
+  selected = speciesSelection.selected;
+  draw();
+  if (focus) $('#category-' + category).focus();
+  lastLayoutRequest = '';
+  fitWindowToPage();
+}
 function renderSpeciesDetails() {
   const kind = speciesById.get(state?.flower?.kind);
   $('#hero-botany').hidden = !kind;
@@ -295,7 +353,10 @@ function renderSpeciesDetails() {
 }
 function render(s) {
   if (!s) return;
-  const previousId = state?.activeFlowerId;
+  const previousId = state?.activeFlowerId,
+    displayKey = (value) =>
+      JSON.stringify([value?.activeFlowerId, value?.cluster?.id, value?.display]);
+  if (displayKey(state) !== displayKey(s)) displayMessage = '';
   state = s;
   const f = s.flower;
   showPage();
@@ -310,8 +371,17 @@ function render(s) {
     $('#heading').classList.toggle('long-name', Array.from(f.name).length > 8);
     renderSpeciesDetails();
     $('#status').textContent =
-      s.stage + ' · 已种下 ' + Math.max(0, Math.floor((Date.now() - f.planted) / 86400000)) + ' 天';
+      s.stage +
+      ' · 已种下 ' +
+      Math.max(0, Math.floor((Date.now() - f.planted) / 86400000)) +
+      ' 天' +
+      (displayState(s)?.shown === false ? ' · 未显示' : '');
   } else {
+    if (previousId) {
+      speciesSelection.reset();
+      selectedPot = 'soil';
+    }
+    selected = speciesSelection.selected;
     $('#hero-botany').hidden = true;
     $('#heading').textContent = '给桌面，留一点生长的空间。';
     $('#description').textContent = '选一株种下，看看它会长成什么样。';
@@ -320,24 +390,24 @@ function render(s) {
   renderFlowerSwitcher();
   coPlanting.render(s, spacingControl.value);
   $('.settings-scope-note').textContent = s.cluster
-    ? '名字、朝向、提醒和假期只对这株花生效；栽种方式、尺寸、透明度、置顶、隐藏和穿透对整组生效。'
-    : '以下设置只对这株花生效。';
+    ? '名字、显示状态、朝向、提醒和假期只对这一株生效；栽种方式、尺寸、透明度、置顶和穿透对整组生效。'
+    : '以下设置只对这一株生效。';
   $('#pot-section h2 small').textContent =
     s.cluster && !adding ? '整组合栽 · 只改变外观' : '只改变外观';
   $('#desktop-preferences-title').textContent = s.cluster
-    ? '桌面显示 · 除朝向外作用于整组'
-    : '桌面显示';
-  $('#reminder-preferences-title').textContent = s.cluster ? '提醒 · 只对这株花生效' : '提醒';
+    ? '桌面外观 · 除朝向外作用于整组'
+    : '桌面外观';
+  $('#reminder-preferences-title').textContent = s.cluster ? '提醒 · 只对这一株生效' : '提醒';
   $('#transparency-help').textContent = s.cluster
-    ? '整组花朵、名字和气泡一起变淡'
-    : '花朵、名字和气泡一起变淡';
+    ? '整组植物、名字和气泡一起变淡'
+    : '植物、名字和气泡一起变淡';
   if (previousId !== s.activeFlowerId) $('#flower-name-message').textContent = '';
   renderNameEditor();
   for (const k of ['size', 'reminders', 'quietStart', 'quietEnd'])
     if (previousId !== s.activeFlowerId || document.activeElement !== $('#' + k))
       $('#' + k).value = s.settings[k];
   renderFacing(s, previousId);
-  for (const k of ['top', 'hidden', 'pass']) $('#' + k).checked = s.settings[k];
+  for (const k of ['top', 'pass']) $('#' + k).checked = s.settings[k];
   renderTransparency();
   $('#login').checked = s.login;
   if (page === 'book') flowerBook.render(s.book);
@@ -350,8 +420,8 @@ function render(s) {
   $('#vacation-end').hidden = !vacation;
   $('#vacation-start').textContent = vacation ? '调整假期' : '我要放假';
   $('#vacation-status').textContent = vacation
-    ? '正在放假 · ' + new Date(vacation.end).toLocaleDateString() + ' 回来。小花在这里等你。'
-    : '有自己的假期？告诉小花什么时候回来就好。';
+    ? '正在放假 · ' + new Date(vacation.end).toLocaleDateString() + ' 回来。它会在这里等你。'
+    : '有自己的假期？告诉它什么时候回来就好。';
   $('#calendar-note').textContent = s.calendarKnown
     ? '离线假期表：2026 年 · 中国大陆'
     : '当前年份假期表尚未更新，已暂停缺席惩罚；生长照常。';
@@ -384,33 +454,62 @@ function renderTransparency() {
   $('#transparency-value').value = `${value}%`;
   $('#transparency').setAttribute('aria-valuetext', transparencyLabel(value));
 }
+function renderDisplayControls() {
+  const display = displayState(state),
+    busy = switchingFlower || namingSaving || recordBusy || changingCluster || displayControl.busy,
+    pending = displayControl.pendingShown,
+    shown = display?.shown !== false,
+    allowed = shown ? display?.canHide : display?.canShow,
+    name = state?.flower?.name || '这一株',
+    scope = state?.cluster ? '仅控制这一株，其他成员保持原样；整丛全部隐藏后释放名额。' : '',
+    reason = displayMessage || display?.reason || '',
+    policy = '隐藏后仍保留在花房，期间暂停缺席惩罚。';
+  $('#plant-display').textContent =
+    pending === null
+      ? `${shown ? '隐藏' : '显示'}「${name}」`
+      : `正在${pending ? '显示' : '隐藏'}「${name}」…`;
+  $('#plant-display').disabled = busy || !display || !allowed;
+  $('#plant-display').dataset.shown = String(shown);
+  $('#plant-display').setAttribute('aria-busy', String(pending !== null));
+  $('#plant-display-status').textContent =
+    pending === null
+      ? shown
+        ? '正在桌面显示'
+        : '未在桌面显示'
+      : pending
+        ? '正在显示到桌面…'
+        : '正在隐藏…';
+  $('#plant-display-help').textContent = [scope, reason, policy].filter(Boolean).join(' ');
+}
 function updateTransparency(event) {
   transparencyControl.update(event.target.value, event.type === 'change');
 }
 function updateSettingsBusy() {
+  const busy = switchingFlower || changingCluster || displayControl.busy;
   for (const el of document.querySelectorAll(
     '#living input,#living select,#living button,#pots button',
   ))
-    el.disabled = switchingFlower || changingCluster;
+    el.disabled = busy || recordBusy;
   for (const el of document.querySelectorAll(
-    '#flower-switcher button,#settings-flower-switcher button,#ending-flower-switcher button',
+    '#flower-switcher button,#settings-flower-switcher button',
   ))
-    el.disabled = switchingFlower || namingSaving || endingBusy || changingCluster;
-  for (const el of document.querySelectorAll('#ending .footer-actions button'))
-    el.disabled =
-      switchingFlower || namingSaving || endingBusy || changingCluster || !state?.flower;
-  for (const el of document.querySelectorAll('#goodbye button')) el.disabled = endingBusy;
-  $('#ending').setAttribute('aria-busy', String(switchingFlower || endingBusy));
+    el.disabled = busy || namingSaving || recordBusy;
+  $('#memory').disabled = busy || namingSaving || recordBusy || !state?.flower;
+  $('#export').disabled = busy || recordBusy;
+  $('#add-flower').disabled = busy || recordBusy || planting;
+  $('#plant-memory').setAttribute('aria-busy', String(recordBusy));
   updateNameControls();
   $('#settings-flower-section').setAttribute('aria-busy', String(switchingFlower));
-  coPlanting.setBusy(switchingFlower || namingSaving || endingBusy || changingCluster);
+  coPlanting.setBusy(busy || namingSaving || recordBusy);
+  renderDisplayControls();
 }
 async function selectSettingsFlower(id) {
   if (
     switchingFlower ||
     namingSaving ||
-    endingBusy ||
+    recordBusy ||
     changingCluster ||
+    displayControl.busy ||
     id === state.activeFlowerId
   )
     return;
@@ -428,7 +527,8 @@ async function selectSettingsFlower(id) {
   }
 }
 async function splitCoPlanting(target) {
-  if (switchingFlower || namingSaving || endingBusy || changingCluster) return;
+  if (switchingFlower || namingSaving || recordBusy || changingCluster || displayControl.busy)
+    return;
   // The rendered row carries both IDs, so a late click cannot split a new group.
   if (state?.cluster?.id !== target.clusterId || !state.cluster.memberIds.includes(target.flowerId))
     return;
@@ -439,7 +539,7 @@ async function splitCoPlanting(target) {
     const next = await api.call('split-cluster', target);
     if (next) {
       render(next);
-      coPlanting.message(target.all ? '已经各自种好了。' : '这株花已经单独种好了。');
+      coPlanting.message(target.all ? '已经各自种好了。' : '这一株已经单独种好了。');
     }
   } catch (error) {
     coPlanting.message(error.message);
@@ -449,7 +549,8 @@ async function splitCoPlanting(target) {
   }
 }
 async function swapCoPlanting(target) {
-  if (switchingFlower || namingSaving || endingBusy || changingCluster) return null;
+  if (switchingFlower || namingSaving || recordBusy || changingCluster || displayControl.busy)
+    return null;
   if (state?.cluster?.id !== target.clusterId || !state.cluster.memberIds.includes(target.flowerId))
     throw Error('合栽已经变化，请重新选择。');
   changingCluster = true;
@@ -465,13 +566,9 @@ async function swapCoPlanting(target) {
 }
 function renderFlowerSwitcher() {
   const list = flowers();
-  for (const selector of [
-    '#flower-switcher',
-    '#settings-flower-switcher',
-    '#ending-flower-switcher',
-  ]) {
+  for (const selector of ['#flower-switcher', '#settings-flower-switcher']) {
     const switcher = $(selector),
-      signature = JSON.stringify([state.activeFlowerId, list.map((f) => [f.id, f.name])]);
+      signature = JSON.stringify([state.activeFlowerId, list.map((f) => [f.id, f.name, f.shown])]);
     switcher.dataset.many = String(list.length > 5);
     if (switcher.dataset.signature === signature) continue;
     switcher.dataset.signature = signature;
@@ -479,7 +576,7 @@ function renderFlowerSwitcher() {
     list.forEach((f, index) => {
       const duplicate = list.filter((item) => item.name === f.name).length > 1,
         suffix = duplicate ? ` · 第 ${index + 1} 株` : '',
-        label = f.name + suffix;
+        label = f.name + suffix + (f.shown === false ? ' · 未显示' : '');
       const b = document.createElement('button');
       b.type = 'button';
       const name = document.createElement('span');
@@ -492,6 +589,12 @@ function renderFlowerSwitcher() {
         ordinal.className = 'flower-switch-index';
         ordinal.textContent = suffix;
         b.append(ordinal);
+      }
+      if (f.shown === false) {
+        const badge = document.createElement('span');
+        badge.className = 'flower-switch-display';
+        badge.textContent = '未显示';
+        b.append(badge);
       }
       b.title = label;
       b.dataset.flowerId = f.id;
@@ -522,10 +625,6 @@ function renderFlowerSwitcher() {
   }
   $('#settings-flower-name').textContent = state.flower?.name || '';
   $('#settings-flower-section').dataset.flowerId = state.activeFlowerId || '';
-  $('#ending-flower-switcher').hidden = list.length < 2;
-  $('#ending-flower-name').textContent = state.flower?.name || '';
-  $('#ending-flower-species').textContent = speciesById.get(state.flower?.kind)?.name || '';
-  $('#ending').dataset.flowerId = state.activeFlowerId || '';
 }
 function namingState() {
   return state?.flower?.naming || { assigned: false, changes: 0 };
@@ -537,7 +636,8 @@ function updateNameControls() {
   const input = $('#flower-name-input'),
     save = $('#flower-name-save');
   input.readOnly = locked;
-  input.disabled = !f || switchingFlower || namingSaving || changingCluster;
+  input.disabled =
+    !f || switchingFlower || namingSaving || changingCluster || recordBusy || displayControl.busy;
   save.hidden = locked;
   save.disabled =
     !f ||
@@ -545,6 +645,8 @@ function updateNameControls() {
     switchingFlower ||
     namingSaving ||
     changingCluster ||
+    recordBusy ||
+    displayControl.busy ||
     !input.value.trim() ||
     (naming.assigned && input.value.trim() === f.name);
   save.textContent = namingSaving ? '保存中…' : naming.assigned ? '确认改名' : '起名';
@@ -568,6 +670,7 @@ function renderNameEditor() {
   updateNameControls();
 }
 function draw() {
+  renderSpeciesPicker();
   document.querySelectorAll('[data-kind]').forEach((b) => {
     const active = b.dataset.kind === selected;
     b.classList.toggle('selected', active);
@@ -576,7 +679,13 @@ function draw() {
   document
     .querySelectorAll('[data-pot]')
     .forEach((b) => b.classList.toggle('selected', b.dataset.pot === selectedPot));
-  const kind = speciesById.get(selected) || speciesList[0];
+  const kind = speciesById.get(selected) || (adding || !state?.flower ? null : speciesList[0]);
+  if (!kind) {
+    $('#hero-species-name').textContent = '';
+    $('#hero-species-english').textContent = '';
+    preview.getContext('2d').clearRect(0, 0, preview.width, preview.height);
+    return;
+  }
   $('#hero-species-name').textContent = kind.name;
   $('#hero-species-english').textContent = kind.english;
   // Before planting, show only a small pixel illustration, not the final art.
@@ -666,10 +775,27 @@ $('#flower-naming').onsubmit = async (e) => {
 document.querySelectorAll('[data-kind]').forEach(
   (b) =>
     (b.onclick = () => {
-      selected = b.dataset.kind;
+      if (planting || !speciesSelection.select(b.dataset.kind)) return;
+      selected = speciesSelection.selected;
       draw();
     }),
 );
+for (const tab of document.querySelectorAll('[data-category]')) {
+  tab.onclick = () => selectCategory(tab.dataset.category);
+  tab.onkeydown = (event) => {
+    const ids = speciesCategories.map(({ id }) => id),
+      index = ids.indexOf(tab.dataset.category);
+    let next;
+    if (event.key === 'ArrowRight') next = ids[(index + 1) % ids.length];
+    else if (event.key === 'ArrowLeft') next = ids[(index + ids.length - 1) % ids.length];
+    else if (event.key === 'Home') next = ids[0];
+    else if (event.key === 'End') next = ids.at(-1);
+    if (next) {
+      event.preventDefault();
+      selectCategory(next, true);
+    }
+  };
+}
 document.querySelectorAll('[data-pot]').forEach(
   (b) =>
     (b.onclick = async () => {
@@ -685,10 +811,11 @@ document.querySelectorAll('[data-pot]').forEach(
     }),
 );
 $('#add-flower').onclick = () => {
-  if (!canPlant()) return;
+  if (planting) return;
   adding = true;
   page = 'status';
-  selected = speciesList[0].id;
+  speciesSelection.reset();
+  selected = speciesSelection.selected;
   selectedPot = 'soil';
   $('#name').value = '';
   $('#message').textContent = '';
@@ -705,12 +832,13 @@ $('#cancel-plant').onclick = () => {
   $('main').scrollTop = 0;
 };
 $('#plant').onclick = async () => {
-  if (planting) return;
+  if (planting || !speciesSelection.selected || !canPlant()) return;
+  const kind = speciesSelection.selected;
   planting = true;
-  $('#plant').disabled = true;
+  renderSpeciesPicker();
   $('#cancel-plant').disabled = true;
   try {
-    const s = await call('plant', { kind: selected, name: $('#name').value, pot: selectedPot });
+    const s = await call('plant', { kind, name: $('#name').value, pot: selectedPot });
     if (s) {
       adding = false;
       page = 'status';
@@ -721,7 +849,7 @@ $('#plant').onclick = async () => {
     }
   } finally {
     planting = false;
-    $('#plant').disabled = false;
+    renderSpeciesPicker();
     $('#cancel-plant').disabled = false;
   }
 };
@@ -735,7 +863,7 @@ async function updateVacation(date) {
     vacationDrafts.delete(flowerId);
     render(state);
     if (state.activeFlowerId === flowerId)
-      $('#message').textContent = date === null ? '这株花已结束假期。' : '这株花的假期已记下。';
+      $('#message').textContent = date === null ? '这一株已结束假期。' : '这一株的假期已记下。';
   }
 }
 $('#vacation-start').onclick = () => updateVacation($('#vacation-return').value);
@@ -746,22 +874,28 @@ $('#facing').onchange = (event) => {
   if (!switchingFlower && state.activeFlowerId)
     call('settings-save', { flowerId: state.activeFlowerId, facing: event.target.value });
 };
-for (const k of ['size', 'reminders', 'quietStart', 'quietEnd', 'top', 'hidden', 'pass'])
+for (const k of ['size', 'reminders', 'quietStart', 'quietEnd', 'top', 'pass'])
   $('#' + k).onchange = (e) => {
     if (!switchingFlower && !changingCluster && state.activeFlowerId)
       call('settings-save', {
         flowerId: state.activeFlowerId,
-        ...(['size', 'top', 'hidden', 'pass'].includes(k)
-          ? { clusterId: state.cluster?.id ?? null }
-          : {}),
+        ...(['size', 'top', 'pass'].includes(k) ? { clusterId: state.cluster?.id ?? null } : {}),
         [k]: e.target.type === 'checkbox' ? e.target.checked : Number(e.target.value),
       });
   };
 $('#login').onchange = (e) => call('app-settings-save', { login: e.target.checked });
+$('#plant-display').onclick = () => displayControl.update(!displayState(state)?.shown);
 $('#elapsed').onclick = () => call('clock', 'elapsed');
 $('#protect').onclick = () => call('clock', 'protect');
-function endingSnapshot() {
-  if (!state.flower || switchingFlower || namingSaving || endingBusy || changingCluster)
+function plantSnapshot() {
+  if (
+    !state.flower ||
+    switchingFlower ||
+    namingSaving ||
+    recordBusy ||
+    changingCluster ||
+    displayControl.busy
+  )
     return null;
   return {
     flowerId: state.activeFlowerId,
@@ -770,13 +904,13 @@ function endingSnapshot() {
   };
 }
 $('#export').onclick = async () => {
-  if (endingBusy || switchingFlower) return;
-  endingBusy = true;
+  if (recordBusy || switchingFlower || displayControl.busy) return;
+  recordBusy = true;
   updateSettingsBusy();
   try {
     if (await call('export')) $('#message').textContent = '全部存档已导出。';
   } finally {
-    endingBusy = false;
+    recordBusy = false;
     updateSettingsBusy();
   }
 };
@@ -819,7 +953,9 @@ async function card(target) {
   );
   g.fillText(
     f.bloomed
-      ? '开花于 ' + new Date(f.bloomed).toLocaleDateString()
+      ? (kind?.growthStages?.at(-1)?.label || '开花') +
+          '于 ' +
+          new Date(f.bloomed).toLocaleDateString()
       : f.dead
         ? '生长已结束'
         : '还在生长中',
@@ -831,65 +967,18 @@ async function card(target) {
   return await call('card', { flowerId: target.flowerId, image: c.toDataURL('image/png') });
 }
 $('#memory').onclick = async () => {
-  const target = endingSnapshot();
+  const target = plantSnapshot();
   if (!target) return;
-  endingBusy = true;
+  recordBusy = true;
   updateSettingsBusy();
   try {
     if (await card(target))
       $('#message').textContent = '「' + target.flower.name + '」的图片已保存。';
   } finally {
-    endingBusy = false;
+    recordBusy = false;
     updateSettingsBusy();
   }
 };
-$('#farewell').onclick = () => {
-  const target = endingSnapshot();
-  if (!target) return;
-  farewellTarget = target;
-  $('#goodbye h2').textContent = '移除「' + target.flower.name + '」吗？';
-  const list = flowers(),
-    duplicate = list.filter((f) => f.name === target.flower.name).length > 1;
-  $('#goodbye-flower').textContent =
-    (speciesById.get(target.flower.kind)?.name || '') +
-    (duplicate ? ' · 第 ' + (list.findIndex((f) => f.id === target.flowerId) + 1) + ' 株' : '');
-  $('#goodbye-message').textContent = '';
-  $('#goodbye').showModal();
-};
-$('#stay').onclick = () => {
-  if (!endingBusy) $('#goodbye').close();
-};
-$('#goodbye').oncancel = (e) => {
-  if (endingBusy) e.preventDefault();
-};
-$('#goodbye').onclose = () => {
-  farewellTarget = null;
-};
-async function farewell(saveImage = false) {
-  const target = farewellTarget;
-  if (!target || endingBusy) return;
-  endingBusy = true;
-  updateSettingsBusy();
-  try {
-    if (saveImage && !(await card(target))) return;
-    const s = await call('farewell', { flowerId: target.flowerId });
-    if (s) {
-      adding = false;
-      page = 'status';
-      $('#name').value = '';
-      $('#message').textContent = '';
-      render(s);
-      $('#goodbye').close();
-      $('main').scrollTop = 0;
-    } else $('#goodbye-message').textContent = $('#message').textContent;
-  } finally {
-    endingBusy = false;
-    updateSettingsBusy();
-  }
-}
-$('#leave').onclick = () => farewell();
-$('#saveLeave').onclick = () => farewell(true);
-
 // The first visible frame must contain the real garden and working controls.
 // Electron's ready-to-show can fire earlier, while asynchronous artwork loads.
 await document.fonts.ready;

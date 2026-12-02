@@ -160,9 +160,6 @@ select {
   margin-top: 22px;
   flex-wrap: wrap;
 }
-.quiet {
-  color: #8f7770;
-}
 #message {
   min-height: 20px;
   color: #6f875c;
@@ -175,20 +172,6 @@ select {
 }
 .notice p {
   line-height: 1.6;
-}
-dialog {
-  border: 1px solid #dddccc;
-  border-radius: 20px;
-  padding: 30px;
-  max-width: 560px;
-  color: #4c5845;
-  background: #faf8ef;
-}
-dialog::backdrop {
-  background: #28332655;
-}
-dialog button {
-  margin: 7px 2px;
 }
 [hidden] {
   display: none !important;
@@ -218,18 +201,6 @@ dialog button {
 .page-menu button:hover {
   background: transparent;
   color: #3d493d;
-}
-.page-menu [data-page='ending'] {
-  color: #828776;
-  opacity: 0.55;
-}
-.page-menu [data-page='ending'][aria-pressed='true'] {
-  color: #828776;
-  text-decoration-color: #bdc5af;
-}
-.page-menu [data-page='ending']:hover {
-  color: #828776;
-  opacity: 0.7;
 }
 #hero-species-name {
   letter-spacing: 0.5px;
@@ -370,6 +341,15 @@ body:has(#planting[hidden]) .hero > div {
   flex-shrink: 0;
   white-space: pre;
 }
+.flower-switch-display {
+  flex-shrink: 0;
+  margin-left: 5px;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: #eee9dc;
+  color: #887657;
+  font-size: 9px;
+}
 #flower-switcher button[aria-pressed='true'] {
   background: #eceee3;
   color: #626e59;
@@ -390,6 +370,32 @@ body:has(#planting[hidden]) .hero > div {
   flex: 0 0 auto;
   min-width: 112px;
   max-width: 160px;
+}
+.species-categories {
+  display: flex;
+  gap: 4px;
+  width: fit-content;
+  margin: 0 0 18px;
+  padding: 4px;
+  background: #eceee3;
+  border-radius: 12px;
+}
+.species-categories button {
+  min-width: 94px;
+  padding: 8px 18px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: #7f8975;
+}
+.species-categories button[aria-selected='true'] {
+  background: #fcfbf6;
+  border-color: #d8decd;
+  color: #44563a;
+  box-shadow: 0 1px 3px #3d493d0a;
+}
+.species-categories button:hover {
+  color: #44563a;
 }
 .species {
   display: grid;
@@ -875,6 +881,13 @@ body:has(#planting[hidden]) .hero > div {
   margin: -5px 0 14px;
   font-size: 11px;
 }
+#planting-capacity-note.capacity-full {
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: #eee9dc;
+  color: #79694e;
+  line-height: 1.7;
+}
 #co-planting-message {
   margin: 10px 0 0;
   color: #6f875c;
@@ -884,14 +897,12 @@ body:has(#planting[hidden]) .hero > div {
 #co-planting-message:empty {
   display: none;
 }
-#settings-flower-switcher,
-#ending-flower-switcher {
+#settings-flower-switcher {
   display: flex;
   gap: 7px;
   flex-wrap: wrap;
 }
-#settings-flower-switcher button,
-#ending-flower-switcher button {
+#settings-flower-switcher button {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -903,14 +914,12 @@ body:has(#planting[hidden]) .hero > div {
   font-size: 12px;
   overflow-wrap: anywhere;
 }
-#settings-flower-switcher button[aria-pressed='true'],
-#ending-flower-switcher button[aria-pressed='true'] {
+#settings-flower-switcher button[aria-pressed='true'] {
   background: #e8eddf;
   border-color: #a4b194;
   color: #53684a;
 }
-#settings-flower-switcher[data-many='true'] button,
-#ending-flower-switcher[data-many='true'] button {
+#settings-flower-switcher[data-many='true'] button {
   flex: 1 1 150px;
   min-width: 140px;
   max-width: calc(50% - 4px);
@@ -988,36 +997,43 @@ body:has(#planting[hidden]) .hero > div {
   font-size: 11px;
   margin: 8px 0 0;
 }
-.ending-flower-caption {
-  margin: 18px 0 6px;
-  font-size: 13px;
-  line-height: 1.7;
-  color: #838c77;
-  overflow-wrap: anywhere;
-}
-.ending-flower-caption strong {
-  font-weight: 500;
-  color: #4c5c43;
-}
-#ending-flower-species {
-  margin-left: 10px;
-  font-size: 11px;
-  color: #929987;
-}
-#ending button:disabled,
-#goodbye button:disabled {
+#memory:disabled,
+#export:disabled,
+#plant-display:disabled {
   opacity: 0.5;
   cursor: default;
 }
-#goodbye h2 {
-  overflow-wrap: anywhere;
+#plant-memory {
+  border-top: 1px solid #e4e4d7;
 }
-#goodbye-message {
+.plant-display-controls {
+  margin: 10px 0 18px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #eeefe6;
+}
+.plant-display-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+#plant-display-status {
   font-size: 12px;
-  color: #8f7770;
+  color: #626e59;
 }
-#goodbye-message:empty {
-  display: none;
+#plant-display {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  padding: 8px 12px;
+  font-size: 12px;
+  border-color: #a7b198;
+  color: #4c5c43;
+}
+#plant-display-help {
+  margin: 8px 0 0;
+  font-size: 11px;
 }
 .preference-group {
   margin-top: 20px;

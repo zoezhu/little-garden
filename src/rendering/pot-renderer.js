@@ -89,8 +89,10 @@ export const ready = Promise.all([
 ]).then(() => {
   for (const [kind, stages] of Object.entries(assets))
     if (!matureWidths[kind]) {
-      const box = alphaBox(stages.bloom.source, potPlantAnchors[kind].bloom.soilCutY);
-      matureWidths[kind] = box.r - box.l;
+      const source = stages.bloom.source,
+        unit = source.width / 1000,
+        box = alphaBox(source, potPlantAnchors[kind].bloom.soilCutY * unit);
+      matureWidths[kind] = (box.r - box.l) / unit;
     }
 });
 
@@ -130,7 +132,7 @@ export function potLayout(kind, stage, id, w, h, scale = 1) {
 export function paintPotted(ctx, flower, id, scale, painting, stage, size = ctx.canvas) {
   const layout = potLayout(flower.kind, stage, id, size.width, size.height, scale);
   if (!layout) return false;
-  const { pot, plant, root, factor } = layout,
+  const { pot, plant, root, factor, anchor } = layout,
     asset = potAssets[id],
     definition = potDefinitions[id];
   ctx.drawImage(asset.source, pot.x, pot.y, pot.width, pot.height);
@@ -143,17 +145,43 @@ export function paintPotted(ctx, flower, id, scale, painting, stage, size = ctx.
   ctx.translate(-root.x, -root.y);
   ctx.drawImage(painting, plant.x, plant.y, 1000 * factor, 1000 * factor);
   ctx.restore();
-  // A narrow foreground soil patch hides only the stem tip, not low hanging
-  // leaves. The rest of the original foliage stays in front of the ceramic rim.
+  // Exposed support roots belong behind the pot's front soil and rim. Their
+  // own contours keep low leaves and hanging fruit visible in front of it.
   ctx.save();
   ctx.beginPath();
-  ctx.rect(
-    root.x - 24 * factor,
-    pot.y + definition.frontSoilY * pot.scale,
-    48 * factor,
-    pot.height,
-  );
+  if (anchor.buriedRootPolygons) {
+    ctx.save();
+    ctx.translate(root.x, root.y);
+    ctx.rotate(lean);
+    ctx.translate(-root.x, -root.y);
+    // A two-pixel margin covers the resampled root edge as well. Re-clipping
+    // exactly on its antialiased outline would leave a faint root on the rim.
+    for (const dx of [-2, 0, 2])
+      for (const dy of [-2, 0, 2])
+        for (const polygon of anchor.buriedRootPolygons) {
+          polygon.forEach(([x, y], index) =>
+            index
+              ? ctx.lineTo(plant.x + x * factor + dx, plant.y + y * factor + dy)
+              : ctx.moveTo(plant.x + x * factor + dx, plant.y + y * factor + dy),
+          );
+          ctx.closePath();
+        }
+    ctx.restore();
+    ctx.clip();
+    ctx.beginPath();
+    ctx.rect(0, pot.y + definition.frontSoilY * pot.scale, size.width, size.height);
+  } else {
+    ctx.rect(
+      root.x - 24 * factor,
+      pot.y + definition.frontSoilY * pot.scale,
+      48 * factor,
+      pot.height,
+    );
+  }
   ctx.clip();
+  // The pot artwork is translucent at some pixels. Replace the buried roots
+  // there instead of accumulating another translucent coat over them.
+  if (anchor.buriedRootPolygons) ctx.globalCompositeOperation = 'copy';
   ctx.drawImage(asset.source, pot.x, pot.y, pot.width, pot.height);
   ctx.restore();
   return true;

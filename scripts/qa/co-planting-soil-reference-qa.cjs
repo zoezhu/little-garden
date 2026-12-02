@@ -13,6 +13,7 @@ const { create, DAY } = require('../../src/domain/lifecycle.cjs');
 const { flowerFacing } = require('../../src/domain/flower-facing.cjs');
 const { DEFAULT_SETTINGS } = require('../../src/domain/preferences.cjs');
 const { clusterDimensions } = require('../../src/main/co-planting-placement.cjs');
+const { singleDimensions } = require('../../src/shared/planting-geometry.js');
 const spacingConfig = require('../../src/data/co-planting-spacing.json');
 const { qaDirectory } = require('../lib/release-paths.cjs');
 const root = path.join(__dirname, '../..'),
@@ -192,8 +193,7 @@ app.whenReady().then(async () => {
         ...member,
         ...flowerFacing(member.flower, member.settings.facing, member.facingDirection),
       },
-      width: 160,
-      height: 248,
+      ...singleDimensions(160),
       row: 0,
       x: 24 + index * 380,
     });

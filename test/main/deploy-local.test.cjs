@@ -321,7 +321,14 @@ test('deployment preserves legacy paintings while accepting new species', async 
       .filter((item) => !item.added)
       .every((item) => item.previousPath === legacyPlantPath(item.id)),
   );
-  assert.equal(checks.filter((item) => item.added).length, 30);
+  const added = checks.filter((item) => item.added);
+  assert.equal(added.length, plantSources(readArtwork()).length - 24);
+  assert.deepEqual(
+    added.filter((item) => item.id.endsWith('/sequence')).map((item) => item.id),
+    Object.keys(readArtwork().sequences)
+      .sort()
+      .map((kind) => `${kind}/sequence`),
+  );
   assert.ok(checks.every((item) => item.path !== item.previousPath));
   assert.ok(checks.every((item) => /^[a-f0-9]{64}$/.test(item.sha256)));
 });
@@ -333,6 +340,8 @@ test('manifested packages compare stable plant identities across later path chan
     previousArtwork.atlases[kind] = `assets/previous/${kind}.png`;
   for (const [kind, stages] of Object.entries(previousArtwork.stills))
     for (const stage of Object.keys(stages)) stages[stage] = `assets/previous/${kind}-${stage}.png`;
+  for (const [kind, sequence] of Object.entries(previousArtwork.sequences))
+    sequence.file = `assets/previous/${kind}-sequence.png`;
   const active = await artworkBundle(root, 'previous-manifest', { artwork: previousArtwork });
   const incoming = await artworkBundle(root, 'new-manifest', { version: '1.0.3' });
   const checks = comparePlantSources({ active, incoming });

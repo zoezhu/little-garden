@@ -29,8 +29,14 @@ const {
   addFlower,
   selectFlower,
   renameFlower,
-  removeFlower,
 } = require('../domain/garden.cjs');
+const {
+  displayAvailability,
+  setPlantDisplay,
+  displayClockPolicy,
+  rollbackPlantDisplay,
+} = require('../domain/plant-display.cjs');
+const { resetDisplayClock } = require('../domain/display-clock.cjs');
 const { DEFAULT_SETTINGS, applyPlantSettings } = require('../domain/preferences.cjs');
 const { flowerFacing } = require('../domain/flower-facing.cjs');
 const { loadGarden, saveGarden } = require('./storage.cjs');
@@ -47,7 +53,7 @@ const {
   fullyGrown,
   SHARED_SETTINGS,
 } = require('../domain/co-planting.cjs');
-const { singleDimensions } = require('../shared/planting-geometry.js');
+const { displayWidth, singleDimensions } = require('../shared/planting-geometry.js');
 const {
   clusterDimensions,
   validShape,
@@ -57,6 +63,7 @@ const {
   separatedPlacements,
 } = require('./co-planting-placement.cjs');
 const flowers = new Map();
+const displayRequests = new Map();
 const settingsLayout = createSettingsWindowLayout(
   (bounds) => screen.getDisplayMatching(bounds).workArea,
 );
@@ -92,6 +99,15 @@ function runtime(id) {
 }
 function desktopRecord(id) {
   return cluster(id) || record(id);
+}
+function desktopShown(id) {
+  return (cluster(id)?.memberIds || [id]).some((memberId) => {
+    const member = record(memberId);
+    return member && !member.settings.hidden;
+  });
+}
+function firstShownMember(id) {
+  return (cluster(id)?.memberIds || [id]).find((memberId) => !record(memberId)?.settings.hidden);
 }
 function effectiveSettings(id) {
   const r = record(id);
@@ -130,7 +146,7 @@ function focusWindow(win) {
   win.show();
   win.focus();
 }
-function visible(id) {
+function desktopVisible(id) {
   const r = record(id),
     rt = runtime(id),
     settings = effectiveSettings(id);
@@ -142,16 +158,24 @@ function visible(id) {
     !locked &&
     !rt.occluded &&
     !rt.full &&
-    !settings.hidden &&
+    desktopShown(id) &&
     settings.transparency !== 100
   );
+}
+function visible(id) {
+  return !!record(id) && !record(id).settings.hidden && desktopVisible(id);
 }
 function tick() {
   if (!state) return;
   const now = Date.now(),
     elapsed = now - lastTick;
   for (const r of state.flowers) {
-    if (!r.flower.dead && absenceTime(r.flower.checked, now, r.settings) > 30 * DAY)
+    if (displayRequests.has(r.id)) continue;
+    if (
+      !r.flower.dead &&
+      (now < r.flower.checked ||
+        absenceTime(r.flower.checked, now, displayClockPolicy(r)) > 30 * DAY)
+    )
       r.clockQuestion = true;
     if (!r.clockQuestion)
       advanceFlowerRecord(state, r, now, elapsed > 5 * 60000 ? false : visible(r.id), r.settings);
@@ -164,11 +188,16 @@ function catchUp(now) {
   // Startup and wake-up time are always treated as time away. Dead flowers
   // stay archived visually and never acquire a new clock-adjustment question.
   for (const r of state.flowers) {
+    if (displayRequests.has(r.id)) continue;
     if (r.flower.dead) {
       r.clockQuestion = false;
       continue;
     }
-    if (absenceTime(r.flower.checked, now, r.settings) > 30 * DAY) r.clockQuestion = true;
+    if (
+      now < r.flower.checked ||
+      absenceTime(r.flower.checked, now, displayClockPolicy(r)) > 30 * DAY
+    )
+      r.clockQuestion = true;
     else if (!r.clockQuestion) advanceFlowerRecord(state, r, now, false, r.settings);
   }
 }
@@ -180,6 +209,7 @@ function payload(id = state.activeFlowerId, includeBook = false) {
     plantingUnitCount = countPlantingUnits(state);
   return {
     recordId: r?.id || null,
+    display: r ? displayAvailability(state, r.id, Date.now()) : null,
     coPlantReady: fullyGrown(r),
     flower: r?.flower || null,
     settings,
@@ -197,6 +227,8 @@ function payload(id = state.activeFlowerId, includeBook = false) {
               id: member.id,
               flower: member.flower,
               settings: member.settings,
+              shown: !member.settings.hidden,
+              display: displayAvailability(state, member.id, Date.now()),
               clockQuestion: !!member.clockQuestion,
               ...flowerFacing(member.flower, member.settings.facing, member.facingDirection),
             };
@@ -212,6 +244,8 @@ function payload(id = state.activeFlowerId, includeBook = false) {
       name: f.flower.name,
       kind: f.flower.kind,
       stage: stage(f.flower),
+      shown: !effectiveSettings(f.id).hidden,
+      clusterId: cluster(f.id)?.id || null,
     })),
     ...(includeBook ? { book: state.book } : {}),
     activeFlowerId: state.activeFlowerId,
@@ -222,6 +256,8 @@ function payload(id = state.activeFlowerId, includeBook = false) {
     onVacation: onVacation(Date.now(), settings),
     stage: r ? stage(r.flower) : null,
     visible: visible(id),
+    desktopVisible: desktopVisible(id),
+    paintVersion: runtime(id)?.paintVersion ?? 0,
     platform: process.platform,
     login: app.getLoginItemSettings().openAtLogin,
   };
@@ -265,7 +301,7 @@ function updateFacing(r, bounds) {
   });
 }
 function setIgnore(rt, value) {
-  if (rt && rt.ignore !== value) {
+  if (rt && !rt.win.isDestroyed() && rt.ignore !== value) {
     rt.ignore = value;
     rt.win.setIgnoreMouseEvents(value, { forward: true });
   }
@@ -293,14 +329,17 @@ function geometry(id) {
       skipTransformProcessType: true,
     });
   setIgnore(rt, settings.pass || settings.transparency === 100);
-  if (settings.hidden || rt.full) rt.win.hide();
+  if (!desktopShown(id) || rt.full || !rt.ready) rt.win.hide();
   else rt.win.showInactive();
 }
 function syncWindows() {
-  const ids = new Set(state.flowers.map((r) => desktopId(r.id)));
+  const ids = new Set(
+    state.flowers.filter((r) => !effectiveSettings(r.id).hidden).map((r) => desktopId(r.id)),
+  );
   for (const [id, rt] of flowers)
     if (!ids.has(id)) {
       flowers.delete(id);
+      failDesktopPaint(rt, Error('这株植物的显示已取消。'));
       rt.win.destroy();
     }
   for (const [index, r] of state.flowers.entries()) {
@@ -312,7 +351,7 @@ function syncWindows() {
     const a = screen.getPrimaryDisplay().workArea,
       group = cluster(r.id),
       desktop = group || r,
-      s = effectiveSettings(r.id).size,
+      s = displayWidth(effectiveSettings(r.id).size),
       dimensions = desktopDimensions(r.id),
       anchor = state.flowers[0]?.position;
     const desired = {
@@ -344,27 +383,28 @@ function syncWindows() {
       dragOffset: null,
       ignore: false,
       helperBusy: false,
+      ready: false,
+      paintVersion: 0,
+      paintedVersion: -1,
+      paintWaiters: new Set(),
     };
     flowers.set(r.id, rt);
+    win.webContents.once('render-process-gone', () =>
+      failDesktopPaint(rt, Error('植物画面未能加载，请重试显示。')),
+    );
     desktop.position = b;
     win.on('close', (e) => {
       if (!app.quitting) {
         e.preventDefault();
-        tick();
-        const current = record(r.id);
-        if (current) {
-          sharedSettings(current.id).hidden = true;
-          geometry(r.id);
-          save();
-          send();
-        }
+        if (cluster(r.id)) openSettings(firstShownMember(r.id), { section: 'display' });
+        else requestPlantDisplay(r.id, false);
       }
     });
     // macOS may clamp the initial transparent window to the work area. Restore
     // the saved placement after construction; only painted pixels must fit.
     win.webContents.once('did-finish-load', () => {
       const current = record(r.id);
-      if (current) {
+      if (current && runtime(r.id)?.win === win && !win.isDestroyed()) {
         geometry(r.id);
         win.setBounds(boundsSafe(desktopRecord(r.id).position || b, current));
         desktopRecord(r.id).position = win.getBounds();
@@ -373,6 +413,85 @@ function syncWindows() {
       }
     });
     win.loadFile(path.join(__dirname, '../renderer/desktop/desktop-flower.html'));
+  }
+}
+function beginPlantDisplay(data) {
+  const pending = displayRequests.get(data?.flowerId),
+    // Repeated restore requests must retain the original hidden snapshot.
+    // The intermediate shown state has not been painted or committed yet.
+    previous = data?.shown && pending?.data.shown ? pending.previous : record(data?.flowerId);
+  state = setPlantDisplay(state, data, Date.now());
+  const change = { data, previous, token: Symbol('display') };
+  displayRequests.set(data.flowerId, change);
+  return change;
+}
+function failDesktopPaint(rt, error) {
+  rt.paintError = error;
+  for (const waiter of rt.paintWaiters) waiter.finish(error);
+}
+function waitForDesktopPaint(rt, version, timeout = 20000) {
+  if (rt.paintError) return Promise.reject(rt.paintError);
+  if (rt.paintedVersion >= version) return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    const waiter = {
+      version,
+      finish(error) {
+        clearTimeout(timer);
+        rt.paintWaiters.delete(waiter);
+        if (error) reject(error);
+        else resolve();
+      },
+    };
+    const timer = setTimeout(
+      () => waiter.finish(Error('植物画面加载超时，已保留隐藏状态，请重试显示。')),
+      timeout,
+    );
+    rt.paintWaiters.add(waiter);
+  });
+}
+async function finishPlantDisplay(change) {
+  const { data, previous, token } = change;
+  syncWindows();
+  const rt = runtime(data.flowerId);
+  if (rt) rt.paintVersion++;
+  // Broadcast before waiting: a retained group window must receive the newly
+  // shown member before it can acknowledge its completed painting.
+  save();
+  send();
+  try {
+    if (data.shown && rt) await waitForDesktopPaint(rt, rt.paintVersion);
+  } catch (error) {
+    if (
+      previous?.settings.hidden &&
+      displayRequests.get(data.flowerId)?.token === token &&
+      record(data.flowerId)?.settings.hidden === false &&
+      (cluster(data.flowerId)?.id || null) === (data.clusterId || null) &&
+      runtime(data.flowerId) === rt
+    ) {
+      state = rollbackPlantDisplay(state, previous, { clusterId: data.clusterId }, Date.now());
+      syncWindows();
+      const remaining = runtime(data.flowerId);
+      if (remaining) remaining.paintVersion++;
+      save();
+      send();
+    }
+    throw error;
+  } finally {
+    if (displayRequests.get(data.flowerId)?.token === token) displayRequests.delete(data.flowerId);
+  }
+}
+async function changePlantDisplay(data) {
+  tick();
+  await finishPlantDisplay(beginPlantDisplay(data));
+}
+async function requestPlantDisplay(id, shown) {
+  if (!record(id)) return;
+  try {
+    await changePlantDisplay({ flowerId: id, clusterId: cluster(id)?.id || null, shown });
+    save();
+    send();
+  } catch (error) {
+    openSettings(id, { section: 'display', message: error.message });
   }
 }
 function rootArea(id) {
@@ -386,12 +505,12 @@ function rootArea(id) {
 }
 function mergeCandidate(id) {
   const settings = effectiveSettings(id);
-  if (!visible(id) || settings.pass) return null;
+  if (!desktopVisible(id) || settings.pass) return null;
   const source = rootArea(id);
   if (!source) return null;
   let best = null;
   for (const [otherId, rt] of flowers) {
-    if (otherId === desktopId(id) || rt.dragging || !visible(otherId)) continue;
+    if (otherId === desktopId(id) || rt.dragging || !desktopVisible(otherId)) continue;
     const settings = effectiveSettings(otherId);
     if (settings.pass || !canCoPlant(state, id, otherId)) continue;
     const area = rootArea(otherId),
@@ -572,14 +691,9 @@ function menu(id) {
     { label: '预览植物动作', click: openMotionPreview },
     { label: '预览每日生长', click: openGrowthPreview },
     {
-      label: settings?.hidden ? '显示小花' : '暂时隐藏',
+      label: `${settings?.hidden ? '显示' : '隐藏'}「${r?.flower.name || '这株植物'}」`,
       enabled: !!r,
-      click: () =>
-        update((current) => {
-          const settings = sharedSettings(current.id);
-          settings.hidden = !settings.hidden;
-          geometry(current.id);
-        }),
+      click: () => requestPlantDisplay(selectedId, !!settings?.hidden),
     },
     {
       label: '始终置顶',
@@ -642,7 +756,7 @@ function remind() {
 function previewNote() {
   const r = selectedRecord(state),
     rt = r && runtime(r.id);
-  if (!rt || rt.win.isDestroyed()) return;
+  if (!rt || rt.win.isDestroyed() || r.settings.hidden) return;
   const before = rt.win.getBounds(),
     a = screen.getDisplayMatching(before).workArea;
   const x = Math.round(Math.max(a.x, Math.min(before.x, a.x + a.width - before.width))),
@@ -668,12 +782,30 @@ const checkWindows = createWindowsVisibilityPoller({
   desktopWindows: flowers,
   getRecord: (id) => {
     const r = record(id);
-    return r ? { ...r, settings: effectiveSettings(id) } : null;
+    return r ? { ...r, settings: { ...effectiveSettings(id), hidden: !desktopShown(id) } } : null;
   },
   advanceClock: tick,
   applyGeometry: geometry,
   broadcast: send,
 });
+function recoverDesktopWindows() {
+  tick();
+  for (const id of new Set(state.flowers.map((r) => desktopId(r.id)))) {
+    const settings = sharedSettings(id);
+    if (!desktopShown(id)) continue;
+    settings.pass = false;
+    if (settings.transparency === 100) settings.transparency = 0;
+    const rt = runtime(id);
+    if (rt) {
+      rt.full = false;
+      rt.occluded = false;
+    }
+  }
+  syncWindows();
+  openSettings();
+  save();
+  send();
+}
 app.whenReady().then(() => {
   if (process.platform === 'darwin') app.setActivationPolicy('accessory');
   storage = path.join(app.getPath('userData'), 'garden.json');
@@ -704,23 +836,7 @@ app.whenReady().then(() => {
   tray.setToolTip('一小株');
   tray.on('click', () => openSettings());
   tray.on('right-click', () => menu());
-  globalShortcut.register('CommandOrControl+Shift+B', () => {
-    tick();
-    for (const r of state.flowers) {
-      const settings = sharedSettings(r.id);
-      settings.hidden = false;
-      settings.pass = false;
-      if (settings.transparency === 100) settings.transparency = 0;
-      const rt = runtime(r.id);
-      rt.full = false;
-      rt.occluded = false;
-      geometry(r.id);
-      setIgnore(rt, false);
-    }
-    openSettings();
-    save();
-    send();
-  });
+  globalShortcut.register('CommandOrControl+Shift+B', recoverDesktopWindows);
   for (const event of ['lock-screen', 'suspend'])
     powerMonitor.on(event, () => {
       tick();
@@ -785,6 +901,16 @@ ipcMain.handle('bloom', async (e, action, data) => {
     r = record(id),
     rt = flowers.get(id);
   if (action === 'state') return payload(id, fromSettings);
+  if (action === 'desktop-ready') {
+    if (!sender || !Number.isInteger(data?.version) || data.version !== rt.paintVersion) return;
+    rt.ready = true;
+    rt.paintedVersion = data.version;
+    geometry(id);
+    for (const waiter of rt.paintWaiters) if (waiter.version <= data.version) waiter.finish();
+    save();
+    send();
+    return true;
+  }
   if (action === 'plant-bounds' || action === 'root-bounds') {
     if (!sender || !validShape(data)) return;
     const desktop = desktopRecord(id);
@@ -804,7 +930,8 @@ ipcMain.handle('bloom', async (e, action, data) => {
     return;
   }
   if (action === 'menu' || action === 'settings') {
-    const requested = typeof data?.flowerId === 'string' ? data.flowerId : id;
+    const requested =
+      typeof data?.flowerId === 'string' ? data.flowerId : sender ? firstShownMember(id) || id : id;
     if (sender && !(cluster(id)?.memberIds || [id]).includes(requested))
       throw Error('这株花不在当前合栽中。');
     if (action === 'menu') menu(requested);
@@ -820,7 +947,7 @@ ipcMain.handle('bloom', async (e, action, data) => {
   }
   if (action === 'drag-start') {
     const settings = effectiveSettings(id);
-    if (!sender || settings.pass || settings.hidden || settings.transparency === 100) return;
+    if (!sender || settings.pass || !desktopShown(id) || settings.transparency === 100) return;
     showMergeHint(id, null);
     rt.dragging = true;
     const p = screen.getCursorScreenPoint(),
@@ -864,28 +991,42 @@ ipcMain.handle('bloom', async (e, action, data) => {
     state = addFlower(state, data);
     syncWindows();
   }
+  if (action === 'plant-display') await changePlantDisplay(data);
   if (action === 'settings-save') {
-    const target = settingsRecord(state, data),
+    const targetId = settingsRecord(state, data).id,
       values = data && typeof data === 'object' ? data : {},
-      group = cluster(target.id);
-    if (Object.hasOwn(values, 'clusterId') && values.clusterId !== (group?.id || null))
+      clusterId = cluster(targetId)?.id || null;
+    if (Object.hasOwn(values, 'clusterId') && values.clusterId !== clusterId)
       throw Error('合栽已经变化，请重新调整设置。');
     tick();
+    // Older renderers still submit hidden as a preference. Keep their request
+    // compatible, but enforce the same lifecycle and capacity rules before
+    // applying any of its other settings.
+    const changesDisplay = typeof values.hidden === 'boolean',
+      displayChange = changesDisplay
+        ? beginPlantDisplay({ flowerId: targetId, clusterId, shown: !values.hidden })
+        : null;
+    const target = record(targetId),
+      group = cluster(targetId),
+      preferences = Object.fromEntries(Object.entries(values).filter(([key]) => key !== 'hidden'));
     if (group) {
       applyPlantSettings(
         group.settings,
-        Object.fromEntries(Object.entries(values).filter(([key]) => SHARED_SETTINGS.includes(key))),
+        Object.fromEntries(
+          Object.entries(preferences).filter(([key]) => SHARED_SETTINGS.includes(key)),
+        ),
       );
       applyPlantSettings(
         target.settings,
         Object.fromEntries(
-          Object.entries(values).filter(([key]) => !SHARED_SETTINGS.includes(key)),
+          Object.entries(preferences).filter(([key]) => !SHARED_SETTINGS.includes(key)),
         ),
       );
-    } else applyPlantSettings(target.settings, values);
+    } else applyPlantSettings(target.settings, preferences);
     if (!Object.hasOwn(values, 'flowerId') && typeof values.login === 'boolean')
       app.setLoginItemSettings({ openAtLogin: values.login });
-    geometry(target.id);
+    if (displayChange) await finishPlantDisplay(displayChange);
+    else geometry(target.id);
     const settings = effectiveSettings(target.id);
     setIgnore(runtime(target.id), settings.pass || settings.transparency === 100);
   }
@@ -928,13 +1069,14 @@ ipcMain.handle('bloom', async (e, action, data) => {
   }
   if (action === 'clock') {
     if (!r?.clockQuestion) return payload(state.activeFlowerId, true);
-    if (data === 'elapsed') advanceFlowerRecord(state, r, Date.now(), false, r.settings);
-    else {
-      r.flower.checked = Date.now();
-      r.flower.lastSeen = Date.now();
-    }
+    const now = Date.now();
+    if (data === 'elapsed') {
+      if (now < r.flower.checked)
+        throw Error('电脑时间早于上次记录，请选择「电脑时间有误，保留状态」。');
+      advanceFlowerRecord(state, r, now, false, r.settings);
+    } else resetDisplayClock(r, now);
     r.clockQuestion = false;
-    lastTick = Date.now();
+    lastTick = now;
   }
   if (action === 'export') {
     const result = await dialog.showSaveDialog(settingsWin, {
@@ -971,10 +1113,7 @@ ipcMain.handle('bloom', async (e, action, data) => {
     return true;
   }
   if (action === 'farewell') {
-    const target = settingsRecord(state, data);
-    tick();
-    state = removeFlower(state, target.id);
-    syncWindows();
+    throw Error('不再支持手动移除植物，请使用桌面显示设置。');
   }
   save();
   send();

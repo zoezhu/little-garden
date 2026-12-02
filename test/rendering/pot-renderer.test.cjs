@@ -5,7 +5,7 @@ const fs = require('node:fs'),
   crypto = require('node:crypto'),
   vm = require('node:vm');
 const root = path.join(__dirname, '../..'),
-  species = require('../../src/data/species.json');
+  species = require('../../src/data/species.json').filter((kind) => !kind.growthStages);
 const stages = ['seedling', 'bud', 'bloom'];
 
 test('all ten original flowers have individually authored root masks in every stage', async () => {

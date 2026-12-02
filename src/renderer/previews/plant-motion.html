@@ -7,25 +7,26 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self'; script-src 'self';"
     />
-    <title>一小株 · 花与叶慢慢舒展</title>
+    <title>一小株 · 植物生长与动作</title>
     <link rel="stylesheet" href="./plant-motion.css" />
   </head>
   <body>
     <header>
       <div>
         <p class="eyebrow">A LITTLE LIFE BESIDE YOU</p>
-        <h1>花与叶，慢慢舒展</h1>
-        <p class="intro">全部花种 · 幼苗、花苞与盛开</p>
+        <h1>每一步，都在长大</h1>
+        <p class="intro">花卉与农作物 · 看看它们的生长形态</p>
       </div>
       <div class="view-controls">
-        <label for="species">花种</label
-        ><select id="species" aria-label="选择花种" disabled></select
+        <label for="species">植物</label
+        ><select id="species" aria-label="选择植物" disabled></select
         ><button id="overview" type="button" aria-pressed="false">全部总览</button
+        ><button id="flower-video" type="button" disabled>花卉动作视频</button
         ><button id="size" type="button" aria-pressed="false">放大看</button>
       </div>
     </header>
     <main id="gallery" aria-label="植物生长与动作预览"></main>
-    <section id="overview-player" aria-label="全部花种动作总览" hidden>
+    <section id="overview-player" aria-label="花卉动作视频" hidden>
       <video
         id="overview-video"
         controls
@@ -33,15 +34,15 @@
         preload="auto"
         aria-label="全部花种三阶段动作总览"
       ></video>
-      <p>全部花种的完整动作 · 30 帧预览，不会自动循环</p>
+      <p>花卉的完整动作 · 不会自动循环</p>
     </section>
     <footer>
       <div class="playback">
         <button id="replay" type="button" disabled>再看一遍</button
         ><button id="pause" type="button" disabled>暂停</button>
-        <p id="status" role="status">正在准备小花……</p>
+        <p id="status" role="status">正在准备植物……</p>
       </div>
-      <p class="footnote">气泡出现后等 1 秒；第 7 秒再慢慢动一次。播放结束后安静停下。</p>
+      <p class="footnote">花卉可以预览舒展动作，农作物可以查看从破土到成熟的每个阶段。</p>
     </footer>
     <script type="module" src="./plant-motion.js"></script>
   </body>

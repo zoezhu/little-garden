@@ -2,9 +2,10 @@ const { randomUUID } = require('node:crypto');
 const { species, create } = require('./lifecycle.cjs');
 const { normalizeBook, recordPlanting, recordRemoval, syncBook } = require('./flower-book.cjs');
 const { normalizeNaming, assignName } = require('./naming.cjs');
-const { POT_IDS } = require('./preferences.cjs');
+const { DEFAULT_SETTINGS, POT_IDS } = require('./preferences.cjs');
 const { normalizeClusters, pruneClusters } = require('./co-planting.cjs');
 const { MAX_FLOWERS, countPlantingUnits } = require('./planting-capacity.cjs');
+const { normalizeDisplayState } = require('./plant-display.cjs');
 
 const object = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 const copy = (value) => structuredClone(value);
@@ -60,7 +61,7 @@ function normalizeGarden(raw, defaults = {}) {
   // The old singleton fields now belong to their migrated flower record.
   for (const key of ['flower', 'position', 'flowerBounds', 'lastNote', 'clockQuestion'])
     delete garden[key];
-  return normalizeBook(normalizeClusters(garden));
+  return normalizeBook(normalizeDisplayState(normalizeClusters(garden)));
 }
 
 function selectedRecord(garden) {
@@ -93,6 +94,7 @@ function addFlower(garden, { kind, name = '', pot = 'soil' } = {}, now = Date.no
   delete settings.vacations;
   delete settings.vacation;
   settings.pot = POT_IDS.has(pot) ? pot : 'soil';
+  settings.size = DEFAULT_SETTINGS.size;
   settings.hidden = false;
   const record = {
     id: randomUUID(),

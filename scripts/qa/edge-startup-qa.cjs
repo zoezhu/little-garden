@@ -6,11 +6,13 @@ const fs = require('node:fs'),
   assert = require('node:assert/strict');
 const archiveArg = process.argv.find((arg) => arg.startsWith('--archive='));
 const root = archiveArg ? path.resolve(archiveArg.slice(10)) : path.join(__dirname, '../..');
+const { singleDimensions } = require(path.join(root, 'src/shared/planting-geometry.js'));
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'bloom-edge-startup-'));
 app.setPath('userData', profile);
 app.whenReady().then(async () => {
   const d = screen.getPrimaryDisplay().bounds,
-    desired = { x: d.x + d.width - 160 + 17, y: d.y + d.height - 248 + 6, width: 160, height: 248 };
+    { width, height } = singleDimensions(160),
+    desired = { x: d.x + d.width - width + 17, y: d.y + d.height - height + 6, width, height };
   const now = Date.now();
   fs.writeFileSync(
     path.join(profile, 'garden.json'),

@@ -32,10 +32,23 @@ let animationFrame,
   gestureStart,
   gestureAction = null,
   gestureDuration = gestureDurationMs;
-function currentFlower() {
-  return (
-    state?.cluster?.members.find((member) => member.id === interactingId)?.flower || state?.flower
+function shownMembers(s = state) {
+  return (s?.cluster?.members || []).filter(
+    (member) => member.shown !== false && member.settings?.hidden !== true,
   );
+}
+function displayed(s = state) {
+  return s?.cluster ? shownMembers(s).length > 0 : !!s?.flower && !s.settings.hidden;
+}
+function surfaceVisible(s = state) {
+  return (s?.cluster ? (s.desktopVisible ?? s.visible) : s?.visible) !== false;
+}
+function currentFlower() {
+  if (state?.cluster) {
+    const members = shownMembers();
+    return (members.find((member) => member.id === interactingId) || members[0])?.flower;
+  }
+  return state?.flower;
 }
 function draw(progress = 0, interaction = null) {
   if (!state) return;
@@ -75,13 +88,13 @@ function startGesture(action = null) {
 const motion = noteMotion(startGesture);
 function idleEligible() {
   const alive = state?.cluster
-    ? state.cluster.members.some((member) => !member.flower.dead && !member.clockQuestion)
+    ? shownMembers().some((member) => !member.flower.dead && !member.clockQuestion)
     : state?.flower && !state.flower.dead && !state.clockQuestion;
   return !!(
     alive &&
-    !state.settings.hidden &&
+    displayed() &&
     state.settings.transparency !== 100 &&
-    state.visible !== false &&
+    surfaceVisible() &&
     document.visibilityState === 'visible' &&
     !reducedMotion.matches
   );
@@ -89,7 +102,7 @@ function idleEligible() {
 const idle = idleMotion(
   () => {
     if (state?.cluster) {
-      const members = state.cluster.members.filter(
+      const members = shownMembers().filter(
         (member) => !member.flower.dead && !member.clockQuestion,
       );
       if (!members.length) return;
@@ -147,7 +160,8 @@ const presentation = notePresentation({
 });
 await ready;
 let lastShape = '',
-  visibleShape;
+  visibleShape,
+  lastPaintVersion = -1;
 function fitNoteWidth() {
   note.style.width = '';
   if (note.classList.contains('introducing') || noteText.hidden) return;
@@ -209,11 +223,14 @@ function render(s) {
   if (changed) idle.cancel();
   if (
     !s.flower ||
-    (s.flower.dead && !state?.flower?.dead) ||
+    (!s.cluster && s.flower.dead && !state?.flower?.dead) ||
     (s.settings.pass && !state?.settings.pass) ||
-    s.settings.hidden ||
+    !displayed(s) ||
+    (s.cluster &&
+      interactingId &&
+      !shownMembers(s).some((member) => member.id === interactingId)) ||
     s.settings.transparency === 100 ||
-    s.visible === false ||
+    !surfaceVisible(s) ||
     changed ||
     clusterChanged
   ) {
@@ -223,7 +240,11 @@ function render(s) {
     release(true);
   }
   state = s;
-  if (!s.cluster?.memberIds.includes(interactingId)) interactingId = s.recordId || null;
+  if (s.cluster) {
+    const members = shownMembers(s);
+    if (!members.some((member) => member.id === interactingId))
+      interactingId = members[0]?.id || null;
+  } else interactingId = s.recordId || null;
   if (s.cluster) {
     const ratio = Math.min(2, window.devicePixelRatio || 1),
       width = Math.max(1, Math.round(canvas.clientWidth * ratio)),
@@ -288,6 +309,13 @@ function render(s) {
     lastShape = key;
     api.call('plant-bounds', shape);
   }
+  const paintVersion = s.paintVersion ?? 0;
+  if (lastPaintVersion !== paintVersion) {
+    lastPaintVersion = paintVersion;
+    // The native window stays hidden until real pixels exist. Restoring a
+    // cold renderer must not report success while all assets are still loading.
+    void api.call('desktop-ready', { version: paintVersion }).catch(() => {});
+  }
   if (gestureStart !== undefined)
     draw(Math.min(1, (performance.now() - gestureStart) / gestureDuration), gestureAction);
 }
@@ -297,6 +325,8 @@ const initialState = await api.call('state');
 if (!state) render(initialState);
 api.note((message) => {
   const target = typeof message === 'object' ? message.flowerId : state?.recordId;
+  if (!displayed() || (state?.cluster && !shownMembers().some((member) => member.id === target)))
+    return;
   // A scheduled message must not change the owner of an active greeting.
   if (!note.classList.contains('shown') && target) interactingId = target;
   presentation.show(typeof message === 'string' ? message : message.text);
@@ -330,7 +360,9 @@ function hitMember(e) {
     y < canvas.height &&
     canvas.getContext('2d').getImageData(x, y, 1, 1).data[3] > 100;
   if (!hit) return null;
-  return (state?.cluster && clusterHit(clusterScene, x, y)) || state?.recordId || 'single';
+  return state?.cluster
+    ? clusterHit(clusterScene, x, y) || shownMembers()[0]?.id || null
+    : state?.recordId || 'single';
 }
 function plantHit(e) {
   return !!hitMember(e);

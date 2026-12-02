@@ -21,6 +21,8 @@ const catalog = JSON.parse(
 const species = JSON.parse(fs.readFileSync(path.join(sourceRoot, 'src/data/species.json'), 'utf8'));
 const { reminderText } = require(path.join(sourceRoot, 'src/domain/reminder-copy.cjs'));
 const { MAX_FLOWERS } = require(path.join(sourceRoot, 'src/domain/garden.cjs'));
+const { singleDimensions } = require(path.join(sourceRoot, 'src/shared/planting-geometry.js'));
+const smallest = singleDimensions(160);
 const actions = ['wave', 'nod', 'peek'],
   stages = ['seedling', 'bud', 'bloom'];
 const fixtures = new Map(),
@@ -94,8 +96,7 @@ ipcMain.handle('bloom', (event, action) => {
 });
 async function createFlower(kind, mode) {
   const win = new BrowserWindow({
-    width: 160,
-    height: 248,
+    ...smallest,
     frame: false,
     show: false,
     transparent: true,
@@ -162,10 +163,13 @@ async function clickGreeting(win, kind, mode, turn, expected) {
 }
 async function inspectNote(win, record, note) {
   const label = record.kind + ' ' + record.mode + ' ' + record.turn;
-  assert.equal(note.width, 160, label + ' uses smallest desktop window');
-  assert.equal(note.height, 248);
+  assert.equal(note.width, smallest.width, label + ' uses smallest desktop window');
+  assert.equal(note.height, smallest.height);
   assert.ok(
-    note.box.x >= 0 && note.box.y >= 0 && note.box.right <= 160.5 && note.box.bottom <= 248.5,
+    note.box.x >= 0 &&
+      note.box.y >= 0 &&
+      note.box.right <= smallest.width + 0.5 &&
+      note.box.bottom <= smallest.height + 0.5,
     label + ' fits viewport',
   );
   assert.ok(
@@ -349,7 +353,7 @@ app.whenReady().then(async () => {
         path.join(out, '01-longest-desktop-bubble.png'),
       );
     pass(
-      `${desktopNotes.length + previewNotes.length} 条文案均已覆盖，最小 160 px 窗口气泡无裁切、无溢出，临时存档未修改`,
+      `${desktopNotes.length + previewNotes.length} 条文案均已覆盖，最小 ${smallest.width} px 窗口气泡无裁切、无溢出，临时存档未修改`,
       {
         desktop: desktopNotes.length,
         preview: previewNotes.length,

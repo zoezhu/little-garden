@@ -158,5 +158,85 @@
     "variation": 0.12,
     "sourceUrl": "https://www.nparks.gov.sg/florafaunaweb/resource/-/media/ffw/general/field-guides/wildflowers-in-singapore-management-in-landscaped-gardens.pdf",
     "calibration": "NParks描述最高约50厘米的开展株型，取紧凑植株而非匍匐枝长。"
+  },
+  "tomato": {
+    "heightCm": [30, 60],
+    "habit": "bushy",
+    "spread": 0.95,
+    "variation": 0.12,
+    "sourceUrl": "https://extension.umn.edu/vegetables/growing-tomatoes",
+    "calibration": "紧凑小番茄画型的视觉校准区间，非高秆无限生长品型。"
+  },
+  "strawberry": {
+    "heightCm": [15, 25],
+    "habit": "cushion",
+    "spread": 1.12,
+    "variation": 0.09,
+    "sourceUrl": "https://extension.umn.edu/fruit/growing-strawberries-home-garden",
+    "calibration": "低矮基生叶丛，以叶丛顶端而非果柄长度定高；合栽保持莲座形态。"
+  },
+  "chili": {
+    "heightCm": [30, 60],
+    "habit": "bushy",
+    "spread": 0.8,
+    "variation": 0.12,
+    "sourceUrl": "https://extension.umn.edu/vegetables/growing-peppers",
+    "calibration": "紧凑长红椒画型的视觉校准区间，保持细长下垂果实。"
+  },
+  "wheat": {
+    "heightCm": [60, 100],
+    "habit": "upright",
+    "spread": 0.75,
+    "variation": 0.12,
+    "sourceUrl": "https://extension.umn.edu/agriculture/crop-production/small-grains/spring-wheat-growth-and-development-guide",
+    "calibration": "直立麦秆与麦穗的紧凑画型校准，保留同根点分蘖。"
+  },
+  "rice": {
+    "heightCm": [60, 100],
+    "habit": "upright",
+    "spread": 0.9,
+    "variation": 0.12,
+    "sourceUrl": "https://www.knowledgebank.irri.org/step-by-step-production/pre-planting/crop-calendar",
+    "calibration": "包含弯垂稻穗的株高校准，不能把穗梗总长作为高度。"
+  },
+  "corn": {
+    "heightCm": [140, 200],
+    "habit": "upright",
+    "spread": 0.85,
+    "variation": 0.13,
+    "sourceUrl": "https://extension.umd.edu/resource/growing-sweet-corn-home-garden",
+    "calibration": "紧凑早熟甜玉米画型，主秆高度高于本批低矮蔬果；果穗保持叶腋位置。"
+  },
+  "pumpkin": {
+    "heightCm": [25, 40],
+    "habit": "cushion",
+    "spread": 1.35,
+    "variation": 0.08,
+    "sourceUrl": "https://extension.illinois.edu/pumpkins/pumpkin-varieties",
+    "calibration": "半丛生短蔓小型橙果画型；按叶丛高度校准，不以藤长定高，紧凑映射保持贴地果实。"
+  },
+  "eggplant": {
+    "heightCm": [30, 60],
+    "habit": "bushy",
+    "spread": 0.95,
+    "variation": 0.12,
+    "sourceUrl": "https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/growing-eggplant",
+    "calibration": "矮生短卵形紫果画型的视觉校准区间，非大型开展茄株。"
+  },
+  "pea": {
+    "heightCm": [30, 60],
+    "habit": "bushy",
+    "spread": 0.85,
+    "variation": 0.11,
+    "sourceUrl": "https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/growing-peas",
+    "calibration": "矮生菜豌豆画型，不使用高蔓型的枝长作为株高。"
+  },
+  "cotton": {
+    "heightCm": [60, 100],
+    "habit": "bushy",
+    "spread": 0.9,
+    "variation": 0.12,
+    "sourceUrl": "https://sanangelo.tamu.edu/agronomy/agronomy-publications/how-a-cotton-plant-grows/",
+    "calibration": "紧凑陆地棉画型的视觉校准区间，成熟时保留三处吐絮位置。"
   }
 }

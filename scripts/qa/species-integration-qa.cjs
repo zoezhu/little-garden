@@ -16,8 +16,57 @@ const { MAX_FLOWERS } = require(path.join(sourceRoot, 'src/domain/garden.cjs'));
 const bubbleCopy = require(path.join(sourceRoot, 'src/data/bubble-copy.json'));
 const { create } = require(path.join(sourceRoot, 'src/domain/lifecycle.cjs'));
 const { DEFAULT_SETTINGS } = require(path.join(sourceRoot, 'src/domain/preferences.cjs'));
-const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'bloom-species-integration-qa-'));
+const batchArg = process.argv.find((arg) => arg.startsWith('--batch='));
+const batchSize = MAX_FLOWERS - 1;
 const out = qaDirectory(root, 'species-integration' + (archiveArg ? '-packaged' : ''));
+if (!batchArg) {
+  // Young plants cannot be removed or hidden. Give each group a fresh profile
+  // so every species still exercises the real planting path within capacity.
+  const { spawn } = require('node:child_process');
+  app.setPath('userData', fs.mkdtempSync(path.join(os.tmpdir(), 'bloom-species-coordinator-')));
+  app.whenReady().then(async () => {
+    fs.mkdirSync(out, { recursive: true });
+    const reports = [];
+    let failure = null;
+    try {
+      for (let batch = 0; batch < Math.ceil(catalog.length / batchSize); batch++) {
+        const args = [__filename, `--batch=${batch}`, ...(archiveArg ? [archiveArg] : [])];
+        const code = await new Promise((resolve, reject) => {
+          const child = spawn(process.execPath, args, { stdio: 'inherit' });
+          child.once('error', reject);
+          child.once('exit', resolve);
+        });
+        reports.push(JSON.parse(fs.readFileSync(path.join(out, `batch-${batch}`, 'report.json'))));
+        assert.equal(code, 0, `species batch ${batch} must pass`);
+      }
+    } catch (error) {
+      failure = error.stack || String(error);
+      console.error(error);
+    }
+    fs.writeFileSync(
+      path.join(out, 'report.json'),
+      JSON.stringify(
+        {
+          passed: !failure,
+          sourceRoot,
+          speciesCount: catalog.length,
+          profiles: reports.map(({ profile }) => profile),
+          checks: reports.flatMap(({ checks }) => checks),
+          errors: [...reports.flatMap(({ errors }) => errors), ...(failure ? [failure] : [])],
+        },
+        null,
+        2,
+      ),
+    );
+    app.exit(failure ? 1 : 0);
+  });
+  return;
+}
+const batch = Number(batchArg.slice(8));
+assert.ok(Number.isInteger(batch) && batch >= 0 && batch * batchSize < catalog.length);
+const batchKinds = catalog.slice(batch * batchSize, (batch + 1) * batchSize);
+const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'bloom-species-integration-qa-'));
+const batchOut = path.join(out, `batch-${batch}`);
 const savePath = path.join(profile, 'garden.json');
 const now = Date.now(),
   original = create('sunflower', 'QA 原来的小花', now);
@@ -48,7 +97,7 @@ const fixture = {
 };
 app.setPath('userData', profile);
 app.commandLine.appendSwitch('disable-renderer-backgrounding');
-fs.mkdirSync(out, { recursive: true });
+fs.mkdirSync(batchOut, { recursive: true });
 fs.writeFileSync(savePath, JSON.stringify(fixture));
 let tray, settingsWindow;
 const errors = [],
@@ -121,7 +170,7 @@ async function capture(name) {
         timer = setTimeout(() => reject(Error('capture timeout')), 12000);
       }),
     ]);
-    fs.writeFileSync(path.join(out, name), image.toPNG());
+    fs.writeFileSync(path.join(batchOut, name), image.toPNG());
   } finally {
     clearTimeout(timer);
   }
@@ -165,8 +214,9 @@ app.whenReady().then(async () => {
       catalog.map((s) => s.id),
     );
     pass('The actual planting page contains all catalog species');
-    for (const [index, kind] of catalog.entries()) {
+    for (const [index, kind] of batchKinds.entries()) {
       await run('document.querySelector("#add-flower").click()');
+      await run(`document.querySelector('[data-category="${kind.category || 'flower'}"]').click()`);
       await run(
         `document.querySelector('[data-kind="${kind.id}"]').scrollIntoView({block:'center'});document.querySelector('[data-kind="${kind.id}"]').click();document.querySelector('#name').value='';`,
       );
@@ -179,10 +229,10 @@ app.whenReady().then(async () => {
       );
       assert.ok(info.text.includes(kind.name) && info.text.includes(String(kind.days)));
       if (index === 0) await capture('choices-top.png');
-      if (index === catalog.length - 1) await capture('choices-bottom.png');
+      if (index === batchKinds.length - 1) await capture('choices-bottom.png');
       await call('settings-save', {});
       assert.equal(
-        await run('document.querySelector("[data-kind].selected").dataset.kind'),
+        await run('document.querySelector("[data-kind].selected:not([hidden])").dataset.kind'),
         kind.id,
         'state broadcasts preserve the selection draft',
       );
@@ -191,11 +241,11 @@ app.whenReady().then(async () => {
       );
       const state = await until(async () => {
         const s = await call('state');
-        return s.flowers.length === 2 && s.flower.kind === kind.id && s;
+        return s.flowers.length === index + 2 && s.flower.kind === kind.id && s;
       }, kind.id + ' planting');
       preserve(state);
       assert.equal(state.flower.name, kind.name);
-      assert.equal(state.stage, kind.rootDays ? '扎根' : '破土');
+      assert.equal(state.stage, kind.growthStages?.[0].label || (kind.rootDays ? '扎根' : '破土'));
       assert.equal(state.maxFlowers, MAX_FLOWERS);
       await until(
         async () =>
@@ -233,8 +283,7 @@ app.whenReady().then(async () => {
         persisted.flowers.find((f) => f.id === state.activeFlowerId).flower.kind,
         kind.id,
       );
-      await call('farewell');
-      await until(() => windows('desktop-flower').length === 1, 'test plant removal');
+      await until(() => windows('desktop-flower').length === index + 2, 'desktop window count');
       await until(
         () => settingsWindow.getBounds().height === initial.height,
         'status window height restored',
@@ -243,7 +292,7 @@ app.whenReady().then(async () => {
     }
     const additionalKinds = ['rose', 'cosmos', 'oxalis-triangularis', 'mimosa-pudica'].slice(
       0,
-      MAX_FLOWERS - 1,
+      MAX_FLOWERS - 1 - batchKinds.length,
     );
     for (const kind of additionalKinds) await call('plant', { kind });
     const full = await call('state');
@@ -261,7 +310,7 @@ app.whenReady().then(async () => {
     const restored = normalizeGarden(saved);
     assert.deepEqual(
       restored.flowers.map((r) => r.flower.kind),
-      ['sunflower', ...additionalKinds],
+      ['sunflower', ...batchKinds.map(({ id }) => id), ...additionalKinds],
     );
     const legacy = restored.flowers.find((r) => r.id === 'original');
     assert.deepEqual(legacy.settings, fixture.flowers[0].settings);
@@ -273,7 +322,7 @@ app.whenReady().then(async () => {
     console.error(error);
   } finally {
     fs.writeFileSync(
-      path.join(out, 'report.json'),
+      path.join(batchOut, 'report.json'),
       JSON.stringify({ passed: !failed, profile, sourceRoot, checks, errors }, null, 2),
     );
     clearTimeout(watchdog);

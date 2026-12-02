@@ -480,19 +480,11 @@ async function lifecycle() {
     'Repeated settings navigation resets scroll, preserves drafts and active flower, and re-entering flower book opens its overview',
   );
 
-  await page('ending');
-  await click('#farewell');
-  await click('#leave');
-  state = await until(async () => {
-    const s = await call('state');
-    return s.flowers.length === 1 && s;
-  }, 'removed first planting');
-  const removed = entry(state, firstId);
-  assert.equal(removed.active, false);
-  assert.ok(Number.isFinite(removed.endedAt));
-  assert.equal(removed.name, names.first);
-  assert.ok(removed.events.some((e) => e.stage === 'removed'));
-  assert.ok(removed.events.some((e) => e.stage === 'seedling'));
+  const retained = entry(await call('state'), firstId);
+  assert.equal(retained.active, true);
+  assert.equal(retained.name, names.first);
+  assert.ok(retained.events.some((e) => e.stage === 'seedling'));
+  assert.ok(retained.events.every((e) => e.stage !== 'removed'));
   state = await plantUI('sunflower', names.second);
   const secondId = state.activeFlowerId;
   assert.notEqual(secondId, firstId);
@@ -511,36 +503,22 @@ async function lifecycle() {
     );
   await capture('04-repeat-plantings.png');
   await click(`[data-book-record="${firstId}"]`);
-  assert.match(await run('document.querySelector("#book-detail").textContent'), /移除|结束/);
+  assert.match(
+    await run('document.querySelector("#book-detail").textContent'),
+    new RegExp(names.first),
+  );
   assert.equal(
     (await call('state')).activeFlowerId,
     secondId,
     'Opening old record never switches current flower',
   );
   pass(
-    'Removing a flower preserves its name and reached stages; replanting the same species creates a separate record',
+    'Existing flowers keep their names and reached stages; planting the same species creates a separate record',
     rows,
   );
 
-  while ((await call('state')).flowers.length) await call('farewell');
-  await bookOverview();
-  assert.equal(await run('document.querySelector("[data-page=book]").hidden'), false);
-  assert.equal(await run('document.querySelector("#flower-book").hidden'), false);
-  assert.equal(await run('document.querySelector("#planting").hidden'), true);
-  assert.equal(entries(await call('state')).length, 3);
-  await capture('05-no-active-flowers.png');
-  await click('[data-book-kind="sunflower"]');
-  assert.equal(await run('document.querySelectorAll("[data-book-record]").length'), 3);
-  await click(`[data-book-record="${firstId}"]`);
-  await bookOverview();
-  assert.ok(
-    await run('document.querySelectorAll("[data-book-kind]").length>0'),
-    'Flower book top-level navigation also resets depth with no active flowers',
-  );
-  pass('Flower book remains usable when every desktop flower has been removed');
-
   state = await plantUI('rose', names.other);
-  assert.equal(state.flowers.length, 1);
+  assert.equal(state.flowers.length, 4);
   assert.equal(entries(state).length, 4);
   const activeId = state.activeFlowerId;
   assert.equal(entry(state, activeId).kind, 'rose');
@@ -562,7 +540,7 @@ async function lifecycle() {
 async function restored() {
   const state = await call('state');
   assert.equal(state.activeFlowerId, previous.activeFlowerId);
-  assert.equal(state.flowers.length, 1);
+  assert.equal(state.flowers.length, 4);
   assert.equal(state.flower.name, names.other);
   assert.equal(entries(state).length, previous.entries.length);
   for (const expected of previous.entries) {
@@ -588,8 +566,8 @@ async function restored() {
   await bookOverview();
   await click('[data-book-kind="sunflower"]');
   assert.equal(await run('document.querySelectorAll("[data-book-record]").length'), 3);
-  const removed = previous.entries.find((e) => e.name === names.first);
-  await click(`[data-book-record="${removed.id}"]`);
+  const retained = previous.entries.find((e) => e.name === names.first);
+  await click(`[data-book-record="${retained.id}"]`);
   await assertFutureHidden();
   await capture('07-restarted-history.png');
   assert.match(

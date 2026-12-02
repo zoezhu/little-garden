@@ -187,11 +187,13 @@ async function desktop(options = {}) {
       paint,
       singleRootBounds: () => null,
       paintCluster: (_canvas, cluster, options) => {
-        const member =
-          cluster.members.find((item) => item.id === options.activeId) || cluster.members[0];
+        const shown = cluster.members.filter(
+          (item) => item.shown !== false && item.settings?.hidden !== true,
+        );
+        const member = shown.find((item) => item.id === options.activeId) || shown[0];
         paint(
           _canvas,
-          member.flower,
+          member?.flower || null,
           cluster.settings.pot,
           1,
           options.progress,
@@ -199,7 +201,7 @@ async function desktop(options = {}) {
         );
         return {
           rootBounds: { left: 0.1, right: 0.9, top: 0.8, bottom: 0.95 },
-          members: cluster.members.map((item) => ({
+          members: shown.map((item) => ({
             id: item.id,
             bounds: { left: 0.1, right: 0.9, top: 0.3, bottom: 0.9 },
           })),
@@ -1212,4 +1214,41 @@ test('a living group member keeps its idle movement when the window owner has di
   d.at(IDLE_WAIT).frame();
   assert.equal(d.paints.at(-1).flower.kind, 'tulip');
   assert.equal(d.pendingFrames, 1);
+});
+
+test('a hidden owner leaves its shown neighbour interactive and excludes hidden notes and idle movement', async () => {
+  const d = await desktop(),
+    next = groupedState(d);
+  next.settings.hidden = true;
+  next.visible = false;
+  next.desktopVisible = true;
+  next.cluster.members[0].shown = false;
+  next.cluster.members[1].shown = true;
+  d.update(next);
+  assert.equal(d.pendingIdleTimers, 1);
+  d.at(IDLE_WAIT).frame();
+  assert.equal(d.paints.at(-1).flower.kind, 'tulip');
+  d.speak({ flowerId: 'first', text: '隐藏的花不应提醒。' });
+  assert.equal(d.note.classList.contains('shown'), false);
+  doubleClick(d);
+  assert.equal(d.noteName.textContent, '粉粉');
+  d.document.dispatch('contextmenu', { clientX: 20, clientY: 60, preventDefault() {} });
+  assert.equal(d.calls.at(-1).data.flowerId, 'second');
+});
+
+test('desktop painting acknowledges only completed pixels and each requested display revision once', async () => {
+  const d = await desktop(),
+    acknowledgements = () => d.calls.filter((call) => call.action === 'desktop-ready');
+  assert.equal(acknowledgements().length, 1);
+  assert.equal(acknowledgements()[0].data.version, 0);
+  d.update({ ...d.state, paintVersion: 4 });
+  assert.equal(acknowledgements().length, 2);
+  assert.equal(acknowledgements()[1].data.version, 4);
+  d.update();
+  assert.equal(acknowledgements().length, 2);
+  const blank = await desktop({ noFlower: true });
+  assert.equal(
+    blank.calls.some((call) => call.action === 'desktop-ready'),
+    false,
+  );
 });

@@ -19,11 +19,12 @@ export function paintCoPlantingPreview(canvas, cluster, { selectedId = null } = 
 
 export function paintCoPlantingMember(canvas, member, cluster) {
   // Use the saved appearance and facing so two flowers of the same species
-  // remain recognizable. A single root is centered inside each card.
+  // remain recognizable, including hidden members in the arrangement editor.
+  // A single root is centered inside each card.
   paintCluster(canvas, {
     ...cluster,
     memberIds: [member.id],
-    members: [member],
+    members: [{ ...member, shown: true, settings: { ...member.settings, hidden: false } }],
     settings: { ...cluster.settings, pot: 'soil' },
     layout: { [member.id]: { ...cluster.layout[member.id], x: 0.5 } },
   });

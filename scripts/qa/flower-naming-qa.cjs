@@ -441,16 +441,8 @@ async function lifecycle() {
     'Per-plant limits and explicit IPC targets stay independent; headings, selectors, desktop payloads and flower-book names synchronize',
   );
 
-  await choose(explicit);
-  await page('ending');
-  await click('#farewell');
-  await click('#leave');
-  await until(
-    () => !garden().flowers.some((r) => r.id === explicit),
-    'remove isolated explicit-name plant',
-  );
   assert.equal(entry(explicit).name, '新日葵');
-  assert.equal(entry(explicit).active, false);
+  assert.equal(entry(explicit).active, true);
   assert.deepEqual(eventNames(explicit).slice(0, explicitHistory.length), explicitHistory);
   const delayed = await plant('rose', '');
   measurements.delayedId = delayed;
@@ -472,7 +464,7 @@ async function lifecycle() {
     sourceRoot,
     activeFlowerId: delayed,
     delayed,
-    removedId: explicit,
+    explicitId: explicit,
     entries: garden().flowers.map((r) => ({
       id: r.id,
       flower: r.flower,
@@ -485,13 +477,13 @@ async function lifecycle() {
   fs.writeFileSync(manifestPath, JSON.stringify(expected, null, 2));
   measurements.persisted = expected;
   pass(
-    'New unnamed planting supports deferred naming; removed records retain final names and snapshots; mixed locked and editable limits are saved for real restart',
+    'New unnamed planting supports deferred naming; existing records retain final names and snapshots; mixed locked and editable limits are saved for real restart',
   );
 }
 async function restored() {
   const state = await call('state');
   assert.equal(state.activeFlowerId, previous.activeFlowerId);
-  assert.equal(state.flowers.length, 3);
+  assert.equal(state.flowers.length, 4);
   for (const expected of previous.entries) {
     const actual = record(expected.id);
     for (const key of ['kind', 'name', 'planted', 'dead', 'bloomed', 'wilt'])
@@ -522,8 +514,8 @@ async function restored() {
       history,
       'Historical snapshots survive restart and later renaming',
     );
-  assert.equal(entry(previous.removedId).name, '新日葵');
-  assert.equal(entry(previous.removedId).active, false);
+  assert.equal(entry(previous.explicitId).name, '新日葵');
+  assert.equal(entry(previous.explicitId).active, true);
   await capture('04-restarted-and-locked.png');
   pass(
     'A separate-process restart preserves each lock and the remaining rename; final rename locks permanently without changing archived history',

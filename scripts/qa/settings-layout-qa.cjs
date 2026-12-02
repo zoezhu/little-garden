@@ -260,17 +260,37 @@ app.whenReady().then(async () => {
     pass('Validation messages settle without resize loops or a scroll reset', measurements.message);
     settingsWindow.removeListener('resize', resized);
 
-    await page('ending');
-    measurements.ending = await layout();
-    assert.ok(measurements.ending.bounds.height >= 320);
-    assert.ok(
-      measurements.ending.bounds.height < measurements.settings.bounds.height,
-      'short ending page should not retain tall settings height',
+    assert.deepEqual(
+      await run('Array.from(document.querySelectorAll("[data-page]"), el => el.dataset.page)'),
+      ['status', 'book', 'settings'],
     );
-    for (const selector of ['#export', '#memory', '#farewell'])
-      assert.ok(await visible(selector), selector + ' directly visible');
-    await capture('03-ending.png');
-    pass('The shorter ending page uses a smaller suitable window', measurements.ending);
+    assert.equal(await run('!!document.querySelector("#ending,#farewell,#goodbye")'), false);
+    for (const selector of ['#plant-display', '#memory', '#export']) {
+      await run(
+        `document.querySelector(${JSON.stringify(selector)}).scrollIntoView({block:"center"})`,
+      );
+      assert.ok(await visible(selector), selector + ' remains reachable in settings');
+    }
+    assert.equal(await run('document.querySelector("#plant-display").tagName'), 'BUTTON');
+    assert.equal(await run('document.querySelector("#plant-display").dataset.shown'), 'true');
+    assert.equal(await run('document.querySelector("#plant-display").disabled'), true);
+    assert.equal(
+      await run('document.querySelector("#plant-display").textContent'),
+      `隐藏「${flower.name}」`,
+    );
+    await run('document.querySelector("#plant-display").click()');
+    assert.equal(
+      (await call('state')).settings.hidden,
+      false,
+      'an ineligible plant stays displayed',
+    );
+    assert.match(await run('document.querySelector("#plant-display-help").textContent'), /10天/);
+    assert.equal(await run('!!document.querySelector("#plant-memory #memory")'), true);
+    assert.equal(await run('!!document.querySelector("#app-settings #export")'), true);
+    await capture('03-export-settings.png');
+    pass(
+      'Three navigation tabs expose display, saved images and export in settings without removal controls',
+    );
     await page('status');
     assert.equal(settingsWindow.getBounds().height, original.height);
     assert.equal(settingsWindow.getBounds().width, original.width);

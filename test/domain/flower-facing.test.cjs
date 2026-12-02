@@ -15,10 +15,44 @@ const approved = {
   pansy: ['front', 'left', 'front'],
   marigold: ['front', 'front', 'front'],
   cosmos: ['front', 'left', 'front'],
+  'saussurea-laniceps': ['front', 'front', 'front'],
+  'rheum-nobile': ['front', 'front', 'front'],
+  'meconopsis-grandis': ['front', 'left', 'front'],
+  'androsace-tapete': ['front', 'front', 'front'],
+  'gentiana-sino-ornata': ['front', 'front', 'front'],
+  'oxalis-triangularis': ['front', 'front', 'front'],
+  'convallaria-majalis': ['front', 'right', 'right'],
+  'albuca-spiralis': ['front', 'front', 'front'],
+  'lithops-lesliei': ['front', 'front', 'front'],
+  'mimosa-pudica': ['front', 'front', 'front'],
 };
 const stages = ['seedling', 'bud', 'bloom'];
+const crops = [
+  'tomato',
+  'strawberry',
+  'chili',
+  'wheat',
+  'rice',
+  'corn',
+  'pumpkin',
+  'eggplant',
+  'pea',
+  'cotton',
+];
 
-test('all thirty approved artwork stages have explicit native directions', () => {
+function stageFlowers(kind) {
+  const schedule = species[kind];
+  return schedule.growthStages
+    ? schedule.growthStages.map(({ key, day }) => ({ kind, growth: day * DAY, stage: key }))
+    : stages.map((stage) => ({
+        kind,
+        growth:
+          stage === 'seedling' ? 0 : (stage === 'bud' ? schedule.stages[1] : schedule.days) * DAY,
+        stage,
+      }));
+}
+
+test('all approved flower stages have explicit native directions', () => {
   assert.deepEqual(Object.keys(artwork.facing).sort(), Object.keys(species).sort());
   for (const [kind, directions] of Object.entries(approved)) {
     assert.deepEqual(Object.keys(artwork.facing[kind]).sort(), [...stages].sort());
@@ -45,6 +79,36 @@ test('all thirty approved artwork stages have explicit native directions', () =>
         assert.equal(left.mirrored, directions[index] === 'right');
         assert.equal(right.mirrored, directions[index] === 'left');
       }
+    }
+  }
+});
+
+test('all ten crops preserve their front-facing artwork through all twelve stages', () => {
+  assert.deepEqual(
+    Object.keys(species)
+      .filter((kind) => species[kind].growthStages)
+      .sort(),
+    [...crops].sort(),
+  );
+  for (const kind of crops) {
+    const flowers = stageFlowers(kind);
+    assert.equal(flowers.length, 12, kind);
+    assert.deepEqual(
+      Object.keys(artwork.facing[kind]).sort(),
+      flowers.map(({ stage }) => stage).sort(),
+      kind,
+    );
+    for (const flower of flowers) {
+      const message = `${kind}/${flower.stage}`;
+      assert.equal(artwork.facing[kind][flower.stage], 'front', message);
+      const expected = {
+        visualStage: flower.stage,
+        nativeFacing: 'front',
+        facing: 'front',
+        mirrored: false,
+      };
+      assert.deepEqual(flowerFacing(flower, 'auto', 'left'), expected, message);
+      assert.deepEqual(flowerFacing(flower, 'auto', 'right'), expected, message);
     }
   }
 });
@@ -89,6 +153,7 @@ test('visual stage selection agrees with the real renderer at every threshold an
       schedule.days * DAY - 1,
       schedule.days * DAY,
       schedule.days * DAY + DAY,
+      ...(schedule.growthStages || []).flatMap(({ day }) => [day * DAY - 1, day * DAY]),
     ]) {
       for (const bloomed of [null, 0, 123456, NaN]) {
         const flower = { kind, growth, bloomed };
@@ -99,15 +164,8 @@ test('visual stage selection agrees with the real renderer at every threshold an
 });
 
 test('manual original and mirrored choices override every stage while legacy left/right preserve intent', () => {
-  for (const kind of Object.keys(approved))
-    for (const stage of stages) {
-      const flower = {
-        kind,
-        growth:
-          stage === 'seedling'
-            ? 0
-            : (stage === 'bud' ? species[kind].stages[1] : species[kind].days) * DAY,
-      };
+  for (const kind of [...Object.keys(approved), ...crops])
+    for (const flower of stageFlowers(kind)) {
       assert.equal(flowerFacing(flower, 'original', 'left').mirrored, false);
       assert.equal(flowerFacing(flower, 'mirrored', 'right').mirrored, true);
       for (const mode of ['left', 'right']) {

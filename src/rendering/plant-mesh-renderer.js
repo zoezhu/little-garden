@@ -147,12 +147,12 @@ function prepare(asset) {
 export const ready = Promise.all([sourcesReady, approved.ready]).then(() => {
   initialize();
   for (const { id } of species)
-    for (const stage of stages) {
-      const asset = assets[id][stage],
-        config =
-          id === 'cosmos' && stage === 'bloom'
-            ? { groundTop: 0.842, branches: approvedBranches }
-            : rigs[`${id}/${stage}`];
+    for (const [stage, asset] of Object.entries(assets[id])) {
+      if (asset.static) continue;
+      const config =
+        id === 'cosmos' && stage === 'bloom'
+          ? { groundTop: 0.842, branches: approvedBranches }
+          : rigs[`${id}/${stage}`];
       if (!config) throw Error(`Missing authored anatomy: ${id}/${stage}`);
       asset.rig = config;
       asset.rootY = config.groundTop * 1000;
@@ -174,8 +174,9 @@ export function frame(
   interaction = null,
   plantOnly = false,
 ) {
-  if (!gl || gl.isContextLost()) throw Error('Plant graphics context unavailable');
   const asset = assets[kind]?.[stage];
+  if (asset?.static) return plantOnly ? plantSource(kind, stage) : asset.source;
+  if (!gl || gl.isContextLost()) throw Error('Plant graphics context unavailable');
   if (!program || !asset?.rig) throw Error(`Unready organic flower ${kind}/${stage}`);
   if (kind === 'cosmos' && stage === 'bloom') {
     approved.render(pc, seconds, { width: 1000, height: 1000, growth, interaction, plantOnly });
@@ -272,7 +273,7 @@ export function renderOverlay(ctx, kind, stage) {
   ctx.drawImage(frame(kind, stage, 0), 0, 0, ctx.canvas.width, ctx.canvas.height);
   ctx.save();
   ctx.scale(ctx.canvas.width / 1000, ctx.canvas.height / 1000);
-  assets[kind][stage].rig.branches.forEach((branch, index) => {
+  (assets[kind][stage].rig?.branches || []).forEach((branch, index) => {
     ctx.strokeStyle = ['#d35579', '#31824d', '#458dcb', '#af8731', '#7c58b0'][index % 5];
     ctx.fillStyle = ctx.strokeStyle;
     ctx.lineWidth = 1.5;
@@ -295,6 +296,7 @@ export function renderOverlay(ctx, kind, stage) {
 export function auditInfluences(kind, stage) {
   if (kind === 'cosmos' && stage === 'bloom') return { kind, stage, preserved: true, pairs: [] };
   const asset = assets[kind][stage];
+  if (asset.static) return { kind, stage, preserved: true, pairs: [] };
   prepare(asset);
   const rgba = asset.source.getContext('2d').getImageData(0, 0, 1000, 1000).data;
   const angles = poseFor(asset.rig, 2.1),

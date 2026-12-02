@@ -14,8 +14,7 @@
       <nav class="page-menu" aria-label="花房菜单">
         <button data-page="status" aria-pressed="true">花房</button
         ><button data-page="book" aria-pressed="false">花册</button
-        ><button data-page="settings" aria-pressed="false" hidden>设置</button
-        ><button data-page="ending" aria-pressed="false" hidden>结束</button>
+        ><button data-page="settings" aria-pressed="false">设置</button>
       </nav>
     </header>
     <main>
@@ -44,20 +43,60 @@
       </section>
       <section id="planting">
         <div class="planting-heading">
-          <h2>选一种花吧</h2>
+          <h2>选一株来种吧</h2>
           <button id="cancel-plant" hidden>取消</button>
         </div>
-        <p id="planting-capacity-note" class="muted">最多养 3 株，合栽花丛算 1 株。</p>
-        <div class="species" aria-label="选择花种"></div>
+        <p id="planting-capacity-note" class="muted" role="status">
+          最多同时显示 5 处，合栽的一丛算 1 处。未显示的植物不占名额。
+        </p>
+        <div class="species-categories" role="tablist" aria-label="植物分类">
+          <button
+            id="category-flower"
+            type="button"
+            role="tab"
+            data-category="flower"
+            aria-selected="true"
+            aria-controls="species-panel"
+          >
+            花卉
+          </button>
+          <button
+            id="category-crop"
+            type="button"
+            role="tab"
+            data-category="crop"
+            aria-selected="false"
+            aria-controls="species-panel"
+            tabindex="-1"
+          >
+            农作物
+          </button>
+        </div>
+        <div id="species-panel" role="tabpanel" aria-labelledby="category-flower">
+          <div class="species" aria-label="选择植物"></div>
+          <p id="species-empty" class="muted" role="status" hidden>这里暂时还没有可选植物。</p>
+        </div>
         <label class="name"
           >给它取个名字 <input id="name" maxlength="12" placeholder="也可以不取名字"
         /></label>
         <p class="muted planting-name-note">最多 12 个字符。可以稍后起名，起名后还能改 1 次。</p>
       </section>
       <section id="settings-flower-section" hidden>
-        <nav id="settings-flower-switcher" aria-label="选择要设置的小花"></nav>
+        <nav id="settings-flower-switcher" aria-label="选择要设置的植物"></nav>
         <p class="settings-flower-caption">正在设置：<strong id="settings-flower-name"></strong></p>
-        <p class="muted settings-scope-note">以下设置只对这株花生效。</p>
+        <div
+          id="display-preferences"
+          class="plant-display-controls"
+          role="group"
+          aria-label="当前植物的桌面显示"
+        >
+          <div class="plant-display-heading">
+            <span id="plant-display-status" role="status"></span>
+            <button id="plant-display" type="button" aria-describedby="plant-display-help"></button>
+          </div>
+          <p id="plant-display-help" class="muted" role="status"></p>
+        </div>
+        <p class="muted settings-scope-note">以下设置只对这一株生效。</p>
         <form id="flower-naming">
           <label for="flower-name-input">名字</label>
           <div class="flower-name-controls">
@@ -66,7 +105,7 @@
               maxlength="12"
               autocomplete="off"
               spellcheck="false"
-              placeholder="给这株花起个名字"
+              placeholder="给这一株起个名字"
               aria-describedby="flower-name-help flower-name-message"
             /><button id="flower-name-save" type="submit">起名</button>
           </div>
@@ -98,7 +137,7 @@
             ></canvas>
             <div>
               <h3 id="co-planting-caption"></h3>
-              <p class="muted">整丛占 1 个名额。每株都保留自己的名字和成长记录。</p>
+              <p class="muted">每株可以单独隐藏或显示。整丛有植物显示时占 1 个名额。</p>
             </div>
           </div>
           <div id="co-planting-reorder" hidden>
@@ -106,7 +145,7 @@
             <div
               id="co-planting-reorder-cards"
               role="group"
-              aria-label="从左到右的小花，依次选择两株交换位置"
+              aria-label="从左到右的植物，依次选择两株交换位置"
               aria-describedby="co-planting-reorder-hint"
             ></div>
             <div class="co-planting-reorder-actions">
@@ -129,7 +168,7 @@
               <span>靠近</span><span>分散</span>
             </div>
           </div>
-          <ul id="co-planting-members" aria-label="一起种着的小花"></ul>
+          <ul id="co-planting-members" aria-label="一起种着的植物"></ul>
           <p id="co-planting-capacity" class="muted" role="status" hidden></p>
           <div class="co-planting-actions">
             <button id="co-planting-split-all" type="button">全部分开</button>
@@ -143,16 +182,20 @@
         <div id="pots"></div>
       </section>
       <section id="plant-action">
-        <div class="plant-actions"><button class="primary" id="plant">种下这一株</button></div>
+        <div class="plant-actions">
+          <button class="primary" id="plant" aria-describedby="planting-capacity-note">
+            种下这一株
+          </button>
+        </div>
         <p class="muted">
           周末和中国大陆节假日不计缺席。其余缺席时间累计满 3 天后逐渐萎蔫，满 30
-          天会死亡；萎蔫后保持小花可见可以恢复。
+          天会死亡；萎蔫后保持植物可见可以恢复。关闭桌面显示期间暂停缺席惩罚。
         </p>
       </section>
       <section id="living" hidden>
         <h2>安放在桌面上</h2>
         <div class="preference-group" role="group" aria-labelledby="desktop-preferences-title">
-          <h3 id="desktop-preferences-title">桌面显示</h3>
+          <h3 id="desktop-preferences-title">桌面外观</h3>
           <label class="preference-row"
             ><span>显示尺寸</span
             ><select id="size">
@@ -163,7 +206,7 @@
           >
           <label class="preference-row"
             ><span>朝向</span
-            ><select id="facing" aria-label="小花朝向">
+            ><select id="facing" aria-label="植株朝向">
               <option value="auto">自动</option>
               <option value="original">原画</option>
               <option value="mirrored">水平翻转</option>
@@ -171,7 +214,7 @@
           >
           <div class="preference-row transparency-row">
             <label for="transparency"
-              >透明度<small id="transparency-help">花朵、名字和气泡一起变淡</small></label
+              >透明度<small id="transparency-help">植物、名字和气泡一起变淡</small></label
             >
             <div class="transparency-control">
               <input
@@ -190,18 +233,14 @@
             ><input class="preference-switch" type="checkbox" role="switch" id="top"
           /></label>
           <label class="preference-row"
-            ><span>暂时隐藏</span
-            ><input class="preference-switch" type="checkbox" role="switch" id="hidden"
-          /></label>
-          <label class="preference-row"
             ><span>鼠标穿透</span
             ><input class="preference-switch" type="checkbox" role="switch" id="pass"
           /></label>
           <p class="preference-note">
-            拖动花株调整位置，右键打开菜单。隐藏或完全遮挡时不累计可见时长。
+            拖动植株调整位置，右键打开菜单。未显示时暂停缺席惩罚；完全遮挡时不累计可见时长。
           </p>
           <p class="preference-shortcut">
-            <kbd>⌘ / Ctrl + Shift + B</kbd><span>找回小花并关闭穿透</span>
+            <kbd>⌘ / Ctrl + Shift + B</kbd><span>找回正在显示的植物并关闭穿透</span>
           </p>
         </div>
         <div class="preference-group" role="group" aria-labelledby="reminder-preferences-title">
@@ -227,7 +266,7 @@
         <div class="vacation">
           <h2>安心去休息</h2>
           <p class="muted">
-            周末、中国大陆节假日和你的假期不累计缺席，健康的小花仍按真实时间生长。调休周末也受保护。<br />其余缺席时间累计满
+            周末、中国大陆节假日和你的假期不累计缺席，健康的植物仍按真实时间生长。调休周末也受保护。<br />其余缺席时间累计满
             3 天后开始蔫，满 30 天才死亡。
           </p>
           <p id="calendar-note" class="muted"></p>
@@ -242,35 +281,22 @@
           </p>
         </div>
       </section>
+      <section id="plant-memory" hidden>
+        <h2>生长记录</h2>
+        <p class="muted">保存当前植物的图片。名字和成长记录会一直保留在花册里。</p>
+        <button id="memory" type="button">保存这株的图片</button>
+      </section>
       <section id="app-settings" hidden>
         <h2>应用设置</h2>
         <label class="check"><input type="checkbox" id="login" />开机启动一小株</label>
-      </section>
-      <section id="ending" hidden>
-        <h2>留下生长记录</h2>
-        <nav id="ending-flower-switcher" aria-label="选择要保存或移除的小花"></nav>
-        <p class="ending-flower-caption">
-          当前花株：<strong id="ending-flower-name"></strong
-          ><span id="ending-flower-species"></span>
-        </p>
-        <p class="muted">保存图片和移除只针对这株花。移除后，名字和生长阶段会保留在花册里。</p>
         <div class="footer-actions">
-          <button id="export">导出全部存档</button><button id="memory">保存图片</button
-          ><button id="farewell" class="quiet">移除这株花</button>
+          <button id="export" type="button">导出全部存档</button>
         </div>
       </section>
       <p id="message" role="status"></p>
     </main>
-    <nav id="flower-switcher" aria-label="切换小花" hidden></nav>
+    <nav id="flower-switcher" aria-label="切换植物" hidden></nav>
     <button id="add-flower" aria-label="再种一棵" title="再种一棵" hidden>＋</button>
-    <dialog id="goodbye">
-      <h2>移除这株花吗？</h2>
-      <p id="goodbye-flower" class="muted"></p>
-      <p>只移除这株花，其他小花会继续生长。<br />它的名字和生长阶段会保留在花册里。</p>
-      <p id="goodbye-message" role="status"></p>
-      <button id="saveLeave" class="primary">保存图片并移除</button
-      ><button id="leave">直接移除</button><button id="stay">继续种着</button>
-    </dialog>
     <script type="module" src="./garden-window.js"></script>
   </body>
 </html>

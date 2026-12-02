@@ -1,5 +1,6 @@
 const { advance, stage, stagePlan } = require('./lifecycle.cjs');
 const { normalizeNaming } = require('./naming.cjs');
+const { displayClockPolicy } = require('./display-clock.cjs');
 
 const copy = (value) => structuredClone(value);
 const object = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -217,6 +218,7 @@ function firstCrossing(before, now, accompanied, policy, predicate) {
   return { at: low, snapshot: advance(copy(before), low, accompanied, policy) };
 }
 function advanceFlowerRecord(garden, record, now, accompanied, policy = record.settings || {}) {
+  policy = displayClockPolicy(record, policy);
   const entry = entryFor(garden, record),
     before = copy(record.flower),
     pot = potOf(record);

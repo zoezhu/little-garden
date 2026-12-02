@@ -11,6 +11,7 @@ import { bubbleCopyFor } from '../../data/bubble-copy.js';
 import artwork from '../../data/artwork.json' with { type: 'json' };
 import { artworkURL } from '../../rendering/artwork-url.js';
 import { gestureAt } from './preview-timing.js';
+import { previewStages, previewStageLabel, previewStageNote } from './plant-preview-stages.js';
 
 const labels = { seedling: '幼苗', bud: '花苞', bloom: '盛开' };
 const duration = 13,
@@ -69,29 +70,29 @@ function positionNotes() {
 function build() {
   gallery.replaceChildren();
   tiles = [];
-  for (const stage of stages)
-    for (const kind of overview ? species : species.filter((item) => item.id === selected)) {
+  for (const kind of overview ? species : species.filter((item) => item.id === selected))
+    for (const { key: stage, label: stageLabel } of previewStages(kind.id)) {
       const card = document.createElement('article');
       card.className = 'plant-card';
       const heading = document.createElement('h2');
       heading.className = 'stage-label';
-      heading.textContent = labels[stage] || stage;
+      heading.textContent = stageLabel;
       const scene = document.createElement('div');
       scene.className = 'scene';
       const note = document.createElement('p');
       note.className = 'note';
-      note.textContent = bubbleCopyFor(kind.id).preview[stage];
+      note.textContent = previewStageNote(kind.id, stage);
       const canvas = document.createElement('canvas');
       canvas.width = 480;
       canvas.height = 480;
-      canvas.setAttribute('aria-label', kind.name + ' · ' + labels[stage]);
+      canvas.setAttribute('aria-label', kind.name + ' · ' + stageLabel);
       scene.append(note, canvas);
       const name = document.createElement('h3');
       name.className = 'plant-name';
       name.textContent = kind.name;
       const size = document.createElement('p');
       size.className = 'plant-size';
-      size.textContent = large ? '放大看动作' : '桌面大小 · 160 px';
+      size.textContent = large ? '放大看' : '桌面大小 · 160 px';
       card.append(heading, scene, name, size);
       gallery.append(card);
       tiles.push({ canvas, note, kind: kind.id, stage });
@@ -124,6 +125,7 @@ function stopOverviewVideo() {
 async function enableOverviewVideo(available) {
   const request = ++videoRequest;
   overviewVideoAvailable = false;
+  document.querySelector('#flower-video')?.setAttribute('disabled', '');
   if (!available) {
     stopOverviewVideo();
     overviewVideo.removeAttribute('src');
@@ -135,6 +137,7 @@ async function enableOverviewVideo(available) {
     if (request !== videoRequest) return false;
     overviewVideo.src = url;
     overviewVideoAvailable = true;
+    document.querySelector('#flower-video')?.removeAttribute('disabled');
     return true;
   } catch (error) {
     if (request === videoRequest) {
@@ -154,27 +157,43 @@ function play() {
     playing = false;
     elapsed = duration;
     pauseButton.disabled = true;
+    pauseButton.textContent = '暂停';
+    stopOverviewVideo();
     paint(-1, false);
-    if (!overviewVideoAvailable) {
-      status.textContent = '总览视频尚未导出，请先选择一种花看动作';
-      return;
-    }
-    gallery.hidden = true;
-    videoPanel.hidden = false;
-    document.querySelector('#size').disabled = true;
-    overviewVideo.currentTime = 0;
-    overviewVideo.play().catch(() => {
-      status.textContent = '总览视频暂时无法播放，请选择一种花看动作';
-    });
+    status.textContent = '全部植物的生长形态；选择一种可以仔细看看';
     return;
   }
   stopOverviewVideo();
+  if (previewStages(selected).every(({ key }) => assets[selected][key].static)) {
+    playing = false;
+    elapsed = duration;
+    pauseButton.disabled = true;
+    pauseButton.textContent = '暂停';
+    paint(-1, true);
+    status.textContent = '从破土到成熟，看看每一步的变化';
+    return;
+  }
   elapsed = 0;
   startedAt = performance.now();
   playing = true;
   pauseButton.disabled = false;
   pauseButton.textContent = '暂停';
   tick(startedAt);
+}
+function playOverviewVideo() {
+  if (!overviewVideoAvailable) return;
+  cancelAnimationFrame(raf);
+  raf = 0;
+  playing = false;
+  overview = true;
+  document.querySelector('#overview').setAttribute('aria-pressed', 'true');
+  gallery.hidden = true;
+  videoPanel.hidden = false;
+  document.querySelector('#size').disabled = true;
+  overviewVideo.currentTime = 0;
+  overviewVideo.play().catch(() => {
+    status.textContent = '花卉动作视频暂时无法播放';
+  });
 }
 function pause() {
   if (overview && !videoPanel.hidden) {
@@ -378,15 +397,18 @@ function performanceReport({ samples = 20 } = {}) {
       maxMs: sorted.at(-1),
     };
   };
-  const canvases = stages.map(() => canvasOf(480)),
+  const canvases = Array.from(
+      { length: Math.max(...species.map((kind) => previewStages(kind.id).length)) },
+      () => canvasOf(480),
+    ),
     reports = [];
   for (const kind of species) {
     const values = [];
     for (let index = 0; index < samples; index++) {
       const seconds = 0.61 + (index / (samples - 1)) * 2.57,
         start = performance.now();
-      for (let stage = 0; stage < stages.length; stage++)
-        drawPlant(canvases[stage], kind.id, stages[stage], seconds);
+      for (const [index, stage] of previewStages(kind.id).entries())
+        drawPlant(canvases[index], kind.id, stage.key, seconds);
       values.push(performance.now() - start);
     }
     reports.push({ kind: kind.id, ...summarize(values) });
@@ -394,28 +416,30 @@ function performanceReport({ samples = 20 } = {}) {
   const overviewTimes = [];
   for (let index = 0; index < 6; index++) {
     const start = performance.now();
-    for (const stage of stages)
-      for (const kind of species) drawPlant(canvases[0], kind.id, stage, 0.73 + index * 0.43);
+    for (const kind of species)
+      for (const stage of previewStages(kind.id))
+        drawPlant(canvases[0], kind.id, stage.key, 0.73 + index * 0.43);
     overviewTimes.push(performance.now() - start);
   }
   return {
     method:
-      'Synchronous shared GPU render plus immediate 480 px Canvas copy; different seconds each sample, three stages per species.',
+      'Synchronous shared GPU render plus immediate 480 px Canvas copy; different seconds each sample, all authored stages per species.',
     targetFrameMs: 1000 / 30,
     species: reports,
     overview: summarize(overviewTimes),
   };
 }
 function exportContact(kind) {
-  const canvas = canvasOf(1440, 1120),
+  const plan = previewStages(kind),
+    canvas = canvasOf(1440, 130 + plan.length * 330),
     ctx = canvas.getContext('2d'),
     scratch = canvasOf(1000),
     name = species.find((item) => item.id === kind)?.name || kind;
   ctx.fillStyle = '#f7f5ed';
-  ctx.fillRect(0, 0, 1440, 1120);
-  label(ctx, name + ' · 三阶段动作检查', 720, 44, 28, '#424f40');
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  label(ctx, name + ' · 生长形态与动作', 720, 44, 28, '#424f40');
   label(ctx, '每组左浅底、右深底；静止 / 2.1 秒 / 3.5 秒', 720, 78, 15);
-  for (const [row, stage] of stages.entries())
+  for (const [row, { key: stage, label: stageLabel }] of plan.entries())
     for (const [column, seconds] of [-1, 2.1, 3.5].entries()) {
       drawPlant(scratch, kind, stage, seconds);
       const x = column * 480,
@@ -428,7 +452,7 @@ function exportContact(kind) {
       }
       label(
         ctx,
-        labels[stage] + ' · ' + (seconds < 0 ? '静止' : seconds.toFixed(1) + ' s'),
+        stageLabel + ' · ' + (seconds < 0 ? '静止' : seconds.toFixed(1) + ' s'),
         x + 240,
         y + 295,
         15,
@@ -460,7 +484,14 @@ function exportJoints(kind, stage) {
     name = species.find((item) => item.id === kind)?.name || kind;
   ctx.fillStyle = '#f7f5ed';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
-  label(ctx, name + ' · ' + labels[stage] + ' · 连接处局部', 720, 40, 26, '#424f40');
+  label(
+    ctx,
+    name + ' · ' + previewStageLabel(kind, stage) + ' · 连接处局部',
+    720,
+    40,
+    26,
+    '#424f40',
+  );
   label(ctx, '真实 1000 px 渲染，局部放大 3 倍；左浅底、右深底', 720, 76, 15);
   for (const [column, seconds] of [-1, 2.1, 3.5].entries()) {
     drawPlant(scratch, kind, stage, seconds);
@@ -521,7 +552,8 @@ function bubble(ctx, cx, cy, content) {
     label(ctx, text, cx, cy - height + 19 + index * 18, 12, '#829173'),
   );
 }
-const sceneCanvas = canvasOf(100 + 210 * species.length, 1120),
+const motionSpecies = species.filter((kind) => previewStages(kind.id).length === stages.length);
+const sceneCanvas = canvasOf(100 + 210 * motionSpecies.length, 1120),
   sceneScratch = canvasOf(1000);
 // Export scripts supply their versioned frame directory; the interactive preview
 // renders directly and does not depend on generated QA files.
@@ -532,7 +564,7 @@ async function savedImages(index) {
   if (index === 0 && idleSavedImages) return idleSavedImages;
   const images = await Promise.all(
     stages.flatMap((stage) =>
-      species.map(async (kind) => {
+      motionSpecies.map(async (kind) => {
         const image = new Image();
         await new Promise((resolve, reject) => {
           image.onload = resolve;
@@ -560,20 +592,20 @@ async function exportScene(time, { savedFrame = null } = {}) {
   label(ctx, '花与叶，慢慢舒展', sceneCanvas.width / 2, 48, 31, '#424f40');
   label(
     ctx,
-    `${species.length} 种花 · 三个生长阶段 · ${description(time)}`,
+    `${motionSpecies.length} 种花 · 三个生长阶段 · ${description(time)}`,
     sceneCanvas.width / 2,
     86,
     16,
   );
-  for (const [column, kind] of species.entries())
+  for (const [column, kind] of motionSpecies.entries())
     label(ctx, kind.name, 155 + column * 210, 133, 17, '#536248');
   for (const [row, stage] of stages.entries())
-    for (const [column, kind] of species.entries()) {
+    for (const [column, kind] of motionSpecies.entries()) {
       const center = 155 + column * 210,
         y = 165 + row * 285;
       if (column === 0) label(ctx, labels[stage], 30, y + 150, 15, '#8c987d');
       if (images)
-        ctx.drawImage(images[row * species.length + column], center - 80, y + 65, 160, 160);
+        ctx.drawImage(images[row * motionSpecies.length + column], center - 80, y + 65, 160, 160);
       else {
         drawPlant(sceneScratch, kind.id, stage, seconds);
         ctx.drawImage(sceneScratch, center - 80, y + 65, 160, 160);
@@ -582,7 +614,7 @@ async function exportScene(time, { savedFrame = null } = {}) {
         const visibleTop = ((assets[kind.id][stage].box?.t || 0) / 1000) * 160;
         bubble(ctx, center, y + 65 + visibleTop - 13, bubbleCopyFor(kind.id).preview[stage]);
       }
-      if (column < species.length - 1) {
+      if (column < motionSpecies.length - 1) {
         ctx.strokeStyle = '#e8e8de';
         ctx.beginPath();
         ctx.moveTo(center + 105, y + 65);
@@ -616,7 +648,9 @@ const previewReady = ready
       play();
     };
     document.querySelector('#replay').disabled = false;
-    document.querySelector('#replay').onclick = play;
+    document.querySelector('#replay').onclick = () =>
+      videoPanel.hidden ? play() : playOverviewVideo();
+    document.querySelector('#flower-video').onclick = playOverviewVideo;
     pauseButton.onclick = pause;
     document.querySelector('#overview').onclick = () => {
       setView(overview ? 'species' : 'overview');
@@ -631,7 +665,7 @@ const previewReady = ready
     };
     build();
     paint(-1);
-    status.textContent = '选一种花，点「再看一遍」';
+    status.textContent = '选一种植物，看看它的成长';
     return true;
   })
   .catch((error) => {
@@ -665,6 +699,7 @@ window.organicPreview = {
   ready: previewReady,
   species,
   stages,
+  stagesFor: previewStages,
   gestureDuration,
   play,
   pause,

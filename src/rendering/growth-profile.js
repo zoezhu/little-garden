@@ -5,6 +5,11 @@ export const DAY = 86400000;
 export const schedules = Object.fromEntries(
   speciesList.map((kind) => [kind.id, { bud: kind.stages[1], bloom: kind.days }]),
 );
+const growthPlans = Object.fromEntries(
+  speciesList
+    .filter((kind) => kind.growthStages?.length)
+    .map((kind) => [kind.id, kind.growthStages]),
+);
 const growthRanges = {
   'saussurea-laniceps': { stem: 0.9, budStem: 0.97, leaf: 0.91, width: 0.87, head: 0.94 },
   'rheum-nobile': { stem: 0.86, budStem: 0.88, leaf: 0.91, width: 0.87, head: 0.96 },
@@ -40,13 +45,24 @@ export function growthProfile(flower) {
   const schedule = schedules[flower?.kind];
   if (!schedule) return null;
   const days = Math.max(0, Number.isFinite(flower.growth) ? flower.growth / DAY : 0);
-  const stage = Number.isFinite(flower.bloomed)
-    ? 'bloom'
-    : days < schedule.bud
-      ? 'seedling'
-      : days < schedule.bloom
-        ? 'bud'
-        : 'bloom';
+  const plan = growthPlans[flower.kind],
+    stepIndex = plan
+      ? Number.isFinite(flower.bloomed)
+        ? plan.length - 1
+        : Math.max(
+            0,
+            plan.findLastIndex((step) => days >= step.day),
+          )
+      : -1,
+    stage = plan
+      ? plan[stepIndex].key
+      : Number.isFinite(flower.bloomed)
+        ? 'bloom'
+        : days < schedule.bud
+          ? 'seedling'
+          : days < schedule.bloom
+            ? 'bud'
+            : 'bloom';
   // Old saves and read-only planting previews need no migration. A genuine
   // bloom timestamp supplies the age of a flower whose growth is already capped.
   const bloomDays =
@@ -56,11 +72,15 @@ export function growthProfile(flower) {
         ? Math.max(0, (flower.checked - flower.bloomed) / DAY)
         : Math.max(0, days - schedule.bloom);
   const progress = clamp(
-    stage === 'seedling'
-      ? days / schedule.bud
-      : stage === 'bud'
-        ? (days - schedule.bud) / (schedule.bloom - schedule.bud)
-        : bloomDays / 3,
+    plan
+      ? stepIndex === plan.length - 1
+        ? 1
+        : (days - plan[stepIndex].day) / (plan[stepIndex + 1].day - plan[stepIndex].day)
+      : stage === 'seedling'
+        ? days / schedule.bud
+        : stage === 'bud'
+          ? (days - schedule.bud) / (schedule.bloom - schedule.bud)
+          : bloomDays / 3,
   );
   // Display size stays compact at every stage; growth changes anatomy only.
   const p = {
@@ -79,6 +99,9 @@ export function growthProfile(flower) {
     poseDays: Math.max(0, bloomDays - 3),
     poseAmount: stage === 'bloom' ? smooth((bloomDays - 3) / 2) : 0,
   };
+  // A fully authored sequence already includes its changing anatomy and scale.
+  // Preserve every drawing instead of applying a flower's three-stage morph.
+  if (plan) return { ...p, poseDays: 0, poseAmount: 0 };
   const scaleRange = youngPlantScales[flower.kind]?.[stage];
   if (scaleRange) p.plantScale = lerp(...scaleRange, smooth(progress));
   if (stage === 'seedling') {

@@ -1,5 +1,6 @@
 import { ready as artReady, paint, gestureDurationMs } from '../../rendering/plant-renderer.js';
 import { speciesList } from '../../data/species.js';
+import { growthLabel as phase } from './growth-label.js';
 
 const DAY = 86400000,
   origin = Date.UTC(2026, 0, 1);
@@ -28,7 +29,7 @@ let selected = species.some((kind) => kind.id === requestedKind) ? requestedKind
 
 function kindOf(id = selected) {
   const kind = species.find((item) => item.id === id);
-  if (!kind) throw Error('Unknown flower: ' + id);
+  if (!kind) throw Error('Unknown plant: ' + id);
   return kind;
 }
 function flowerAt(kind, age) {
@@ -41,21 +42,6 @@ function flowerAt(kind, age) {
     wilt: 0,
     dead: false,
   };
-}
-function phase(kind, age) {
-  return kind.rootDays && age < kind.rootDays
-    ? '扎根'
-    : age < 0.4
-      ? '破土'
-      : age < kind.sprout
-        ? '萌芽'
-        : age < kind.bud
-          ? '幼苗'
-          : age < kind.days
-            ? '花苞'
-            : age < kind.days + 1
-              ? '初开'
-              : '盛开 · 第 ' + Math.floor(age - kind.days) + ' 天';
 }
 function canvasOf(width = 560, height = 720) {
   const canvas = document.createElement('canvas');
@@ -81,7 +67,7 @@ function stop() {
     activeTile = null;
   }
   draw(today, kindOf(), currentAge());
-  playButton.textContent = '让这一天的小花动一下';
+  playButton.textContent = '让这一天的植物动一下';
 }
 function updateDetails() {
   const kind = kindOf(),
@@ -92,6 +78,8 @@ function updateDetails() {
   document.querySelector('#age-label').textContent = '第 ' + day + ' 天 · ' + hour + ' 小时';
   document.querySelector('#hour-label').textContent = hour + ' 小时';
   document.querySelector('#detail-label').textContent = kind.name + ' · ' + phase(kind, age);
+  document.querySelector('#range-note').textContent =
+    `从第 0 天到${kind.growthStages?.at(-1)?.label || '盛开'}后第 6 天 · 仅供外观对照，不修改存档`;
   document.querySelector('#today-label').textContent =
     '第 ' + day + ' 天' + (hour ? ' · ' + hour + ' 小时' : '');
   document.querySelector('#tomorrow-label').textContent =
@@ -126,7 +114,7 @@ function setAge(nextDay, nextHour = 0) {
   day = Math.max(0, Math.min(kindOf().days + 6, Math.floor(Number(nextDay) || 0)));
   hour = Math.max(0, Math.min(23, Math.floor(Number(nextHour) || 0)));
   updateDetails();
-  status.textContent = '同一绘图比例 · 茎叶局部生长，不放大整株';
+  status.textContent = '同一绘图比例 · 对照生长变化，不放大整株';
 }
 function build() {
   gallery.replaceChildren();
@@ -165,7 +153,7 @@ function setSpecies(id) {
   hour = 0;
   select.value = id;
   build();
-  status.textContent = '一天一天对照；点击小花，才会播放动作';
+  status.textContent = '一天一天对照；点击植物，才会播放动作';
   return true;
 }
 function text(ctx, value, x, y, size = 15, color = '#7d8c6d', align = 'center') {
@@ -312,11 +300,11 @@ const ready = artReady
     hourSlider.oninput = () => setAge(day, hourSlider.value);
     playButton.onclick = () => play();
     build();
-    status.textContent = '一天一天对照；点击小花，才会播放动作';
+    status.textContent = '一天一天对照；点击植物，才会播放动作';
     return true;
   })
   .catch((error) => {
-    status.textContent = '小花暂时未准备好';
+    status.textContent = '植物暂时未准备好';
     const warning = document.createElement('p');
     warning.className = 'load-error';
     warning.textContent = error.message;

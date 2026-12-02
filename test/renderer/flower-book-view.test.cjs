@@ -191,6 +191,30 @@ test('correct milestones and health snapshots pass through while stage edits inv
   assert.equal(growthProfile(h.painted[2]).stage, 'bud');
 });
 
+test('every explicit growth milestone keeps its own thumbnail when a recorded schedule changes', async () => {
+  const { growthProfile } = await growthReady;
+  const kinds = speciesList.filter((kind) => kind.growthStages?.length);
+  assert.ok(kinds.length, 'the production catalogue includes multi-stage plants');
+  for (const kind of kinds) {
+    const h = harness(growthProfile);
+    const events = kind.growthStages.map((milestone) => ({
+      id: `${kind.id}-${milestone.key}`,
+      stage: milestone.key,
+      label: milestone.label,
+      at: planted + milestone.day * DAY,
+      snapshot: { ...create(kind.id, '', planted), growth: 0 },
+    }));
+    const before = structuredClone(events);
+    showEvents(h, kind.id, events);
+    assert.deepEqual(
+      h.painted.map((snapshot) => growthProfile(snapshot).stage),
+      kind.growthStages.map((milestone) => milestone.key),
+      `${kind.id}: all milestones retain their distinct appearance`,
+    );
+    assert.deepEqual(events, before, 'viewing a history never mutates stored records');
+  }
+});
+
 test('book navigation returns one level and reset returns to the root from a detail', () => {
   const h = harness(),
     entries = [entry('a', 100)];

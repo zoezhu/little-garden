@@ -11,6 +11,7 @@ const root = path.join(__dirname, '../..'),
   archive = process.argv.find((arg) => arg.startsWith('--archive='));
 const sourceRoot = archive ? path.resolve(archive.slice(10)) : root,
   out = qaDirectory(root, 'bubble-spacing' + (archive ? '-packaged' : ''));
+const { singleDimensions } = require(path.join(sourceRoot, 'src/shared/planting-geometry.js'));
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'bloom-bubble-spacing-qa-'));
 const catalog = JSON.parse(
   fs.readFileSync(path.join(sourceRoot, 'src/data/bubble-copy.json'), 'utf8'),
@@ -198,8 +199,9 @@ async function greeting(label, longName = false) {
 }
 async function resize(size) {
   state = { ...state, settings: { ...state.settings, size } };
-  win.setSize(size, Math.round(size * 1.55));
-  await until(async () => (await read()).width === size, 'resize ' + size);
+  const { width, height } = singleDimensions(size);
+  win.setSize(width, height);
+  await until(async () => (await read()).width === width, 'resize ' + size);
   await settled();
 }
 app.whenReady().then(async () => {
@@ -211,8 +213,7 @@ app.whenReady().then(async () => {
   }, 90000);
   try {
     win = new BrowserWindow({
-      width: 160,
-      height: 248,
+      ...singleDimensions(state.settings.size),
       frame: false,
       show: false,
       transparent: true,

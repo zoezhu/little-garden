@@ -1,5 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
+const { singleDimensions } = require('../../src/shared/planting-geometry.js');
 const {
   surfaceRect,
   rootOverlap,
@@ -7,6 +8,20 @@ const {
   clusterPlacement,
   separatedPlacements,
 } = require('../../src/main/co-planting-placement.cjs');
+
+test('saved size tiers now render smaller without changing their identities or mapping twice', () => {
+  for (const [tier, width, height] of [
+    [160, 130, 202],
+    [220, 160, 248],
+    [280, 220, 341],
+  ]) {
+    assert.deepEqual(singleDimensions(tier), { width, height });
+    assert.deepEqual(clusterDimensions(tier, 2, 55), {
+      width: Math.round(width * (1.1 + 0.48 * 0.55 + 0.12)),
+      height,
+    });
+  }
+});
 
 test('merge overlap uses the soil region below the bubble margin, not touching flower heads', () => {
   const bounds = { x: 100, y: 200, width: 220, height: 345 };

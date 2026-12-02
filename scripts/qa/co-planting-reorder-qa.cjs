@@ -7,7 +7,7 @@ const os = require('node:os');
 const path = require('node:path');
 const Module = require('node:module');
 const { qaDirectory } = require('../lib/release-paths.cjs');
-const { normalizeGarden } = require('../../src/domain/garden.cjs');
+const { MAX_FLOWERS, normalizeGarden } = require('../../src/domain/garden.cjs');
 const { mergeClusters } = require('../../src/domain/co-planting.cjs');
 const { create, DAY, species } = require('../../src/domain/lifecycle.cjs');
 const { DEFAULT_SETTINGS } = require('../../src/domain/preferences.cjs');
@@ -34,7 +34,14 @@ app.commandLine.appendSwitch('disable-renderer-backgrounding');
 
 if (!restore) {
   const now = Date.now(),
-    kinds = ['sunflower', 'sunflower', 'tulip', 'daisy', 'lavender'];
+    kinds = [
+      'sunflower',
+      'sunflower',
+      'tulip',
+      ...Array.from({ length: MAX_FLOWERS - 1 }, (_, index) =>
+        index % 2 === 0 ? 'daisy' : 'lavender',
+      ),
+    ];
   let garden = normalizeGarden(
     {
       flowers: kinds.map((kind, index) => ({
@@ -44,7 +51,7 @@ if (!restore) {
           growth: species[kind].days * DAY,
           checked: now,
           lastSeen: now,
-          bloomed: now - 8 * DAY,
+          bloomed: now - 12 * DAY,
         },
         settings: { ...DEFAULT_SETTINGS, reminders: 0 },
         position: { x: 160 + index * 160, y: 150, width: 220, height: 341 },
@@ -139,7 +146,7 @@ async function assertRetainedFocus(win) {
 const cardSelector = (id) => `.co-planting-reorder-card[data-flower-id="${id}"]`;
 const order = (cluster) =>
   [...cluster.memberIds].sort((a, b) => cluster.layout[a].x - cluster.layout[b].x);
-async function desktopGroup(count = 3) {
+async function desktopGroup(count = MAX_FLOWERS) {
   await until(() => windows('desktop-flower').length === count, `${count} desktop windows`);
   return until(async () => {
     for (const win of windows('desktop-flower')) {
@@ -238,7 +245,7 @@ app.whenReady().then(async () => {
     const settings = await openReorderFromMenu(entry);
     const current = await call(settings, 'state');
     assert.equal(current.recordId, 'reorder-1', 'context menu keeps the requested flower selected');
-    assert.equal(current.plantingUnitCount, 3);
+    assert.equal(current.plantingUnitCount, MAX_FLOWERS);
     assert.equal(current.cluster.splitOne.allowed, false);
     assert.deepEqual(await visibleOrder(settings), order(current.cluster));
     pass(
@@ -332,7 +339,15 @@ app.whenReady().then(async () => {
       );
       pass('a final swapped arrangement is ready for the independent restart check');
     } else {
-      await call(settings, 'farewell', { flowerId: 'reorder-2' });
+      await call(settings, 'plant-display', {
+        flowerId: 'reorder-3',
+        clusterId: null,
+        shown: false,
+      });
+      await call(settings, 'split-cluster', {
+        flowerId: 'reorder-2',
+        clusterId: current.cluster.id,
+      });
       const two = await until(async () => {
         const state = await call(settings, 'state');
         return state.cluster?.memberIds.length === 2 && state;

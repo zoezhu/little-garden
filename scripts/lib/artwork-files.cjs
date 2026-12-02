@@ -31,7 +31,9 @@ function source(id, file) {
 function plantSources(artwork = readArtwork()) {
   const atlases = mapping(artwork.atlases, 'atlases');
   const stills = mapping(artwork.stills, 'stills');
+  const sequences = mapping(artwork.sequences || {}, 'sequences');
   const atlasKinds = new Set(atlases.map(([kind]) => kind));
+  const stillKinds = new Set(stills.map(([kind]) => kind));
   const result = [
     ...atlases.map(([kind, file]) => source(`${kind}/atlas`, file)),
     ...stills.flatMap(([kind, files]) => {
@@ -40,6 +42,28 @@ function plantSources(artwork = readArtwork()) {
       if (keys.length !== stages.length || stages.some((stage) => !keys.includes(stage)))
         throw Error(`Expected seedling, bud and bloom artwork for ${kind}`);
       return stages.map((stage) => source(`${kind}/${stage}`, files[stage]));
+    }),
+    ...sequences.map(([kind, definition]) => {
+      if (atlasKinds.has(kind) || stillKinds.has(kind))
+        throw Error(`Plant has multiple artwork sources: ${kind}`);
+      if (
+        !definition ||
+        !Number.isInteger(definition.columns) ||
+        !Number.isInteger(definition.rows) ||
+        definition.columns < 1 ||
+        definition.rows < 1 ||
+        !Array.isArray(definition.frames) ||
+        definition.frames.length !== definition.columns * definition.rows
+      )
+        throw Error(`Invalid growth-sheet grid: ${kind}`);
+      const keys = definition.frames.map((frame) => frame?.key);
+      if (
+        keys.some((key) => typeof key !== 'string' || !/^[a-z][a-z0-9_-]*$/.test(key)) ||
+        new Set(keys).size !== keys.length ||
+        keys.at(-1) !== 'bloom'
+      )
+        throw Error(`Invalid growth-sheet stages: ${kind}`);
+      return source(`${kind}/sequence`, definition.file);
     }),
   ];
   if (!result.length) throw Error('Artwork contains no plant sources');

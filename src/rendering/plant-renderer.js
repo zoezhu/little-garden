@@ -23,7 +23,7 @@ function painting(kind, stage, progress, growth, interaction, strength, plantOnl
   const plantScale = growth?.plantScale ?? 1,
     isolatePlant = plantOnly || plantScale !== 1;
   let frame;
-  if (animatedFrame) {
+  if (animatedFrame && !assets[kind]?.[stage]?.static) {
     try {
       frame = animatedFrame(
         kind,
@@ -42,8 +42,8 @@ function painting(kind, stage, progress, growth, interaction, strength, plantOnl
   return proportionedFrame(frame, kind, stage, plantScale, plantOnly);
 }
 
-export function plantMeshAvailable() {
-  return !!animatedFrame;
+export function plantMeshAvailable(kind, stage = 'bloom') {
+  return !!animatedFrame && (!kind || !!assets[kind]?.[stage]?.rig);
 }
 
 // The mesh owns a reusable surface: callers must copy/draw this result before

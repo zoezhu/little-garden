@@ -126,12 +126,13 @@ test('settings-save modifies only its explicit plant and preserves current selec
     facing: 'left',
     top: false,
     pass: true,
-    hidden: true,
+    hidden: false,
     reminders: 3,
     quietStart: 20,
     quietEnd: 8,
   };
-  const reply = await h.request('settings-save', { flowerId: target.id, ...values, login: true });
+  const { hidden: _hidden, ...settings } = values;
+  const reply = await h.request('settings-save', { flowerId: target.id, ...settings, login: true });
   assert.deepEqual(target.settings, values);
   assert.deepEqual(other, before.flowers[1]);
   assert.deepEqual(active, before.flowers[2]);

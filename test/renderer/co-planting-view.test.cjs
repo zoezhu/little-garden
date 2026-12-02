@@ -198,6 +198,29 @@ test('ordinary broadcasts keep focused controls and busy state blocks duplicate 
   assert.equal(h.actions.length, 1);
 });
 
+test('individual visibility broadcasts keep hidden members identifiable in arrangement controls', () => {
+  const h = harness(),
+    state = { cluster: group(), activeFlowerId: 'a' };
+  h.view.render(state);
+  state.cluster.members[0].shown = false;
+  h.view.render(state);
+  assert.equal(h.nodes.caption.textContent, '一起种着 · 2 株 · 1 株未显示');
+  assert.deepEqual(
+    h.nodes.members.children.map((row) => row.children[0].children[0].textContent),
+    ['小太阳 · 第 1 株 · 未显示', '小太阳 · 第 2 株'],
+  );
+  assert.equal(h.painted.at(-1).cluster.members.length, 2);
+  assert.equal(
+    h.painted.at(-1).cluster.members[0].shown,
+    false,
+    'the renderer receives the visibility mask',
+  );
+  state.cluster.members[0].shown = true;
+  h.view.render(state);
+  assert.equal(h.nodes.caption.textContent, '一起种着 · 2 株');
+  assert.equal(h.nodes.members.children[0].children[0].children[0].textContent, '小太阳 · 第 1 株');
+});
+
 test('old row callbacks retain the original group and a detached plant shows the drag guidance', () => {
   const h = harness();
   h.view.render({ cluster: group('before'), activeFlowerId: 'a' });
@@ -228,12 +251,12 @@ test('capacity can permit splitting one member while blocking the whole group', 
     })),
   );
   cluster.memberIds = cluster.members.map((member) => member.id);
-  cluster.splitOne = { allowed: true, resultingCount: 3, max: 3, reason: '' };
+  cluster.splitOne = { allowed: true, resultingCount: 3, max: 5, reason: '' };
   cluster.splitAll = {
     allowed: false,
     resultingCount: 6,
-    max: 3,
-    reason: '全部分开后超过 3 个名额。',
+    max: 5,
+    reason: '全部分开后超过 5 个名额。',
   };
   h.view.render({ cluster, activeFlowerId: 'a' });
   const one = h.nodes.members.children[0].children[1],
@@ -242,7 +265,7 @@ test('capacity can permit splitting one member while blocking the whole group', 
   assert.equal(all.disabled, true);
   assert.equal(all.title, cluster.splitAll.reason);
   assert.equal(h.nodes.capacity.hidden, false);
-  assert.match(h.nodes.capacity.textContent, /全部分开后将占 6 个名额，最多 3 个/);
+  assert.match(h.nodes.capacity.textContent, /全部分开后将占 6 个名额，最多 5 个/);
   all.onclick();
   one.onclick();
   assert.deepEqual(h.actions, [{ flowerId: 'a', clusterId: 'together', all: false }]);
@@ -262,15 +285,15 @@ test('a capacity-only broadcast refreshes existing buttons without replacing mem
     ...cluster,
     splitOne: {
       allowed: false,
-      resultingCount: 4,
-      max: 3,
-      reason: '拆开后将占 4 个名额，最多 3 个。',
+      resultingCount: 6,
+      max: 5,
+      reason: '拆开后将占 6 个名额，最多 5 个。',
     },
     splitAll: {
       allowed: false,
-      resultingCount: 4,
-      max: 3,
-      reason: '拆开后将占 4 个名额，最多 3 个。',
+      resultingCount: 6,
+      max: 5,
+      reason: '拆开后将占 6 个名额，最多 5 个。',
     },
   };
   h.view.setBusy(true);
@@ -280,15 +303,15 @@ test('a capacity-only broadcast refreshes existing buttons without replacing mem
   assert.equal(one.disabled, true);
   assert.equal(all.disabled, true);
   assert.equal(one.title, full.splitOne.reason);
-  assert.match(h.nodes.capacity.textContent, /^拆开后将占 4 个名额/);
+  assert.match(h.nodes.capacity.textContent, /^拆开后将占 6 个名额/);
   one.onclick();
   all.onclick();
   assert.equal(h.actions.length, 0);
   h.view.render({
     cluster: {
       ...cluster,
-      splitOne: { allowed: true, resultingCount: 3, max: 3 },
-      splitAll: { allowed: true, resultingCount: 3, max: 3 },
+      splitOne: { allowed: true, resultingCount: 5, max: 5 },
+      splitAll: { allowed: true, resultingCount: 5, max: 5 },
     },
     activeFlowerId: 'a',
   });
@@ -305,8 +328,8 @@ test('spacing previews a local draft without mutating saved layout or adopting s
     cluster = {
       ...group(),
       spacing: 100,
-      splitOne: { allowed: false, resultingCount: 4, max: 3, reason: '名额已满' },
-      splitAll: { allowed: false, resultingCount: 4, max: 3, reason: '名额已满' },
+      splitOne: { allowed: false, resultingCount: 6, max: 5, reason: '名额已满' },
+      splitAll: { allowed: false, resultingCount: 6, max: 5, reason: '名额已满' },
     };
   h.view.render({ cluster, activeFlowerId: 'a' }, 135);
   assert.equal(h.nodes.spacing.value, 135);

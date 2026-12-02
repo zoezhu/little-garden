@@ -12,25 +12,44 @@ const root = path.join(__dirname, '../..');
 const archiveArg = process.argv.find((arg) => arg.startsWith('--archive='));
 const sourceRoot = archiveArg ? path.resolve(archiveArg.slice(10)) : root;
 const catalog = require(path.join(sourceRoot, 'src/data/species.json'));
-const { create } = require(path.join(sourceRoot, 'src/domain/lifecycle.cjs'));
+const { create, DAY } = require(path.join(sourceRoot, 'src/domain/lifecycle.cjs'));
 const { DEFAULT_SETTINGS } = require(path.join(sourceRoot, 'src/domain/preferences.cjs'));
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'bloom-species-details-qa-'));
 const out = qaDirectory(root, 'species-details' + (archiveArg ? '-packaged' : ''));
 const longName = '一二三四五六七八九十甲乙';
 const now = Date.now();
 const fixtureKinds = ['sunflower', 'daffodil', 'saussurea-laniceps'];
+function mature(kind, name) {
+  return {
+    ...create(kind, name, now - 100 * DAY),
+    checked: now,
+    lastSeen: now,
+    bloomed: now - 12 * DAY,
+    growth: catalog.find(({ id }) => id === kind).days * DAY,
+  };
+}
 const fixture = {
   version: 2,
   activeFlowerId: 'fixture-0',
   settings: {},
-  flowers: fixtureKinds.map((kind, index) => ({
-    id: 'fixture-' + index,
-    flower: create(kind, ['小葵', longName, '绒绒'][index], now),
-    settings: { ...DEFAULT_SETTINGS, reminders: 0, top: false, size: 160 },
-    position: { x: 80 + index * 180, y: 120, width: 160, height: 248 },
-    lastNote: now,
-    clockQuestion: false,
-  })),
+  flowers: [
+    ...fixtureKinds.map((kind, index) => ({
+      id: 'fixture-' + index,
+      flower: mature(kind, ['小葵', longName, '绒绒'][index]),
+      settings: { ...DEFAULT_SETTINGS, reminders: 0, top: false, size: 160 },
+      position: { x: 80 + index * 180, y: 120, width: 160, height: 248 },
+      lastNote: now,
+      clockQuestion: false,
+    })),
+    ...catalog.map((kind) => ({
+      id: 'species-' + kind.id,
+      flower: mature(kind.id, longName),
+      settings: { ...DEFAULT_SETTINGS, hidden: true, reminders: 0, top: false, size: 160 },
+      position: { x: 280, y: 120, width: 160, height: 248 },
+      lastNote: now,
+      clockQuestion: false,
+    })),
+  ],
 };
 app.setPath('userData', profile);
 app.commandLine.appendSwitch('disable-renderer-backgrounding');
@@ -182,7 +201,7 @@ app.whenReady().then(async () => {
     app.exit(1);
   }, 180000);
   try {
-    assert.equal(catalog.length, 20);
+    assert.equal(catalog.length, 30);
     for (const kind of catalog) {
       for (const field of ['genus', 'taxon', 'habitat']) assert.ok(kind.botany[field]?.trim());
       assert.ok(kind.origin?.trim(), kind.id + ' planting origin');
@@ -194,7 +213,7 @@ app.whenReady().then(async () => {
       }
     }
     pass(
-      'All twenty species have complete classification and three distinct concise introductions',
+      'All catalog species have complete classification and three distinct concise introductions',
     );
     await until(() => tray, 'tray');
     tray.emit('click');
@@ -230,8 +249,8 @@ app.whenReady().then(async () => {
     pass(
       'Switching three real plants updates species metadata and approved descriptions independently',
     );
-    await call('farewell', { flowerId: 'fixture-1' });
-    await call('farewell', { flowerId: 'fixture-2' });
+    for (const flowerId of ['fixture-1', 'fixture-2'])
+      await call('plant-display', { flowerId, clusterId: null, shown: false });
     await page('status');
     await run("document.querySelector('#add-flower').click()");
     await settle();
@@ -260,7 +279,9 @@ app.whenReady().then(async () => {
       picker,
     );
     for (const kind of catalog) {
-      const planted = await call('plant', { kind: kind.id, name: longName });
+      const flowerId = 'species-' + kind.id;
+      await call('plant-display', { flowerId, clusterId: null, shown: true });
+      await call('select-flower', flowerId);
       await page('status');
       const descriptions = [];
       for (let offset = 0; offset < 3; offset++) {
@@ -286,7 +307,7 @@ app.whenReady().then(async () => {
       tray.emit('click');
       await delay(30);
       assert.equal((await read()).description, descriptions[0], 'reopening retains the local day');
-      await call('farewell', { flowerId: planted.activeFlowerId });
+      await call('plant-display', { flowerId, clusterId: null, shown: false });
     }
     pass(
       `All ${catalog.length * 3} introductions rotate by local date, survive navigation/reopening, and stay with the correct species`,
@@ -305,7 +326,8 @@ app.whenReady().then(async () => {
       `All ${catalog.length * 3} paragraphs fit with twelve-character names without covering navigation or flower controls`,
     );
     const saved = JSON.parse(fs.readFileSync(path.join(profile, 'garden.json')));
-    assert.equal(saved.flowers.length, 1);
+    assert.equal(saved.flowers.length, fixture.flowers.length);
+    assert.equal(saved.flowers.filter(({ settings }) => !settings.hidden).length, 1);
     assert.equal(saved.flowers[0].id, 'fixture-0');
     assert.equal(saved.flowers[0].flower.name, '小葵');
     assert.equal(errors.length, 0, errors.join('\n'));

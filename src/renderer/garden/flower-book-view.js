@@ -36,12 +36,17 @@ const status = (entry) => (!entry.active ? '已移除' : entry.flower?.dead ? '�
 
 function milestoneSnapshot(event) {
   const snapshot = event.snapshot,
-    kind = kinds.get(snapshot?.kind),
-    stage = ['rooting', 'emerging', 'sprouting', 'seedling'].includes(event.stage)
-      ? 'seedling'
-      : ['bud', 'bloom'].includes(event.stage)
-        ? event.stage
-        : null;
+    kind = kinds.get(snapshot?.kind);
+  const milestone = kind?.growthStages?.find((step) => step.key === event.stage);
+  if (milestone) {
+    if (growthProfile(snapshot)?.stage === milestone.key) return snapshot;
+    return { ...snapshot, growth: milestone.day * DAY, bloomed: null };
+  }
+  const stage = ['rooting', 'emerging', 'sprouting', 'seedling'].includes(event.stage)
+    ? 'seedling'
+    : ['bud', 'bloom'].includes(event.stage)
+      ? event.stage
+      : null;
   if (!kind || !stage || growthProfile(snapshot)?.stage === stage) return snapshot;
   // Catalog timing may change after a milestone was recorded. Correct only
   // the temporary painting input; saved growth, dates and health events stay intact.
@@ -123,7 +128,7 @@ export function createFlowerBook(root, onNavigate) {
         '花册',
         entries.length
           ? `种过 ${entries.length} 株 · ${count} 个品种 · 正在种 ${entries.filter(growing).length} 株`
-          : '还没有种植记录，从一株小花开始。',
+          : '还没有种植记录，从一株植物开始。',
       ),
     );
     if (!entries.length) return;
@@ -142,7 +147,7 @@ export function createFlowerBook(root, onNavigate) {
       card.append(pixel(kind.id), copy);
       grid.append(card);
     }
-    root.append(grid, element('p', 'book-footnote', '每株分别记下，移除后也会保留。'));
+    root.append(grid, element('p', 'book-footnote', '每株分别记下，未显示的植物也会保留。'));
   }
   function speciesPage() {
     const kind = kinds.get(selectedKind),

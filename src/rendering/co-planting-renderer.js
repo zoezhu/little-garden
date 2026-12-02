@@ -187,9 +187,16 @@ export function paintCluster(
     snapshotsByCanvas.delete(canvas);
     return { members: [], rootBounds: null };
   }
+  const shown = cluster.members.filter(
+    (member) => member.shown !== false && member.settings?.hidden !== true,
+  );
+  if (!shown.length) {
+    snapshotsByCanvas.delete(canvas);
+    return { members: [], rootBounds: null };
+  }
   // A preview and desktop canvas may draw the same IDs with different poses.
   // Own snapshots per surface and release departed members' 1000px images.
-  const snapshots = activeSnapshots(canvas, cluster.members),
+  const snapshots = activeSnapshots(canvas, shown),
     pot = cluster.settings?.pot || 'soil',
     potted = pot !== 'soil' && !!potAssets[pot],
     ratio = spacingRatio(cluster.spacing),
@@ -214,7 +221,7 @@ export function paintCluster(
         metric = measure(member.flower.kind),
         // Preserve headroom in the original mesh rather than clipping petals.
         // A small remaining height adjustment is uniform around the root.
-        safeStem = plantMeshAvailable()
+        safeStem = plantMeshAvailable(member.flower.kind)
           ? Math.min(
               savedLayout.stem,
               (metric.anchor.rootY - 12) / (metric.anchor.rootY - metric.box.t),
@@ -238,6 +245,9 @@ export function paintCluster(
     };
     item.bounds = transformedBounds(item);
   }
+  // Keep the full saved composition for camera, spacing and shared soil.
+  // Removing a member from measurement would move or resize its neighbours.
+  const visibleEntries = entries.filter((item) => shown.includes(item.member));
   const left = Math.max(
       offset + drawingWidth * 0.035,
       Math.min(...entries.map((e) => e.root.x)) - drawingHeight * (potted ? 0.16 : 0.175),
@@ -260,8 +270,10 @@ export function paintCluster(
       );
   if (potted) drawPot(ctx, pot, container);
   else ctx.drawImage(soil.canvas, left, ground.t);
-  entries.sort((a, b) => (a.layout.depth ?? 0.5) - (b.layout.depth ?? 0.5) || b.height - a.height);
-  for (const item of entries) {
+  visibleEntries.sort(
+    (a, b) => (a.layout.depth ?? 0.5) - (b.layout.depth ?? 0.5) || b.height - a.height,
+  );
+  for (const item of visibleEntries) {
     item.image = snapshot(
       snapshots,
       item.member,
@@ -284,9 +296,8 @@ export function paintCluster(
     ctx.scale(item.member.mirrored ? -item.factor : item.factor, item.factor);
     ctx.drawImage(item.image, -item.metric.anchor.rootX, -item.metric.anchor.rootY, 1000, 1000);
     ctx.restore();
-  }
-  // Only the tiny stem tips enter the foreground. Low leaves remain visible.
-  for (const item of entries) {
+    // Cover this stem tip before painting the next member. Drawing all root
+    // patches last would punch soil-shaped holes in fruit growing in front.
     ctx.save();
     ctx.beginPath();
     ctx.rect(
@@ -315,7 +326,7 @@ export function paintCluster(
       };
   return {
     rootBounds: normalized(root, w, h),
-    members: entries.map((item) => ({ ...item, bounds: normalized(item.bounds, w, h) })),
+    members: visibleEntries.map((item) => ({ ...item, bounds: normalized(item.bounds, w, h) })),
   };
 }
 

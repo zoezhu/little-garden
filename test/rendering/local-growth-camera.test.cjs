@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs'),
   path = require('node:path'),
   vm = require('node:vm');
-const catalog = require('../../src/data/species.json');
+const catalog = require('../../src/data/species.json').filter((kind) => !kind.growthStages);
 const originalSource = fs.readFileSync(
   path.join(__dirname, '../../src/rendering/plant-renderer.js'),
   'utf8',

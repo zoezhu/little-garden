@@ -1,4 +1,4 @@
-// Legacy command path: capacity is three desktop planting units; a group uses one.
+// Capacity follows MAX_FLOWERS desktop planting units; a group uses one.
 // electron scripts/qa/five-plant-capacity-qa.cjs --source [--restore]
 // --archive=/absolute/app.asar is supported explicitly, always with isolated userData.
 const { qaDirectory } = require('../lib/release-paths.cjs');
@@ -34,12 +34,14 @@ const savePath = path.join(profile, 'garden.json'),
 if (!restore) {
   const now = Date.now();
   let fixture = normalizeGarden({}, defaults);
-  for (const [index, kind] of ['sunflower', 'tulip', 'daisy'].entries()) {
+  const kinds = ['sunflower', 'tulip', 'daisy', 'rose', 'cosmos'];
+  for (let index = 0; index < MAX_FLOWERS; index++) {
+    const kind = kinds[index % kinds.length];
     fixture = addFlower(fixture, { kind, name: `名额检查 ${index + 1}`, pot: 'soil' }, now);
     const record = fixture.flowers.at(-1);
     Object.assign(record.flower, {
       planted: now - 100 * DAY,
-      bloomed: now - 6 * DAY,
+      bloomed: now - 12 * DAY,
       checked: now,
       lastSeen: now,
       growth: species[kind].days * DAY,
@@ -119,9 +121,9 @@ function pass(label) {
 }
 function capacity(state, flowers, units) {
   assert.equal(state.flowers.length, flowers);
-  assert.equal(state.maxFlowers, 3);
+  assert.equal(state.maxFlowers, MAX_FLOWERS);
   assert.equal(state.plantingUnitCount, units);
-  assert.equal(state.canPlant, units < 3);
+  assert.equal(state.canPlant, units < MAX_FLOWERS);
   assert.equal(countPlantingUnits(garden()), units);
 }
 function durable(saved) {
@@ -272,7 +274,7 @@ async function rejected(action, data) {
     message = await run(
       `(async()=>{try{await window.bloom.call(${JSON.stringify(action)},${JSON.stringify(data)});return '';}catch(error){return error.message;}})()`,
     );
-  assert.match(message, /3|三/);
+  assert.match(message, new RegExp(String(MAX_FLOWERS)));
   assert.deepEqual(
     durable(garden()),
     before,
@@ -280,51 +282,66 @@ async function rejected(action, data) {
   );
 }
 async function exercise() {
-  assert.equal(MAX_FLOWERS, 3);
   let state = await call('state');
-  capacity(state, 3, 3);
+  capacity(state, MAX_FLOWERS, MAX_FLOWERS);
   const ids = state.flowers.map((f) => f.id),
     original = durable(garden()).flowers;
-  await desktop(3);
+  await desktop(MAX_FLOWERS);
   await run('document.querySelector("[data-page=status]").click()');
-  assert.equal(await run('document.querySelector("#add-flower").disabled'), true);
-  await rejected('plant', { kind: 'rose', name: '超额植株', pot: 'soil' });
-  capacity(await call('state'), 3, 3);
-  pass(
-    'Three mature independent fixtures fill capacity; a fourth planting is rejected without mutation',
-  );
-  await merge(ids[0], ids[1], 3);
-  assert.equal(garden().clusters[0].spacing, spacingConfig.default);
-  capacity(await call('state'), 3, 2);
-  await until(
-    async () => !(await run('document.querySelector("#add-flower").disabled')),
-    'freed add button',
-  );
-  await run('document.querySelector("#add-flower").click()');
+  assert.equal(await run('document.querySelector("#add-flower").disabled'), false);
+  const beforeBrowsing = durable(garden());
   await run(
-    'document.querySelector("[data-kind=rose]").click();document.querySelector("#name").value="新来的小花";document.querySelector("#plant").click()',
+    `document.querySelector('#add-flower').click();document.querySelector('#category-crop').click();document.querySelector('[data-kind="tomato"]').click();document.querySelector('[data-pot="clay"]').click();document.querySelector('#name').value='未种下的草稿';`,
+  );
+  const fullPicker = await run(
+    `({hidden:document.querySelector('#planting').hidden,selected:document.querySelector('[data-kind].selected').dataset.kind,disabled:document.querySelector('#plant').disabled,note:document.querySelector('#planting-capacity-note').textContent})`,
+  );
+  assert.equal(fullPicker.hidden, false);
+  assert.equal(fullPicker.selected, 'tomato', 'The full garden can browse crop choices');
+  assert.equal(fullPicker.disabled, true);
+  assert.match(fullPicker.note, new RegExp(`名额已满.*${MAX_FLOWERS}/${MAX_FLOWERS}`));
+  await run(
+    `document.querySelector('#plant').click();document.querySelector('#cancel-plant').click()`,
+  );
+  assert.equal(await run('document.querySelector("#planting").hidden'), true);
+  assert.deepEqual(durable(garden()), beforeBrowsing, 'Cancel preserves the original garden');
+  await rejected('plant', { kind: 'rose', name: '超额植株', pot: 'soil' });
+  capacity(await call('state'), MAX_FLOWERS, MAX_FLOWERS);
+  pass(
+    `A full garden permits browsing and canceling; planting stays disabled and IPC rejects unit ${MAX_FLOWERS + 1}`,
+  );
+  await merge(ids[0], ids[1], MAX_FLOWERS);
+  assert.equal(garden().clusters[0].spacing, spacingConfig.default);
+  capacity(await call('state'), MAX_FLOWERS, MAX_FLOWERS - 1);
+  await run('document.querySelector("#add-flower").click()');
+  await until(
+    async () => !(await run('document.querySelector("#plant").disabled')),
+    'freed planting capacity enables the planting button',
+  );
+  await run(
+    'document.querySelector("#category-flower").click();document.querySelector("[data-kind=rose]").click();document.querySelector("#name").value="新来的小花";document.querySelector("#plant").click()',
   );
   state = await until(async () => {
     const s = await call('state');
-    return s.flowers.length === 4 && s;
+    return s.flowers.length === MAX_FLOWERS + 1 && s;
   }, 'plant after merging');
-  const fourth = state.activeFlowerId;
-  capacity(state, 4, 3);
-  await desktop(3);
-  assert.deepEqual(durable(garden()).flowers.slice(0, 3), original);
+  const additionalId = state.activeFlowerId;
+  capacity(state, MAX_FLOWERS + 1, MAX_FLOWERS);
+  await desktop(MAX_FLOWERS);
+  assert.deepEqual(durable(garden()).flowers.slice(0, MAX_FLOWERS), original);
   pass(
-    'Native drag merging frees one unit, and the add UI creates a fourth biological plant within three units',
+    `Native drag merging frees one unit, and the add UI creates biological plant ${MAX_FLOWERS + 1} within ${MAX_FLOWERS} units`,
   );
   state = await call('select-flower', ids[0]);
   const clusterId = state.cluster.id;
   for (const key of ['splitOne', 'splitAll']) {
     assert.equal(state.cluster[key].allowed, false);
-    assert.equal(state.cluster[key].resultingCount, 4);
+    assert.equal(state.cluster[key].resultingCount, MAX_FLOWERS + 1);
   }
   await rejected('split-cluster', { flowerId: ids[0], clusterId });
   await rejected('split-cluster', { flowerId: ids[0], clusterId, all: true });
-  capacity(await call('state'), 4, 3);
-  await desktop(3);
+  capacity(await call('state'), MAX_FLOWERS + 1, MAX_FLOWERS);
+  await desktop(MAX_FLOWERS);
   await run('document.querySelector("[data-page=settings]").click()');
   await until(
     async () => await run('document.querySelectorAll("#co-planting-members button").length === 2'),
@@ -343,54 +360,55 @@ async function exercise() {
     (await settingsWindow.webContents.capturePage()).toPNG(),
   );
   pass(
-    'Single and whole-group splitting reject a fourth unit; disabled controls match main-process enforcement',
+    `Single and whole-group splitting reject unit ${MAX_FLOWERS + 1}; disabled controls match main-process enforcement`,
   );
-  await call('farewell', { flowerId: ids[2] });
-  capacity(await call('state'), 3, 2);
+  await call('plant-display', { flowerId: ids[2], clusterId: null, shown: false });
+  capacity(await call('state'), MAX_FLOWERS + 1, MAX_FLOWERS - 1);
   state = await call('select-flower', ids[0]);
   assert.equal(state.cluster.splitOne.allowed, true);
-  assert.equal(state.cluster.splitOne.resultingCount, 3);
+  assert.equal(state.cluster.splitOne.resultingCount, MAX_FLOWERS);
   await call('split-cluster', { flowerId: ids[0], clusterId });
-  capacity(await call('state'), 3, 3);
-  assert.ok((await desktop(3)).every((e) => !e.state.cluster));
-  assert.ok(garden().book.entries.find((e) => e.id === ids[2] && e.active === false));
-  assert.ok(garden().flowers.some((r) => r.id === fourth));
+  capacity(await call('state'), MAX_FLOWERS + 1, MAX_FLOWERS);
+  assert.ok((await desktop(MAX_FLOWERS)).every((e) => !e.state.cluster));
+  assert.ok(garden().book.entries.find((e) => e.id === ids[2] && e.active === true));
+  assert.equal(garden().flowers.find((r) => r.id === ids[2]).settings.hidden, true);
+  assert.ok(garden().flowers.some((r) => r.id === additionalId));
   for (const id of ids.slice(0, 2))
     assert.deepEqual(
       garden().flowers.find((r) => r.id === id).settings,
       original.find((r) => r.id === id).settings,
     );
   pass(
-    'Removing another independent planting permits splitting; original settings and remaining identities survive',
+    'Hiding another mature planting permits splitting while preserving every plant and its history',
   );
-  await merge(ids[0], ids[1], 3);
+  await merge(ids[0], ids[1], MAX_FLOWERS);
   state = await call('select-flower', ids[0]);
-  capacity(state, 3, 2);
+  capacity(state, MAX_FLOWERS + 1, MAX_FLOWERS - 1);
   assert.equal(state.cluster.splitAll.allowed, true);
   fs.writeFileSync(
     restartPath,
     JSON.stringify({ profile, expected: durable(garden()), ids: ids.slice(0, 2) }, null, 2),
   );
-  pass('The two-unit garden with a persisted group is ready for a genuine restart');
+  pass(`The ${MAX_FLOWERS - 1}-unit garden with a persisted group is ready for a genuine restart`);
 }
 async function restored() {
   let state = await call('state');
-  capacity(state, 3, 2);
+  capacity(state, MAX_FLOWERS + 1, MAX_FLOWERS - 1);
   assert.deepEqual(durable(garden()), previous.expected);
-  await desktop(2);
+  await desktop(MAX_FLOWERS - 1);
   state = await call('select-flower', previous.ids[0]);
   assert.equal(state.cluster.splitAll.allowed, true);
-  assert.equal(state.cluster.splitAll.resultingCount, 3);
+  assert.equal(state.cluster.splitAll.resultingCount, MAX_FLOWERS);
   await call('split-cluster', {
     flowerId: previous.ids[0],
     clusterId: state.cluster.id,
     all: true,
   });
-  capacity(await call('state'), 3, 3);
-  assert.ok((await desktop(3)).every((e) => !e.state.cluster));
+  capacity(await call('state'), MAX_FLOWERS + 1, MAX_FLOWERS);
+  assert.ok((await desktop(MAX_FLOWERS)).every((e) => !e.state.cluster));
   await rejected('plant', { kind: 'cosmos', pot: 'soil' });
   pass(
-    'Restart restores a group as one unit; allowed whole-group splitting returns exactly three units',
+    `Restart restores a group as one unit; allowed whole-group splitting returns exactly ${MAX_FLOWERS} units`,
   );
 }
 app.whenReady().then(async () => {

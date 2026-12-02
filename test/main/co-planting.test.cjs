@@ -7,16 +7,17 @@ const { createRequire } = require('node:module');
 const { normalizeGarden, addFlower } = require('../../src/domain/garden.cjs');
 const { DEFAULT_SETTINGS } = require('../../src/domain/preferences.cjs');
 const { DAY, species } = require('../../src/domain/lifecycle.cjs');
+const { singleDimensions, clusterDimensions } = require('../../src/shared/planting-geometry.js');
 
-function harness() {
+function harness(now = Date.now()) {
   const main = path.join(__dirname, '../../src/main/app.cjs');
-  const calls = { saved: [], broadcasts: [], menu: [] };
+  const calls = { saved: [], broadcasts: [], menu: [], autoPaint: true };
   let invoke,
     serial = 100;
   class Window {
     constructor(bounds) {
       this.bounds = { x: bounds.x, y: bounds.y, width: bounds.width, height: bounds.height };
-      this.shown = true;
+      this.shown = bounds.show !== false;
       const id = serial++;
       this.webContents = {
         id,
@@ -62,7 +63,10 @@ function harness() {
     on(name, fn) {
       this.events[name] = fn;
     }
-    loadFile() {}
+    loadFile() {
+      if (calls.autoPaint && this.bounds.width !== 600)
+        void invoke({ sender: { id: this.webContents.id } }, 'desktop-ready', { version: 0 });
+    }
   }
   const display = {
     bounds: { x: 0, y: 0, width: 1920, height: 1080 },
@@ -94,12 +98,11 @@ function harness() {
       },
     },
   };
-  const now = Date.now();
   let garden = normalizeGarden({}, DEFAULT_SETTINGS);
   for (const kind of ['sunflower', 'tulip', 'daisy']) garden = addFlower(garden, { kind }, now);
   garden.flowers.forEach((r, i) => {
     Object.assign(r.flower, {
-      bloomed: now - 6 * DAY,
+      bloomed: now - 12 * DAY,
       growth: species[r.flower.kind].days * DAY,
       checked: now,
     });
@@ -111,17 +114,25 @@ function harness() {
     require: (name) => (name === 'electron' ? electron : localRequire(name)),
     __dirname: path.dirname(main),
     process: { argv: [], platform: 'darwin' },
+    Date: class extends Date {
+      static now() {
+        return now;
+      }
+    },
     console,
     setTimeout,
     setInterval,
     fixture: garden,
     calls,
+    acknowledge: (id, version) => invoke({ sender: { id } }, 'desktop-ready', { version }),
+    clearTimeout,
   };
   vm.createContext(sandbox);
   vm.runInContext(fs.readFileSync(main, 'utf8'), sandbox, { filename: main });
   vm.runInContext(
     `state=fixture;settingsWin={webContents:{id:42,send:(channel,data)=>calls.broadcasts.push({id:42,channel,data})},isDestroyed:()=>false};
-    tick=()=>{};save=()=>calls.saved.push(JSON.parse(JSON.stringify(state)));const originalSend=send;send=()=>{};syncWindows();`,
+    tick=()=>{};save=()=>calls.saved.push(JSON.parse(JSON.stringify(state)));const originalSend=send;
+    send=()=>{if(calls.autoPaint)for(const rt of flowers.values())if(rt.paintedVersion<rt.paintVersion)void acknowledge(rt.win.webContents.id,rt.paintVersion);};syncWindows();`,
     sandbox,
   );
   const run = (code) => vm.runInContext(code, sandbox);
@@ -193,7 +204,7 @@ test('group display changes preserve individual originals, while reminders and f
     original[2],
   );
   await h.request('settings-save', { flowerId: target, clusterId: group.id, hidden: true });
-  assert.equal(h.run(`visible(${JSON.stringify(source)})`), false);
+  assert.equal(h.run(`visible(${JSON.stringify(source)})`), true);
   assert.equal(h.run(`visible(${JSON.stringify(target)})`), false);
   assert.equal(h.run(`visible(${JSON.stringify(other)})`), true);
 });
@@ -226,8 +237,9 @@ test('joining a group keeps its spacing while sizing the new window for the drop
     assert.equal(group.memberIds.length, 3);
     assert.equal(group.spacing, 65);
     assert.equal(group.settings.size, moveGroup ? 160 : 280);
-    assert.equal(bounds.width, moveGroup ? 276 : 483);
-    assert.equal(bounds.height, moveGroup ? 248 : 434);
+    const expected = clusterDimensions(group.settings.size, group.memberIds.length, group.spacing);
+    assert.equal(bounds.width, expected.width);
+    assert.equal(bounds.height, expected.height);
     assert.equal(h.run('flowers.size'), 1);
   }
 });
@@ -318,7 +330,7 @@ test('splitting restores separate windows and rejects stale group writes and cro
   assert.equal(h.run('flowers.size'), 3);
   const a = h.garden().flowers.find((r) => r.id === source),
     b = h.garden().flowers.find((r) => r.id === target);
-  assert.ok(Math.abs(a.position.x - b.position.x) >= 220);
+  assert.ok(Math.abs(a.position.x - b.position.x) >= singleDimensions(a.settings.size).width);
   await assert.rejects(
     h.request('settings-save', { flowerId: source, clusterId, transparency: 99 }),
     /合栽已经变化/,
@@ -343,44 +355,48 @@ test('unripe flowers, incompatible containers, and passthrough targets cannot au
   }
 });
 
-test('three planting slots count a shared group once and reject over-capacity splits at execution time', async () => {
+test('five planting slots count a shared group once and reject over-capacity splits at execution time', async () => {
   const h = harness(),
     [source, , other] = h.ids;
+  for (const kind of ['lavender', 'cosmos']) await h.request('plant', { kind });
   let reply = await h.request('state');
-  assert.equal(reply.maxFlowers, 3);
-  assert.equal(reply.plantingUnitCount, 3);
+  assert.equal(reply.maxFlowers, 5);
+  assert.equal(reply.plantingUnitCount, 5);
   assert.equal(reply.canPlant, false);
-  await assert.rejects(h.request('plant', { kind: 'rose' }), /3/);
+  await assert.rejects(h.request('plant', { kind: 'rose' }), /最多5个/);
   await h.request('drag-start', undefined, source);
   await h.request('drag-end', undefined, source);
   reply = await h.request('state', undefined, source);
-  assert.equal(reply.plantingUnitCount, 2);
+  assert.equal(reply.plantingUnitCount, 4);
   assert.equal(reply.canPlant, true);
   assert.equal(reply.cluster.splitOne.allowed, true);
   const clusterId = reply.cluster.id;
   await h.request('plant', { kind: 'rose', name: '新成员' });
   reply = await h.request('state', undefined, source);
-  assert.equal(reply.flowers.length, 4, 'four living records fit in three planting slots');
-  assert.equal(reply.plantingUnitCount, 3);
+  assert.equal(reply.flowers.length, 6, 'six living records fit in five planting slots');
+  assert.equal(reply.plantingUnitCount, 5);
   assert.equal(reply.canPlant, false);
   assert.equal(reply.cluster.splitOne.allowed, false);
   assert.equal(reply.cluster.splitAll.allowed, false);
-  assert.equal(reply.cluster.splitOne.resultingCount, 4);
+  assert.equal(reply.cluster.splitOne.resultingCount, 6);
   const before = structuredClone(h.garden());
   for (const all of [false, true])
-    await assert.rejects(h.request('split-cluster', { flowerId: source, clusterId, all }), /3/);
+    await assert.rejects(
+      h.request('split-cluster', { flowerId: source, clusterId, all }),
+      /最多5个/,
+    );
   assert.deepEqual(
     h.garden(),
     before,
     'rejected stale requests cannot alter groups, positions, or records',
   );
-  assert.equal(h.run('flowers.size'), 3);
-  await h.request('farewell', { flowerId: other });
+  assert.equal(h.run('flowers.size'), 5);
+  await h.request('plant-display', { flowerId: other, clusterId: null, shown: false });
   reply = await h.request('state', undefined, source);
   assert.equal(reply.cluster.splitAll.allowed, true);
   await h.request('split-cluster', { flowerId: source, clusterId, all: true });
   reply = await h.request('state');
-  assert.equal(reply.plantingUnitCount, 3);
+  assert.equal(reply.plantingUnitCount, 5);
   assert.equal(h.garden().clusters.length, 0);
 });
 
@@ -392,18 +408,21 @@ test('partial and complete split availability reflect their different resulting 
   h.run(
     `state=mergeClusters(state,${JSON.stringify(third)},${JSON.stringify(target)});syncWindows();`,
   );
-  await h.request('plant', { kind: 'rose' });
+  for (const kind of ['rose', 'lavender', 'cosmos']) await h.request('plant', { kind });
   let reply = await h.request('state', undefined, target);
   const clusterId = reply.cluster.id;
-  assert.equal(reply.plantingUnitCount, 2);
+  assert.equal(reply.plantingUnitCount, 4);
   assert.equal(reply.cluster.splitOne.allowed, true);
-  assert.equal(reply.cluster.splitOne.resultingCount, 3);
+  assert.equal(reply.cluster.splitOne.resultingCount, 5);
   assert.equal(reply.cluster.splitAll.allowed, false);
-  assert.equal(reply.cluster.splitAll.resultingCount, 4);
-  await assert.rejects(h.request('split-cluster', { flowerId: source, clusterId, all: true }), /3/);
+  assert.equal(reply.cluster.splitAll.resultingCount, 6);
+  await assert.rejects(
+    h.request('split-cluster', { flowerId: source, clusterId, all: true }),
+    /最多5个/,
+  );
   await h.request('split-cluster', { flowerId: source, clusterId });
   reply = await h.request('state', undefined, target);
-  assert.equal(reply.plantingUnitCount, 3);
+  assert.equal(reply.plantingUnitCount, 5);
   assert.equal(reply.cluster.splitOne.allowed, false);
 });
 
@@ -521,4 +540,300 @@ test('closing an initializing settings window discards its pending arrangement i
     h.calls.broadcasts.some(({ channel }) => channel === 'settings-opened'),
     false,
   );
+});
+
+test('hiding releases its native window and slot, while restoring requires a free displayed slot', async () => {
+  const h = harness(),
+    [target, other] = h.ids,
+    originalWindow = h.run(`runtime(${JSON.stringify(target)}).win`);
+  await h.request('plant-display', { flowerId: target, clusterId: null, shown: false });
+  let reply = await h.request('select-flower', target);
+  assert.equal(reply.display.shown, false);
+  assert.equal(reply.display.canShow, true);
+  assert.equal(reply.plantingUnitCount, 2);
+  assert.equal(reply.flowers.length, 3, 'hidden plants remain in the collection');
+  assert.equal(reply.flowers.find((r) => r.id === target).shown, false);
+  assert.equal(originalWindow.isDestroyed(), true);
+  assert.equal(h.run(`runtime(${JSON.stringify(target)})`), undefined);
+  assert.equal(h.run('flowers.size'), 2);
+
+  for (const kind of ['rose', 'cosmos', 'lavender']) await h.request('plant', { kind });
+  reply = await h.request('select-flower', target);
+  assert.equal(reply.flowers.length, 6);
+  assert.equal(reply.plantingUnitCount, 5);
+  assert.equal(reply.display.canShow, false);
+  const before = structuredClone(h.garden());
+  await assert.rejects(
+    h.request('plant-display', { flowerId: target, clusterId: null, shown: true }),
+    /5/,
+  );
+  await assert.rejects(
+    h.request('settings-save', { flowerId: target, hidden: false, size: 280 }),
+    /5/,
+  );
+  assert.deepEqual(h.garden(), before, 'blocked legacy requests cannot partly change settings');
+  await h.request('settings-save', { flowerId: target, size: 160 });
+  assert.equal(h.run('flowers.size'), 5, 'editing a hidden plant does not create a window');
+
+  await h.request('plant-display', { flowerId: other, clusterId: null, shown: false });
+  reply = await h.request('settings-save', { flowerId: target, hidden: false });
+  assert.equal(reply.display.shown, true);
+  assert.equal(reply.plantingUnitCount, 5);
+  assert.equal(h.run('flowers.size'), 5);
+  assert.notEqual(h.run(`runtime(${JSON.stringify(target)}).win`), originalWindow);
+  assert.equal(
+    h.run(`runtime(${JSON.stringify(target)}).win.getBounds().width`),
+    singleDimensions(160).width,
+  );
+});
+
+test('display IPC rejects premature, malformed, stale and non-settings changes without mutation', async () => {
+  const h = harness(),
+    [target] = h.ids;
+  h.run(`record(${JSON.stringify(target)}).flower.bloomed=Date.now()-86400000;`);
+  const before = structuredClone(h.garden());
+  const data = { flowerId: target, clusterId: null, shown: false };
+  const reply = await h.request('select-flower', target);
+  assert.equal(reply.display.canHide, false);
+  // Selection is independent from the display mutation under test.
+  before.activeFlowerId = target;
+  for (const request of [
+    data,
+    { ...data, flowerId: 'missing' },
+    { ...data, clusterId: 'stale' },
+    { ...data, shown: 'false' },
+    { ...data, shown: null },
+  ])
+    await assert.rejects(h.request('plant-display', request));
+  await assert.rejects(h.request('settings-save', { flowerId: target, hidden: true, size: 280 }));
+  await assert.rejects(h.request('plant-display', data, target), /requires the settings window/);
+  assert.deepEqual(h.garden(), before);
+  assert.equal(h.run('flowers.size'), 3);
+});
+
+test('a shared display hides and restores individuals without changing ownership or its saved layout', async () => {
+  const h = harness(),
+    [source, target, other] = h.ids;
+  await h.request('drag-start', undefined, source);
+  await h.request('drag-end', undefined, source);
+  const groupId = h.garden().clusters[0].id;
+  const original = structuredClone(h.garden().clusters[0]),
+    window = h.run(`runtime(${JSON.stringify(target)}).win`);
+  h.run(`record(${JSON.stringify(source)}).flower.bloomed=Date.now()-86400000;`);
+  await h.request('plant-display', { flowerId: target, clusterId: groupId, shown: false });
+  let reply = await h.request('select-flower', target);
+  assert.equal(reply.display.shown, false);
+  assert.equal(reply.cluster.members.find((r) => r.id === source).shown, true);
+  assert.equal(reply.cluster.members.find((r) => r.id === source).display.canHide, false);
+  assert.equal(reply.cluster.members.find((r) => r.id === target).display.shown, false);
+  assert.equal(reply.visible, false, 'hidden owner does not receive visible growth time');
+  assert.equal(reply.desktopVisible, true, 'the native unit remains visible for its other member');
+  assert.equal(h.run(`visible(${JSON.stringify(source)})`), true);
+  assert.equal(h.run(`runtime(${JSON.stringify(target)}).win`), window);
+  assert.equal(window.isVisible(), true);
+  await h.request('drag-start', undefined, source);
+  assert.equal(h.run(`runtime(${JSON.stringify(target)}).dragging`), true);
+  await h.request('drag-cancel', undefined, source);
+  assert.equal(h.run('flowers.size'), 2);
+  await assert.rejects(
+    h.request('plant-display', { flowerId: source, clusterId: groupId, shown: false }),
+  );
+  h.run(`record(${JSON.stringify(source)}).flower.bloomed=Date.now()-20*86400000;`);
+  await h.request('plant-display', { flowerId: source, clusterId: groupId, shown: false });
+  reply = await h.request('select-flower', target);
+  assert.equal(reply.display.shown, false);
+  assert.equal(reply.plantingUnitCount, 1);
+  assert.equal(h.run('flowers.size'), 1);
+  for (const id of [source, target]) {
+    const item = reply.flowers.find((r) => r.id === id);
+    assert.equal(item.shown, false);
+    assert.equal(item.clusterId, groupId);
+    assert.equal(h.run(`runtime(${JSON.stringify(id)})`), undefined);
+  }
+  assert.equal(reply.flowers.find((r) => r.id === other).shown, true);
+  await h.request('plant-display', { flowerId: target, clusterId: groupId, shown: true });
+  assert.equal(h.run('flowers.size'), 2);
+  reply = await h.request('state');
+  assert.equal(reply.cluster.members.find((r) => r.id === source).shown, false);
+  assert.equal(reply.cluster.members.find((r) => r.id === target).shown, true);
+  assert.deepEqual(reply.cluster.layout, original.layout);
+  assert.deepEqual([...reply.cluster.memberIds], [...original.memberIds]);
+  assert.equal(
+    h.run(`runtime(${JSON.stringify(source)})`),
+    h.run(`runtime(${JSON.stringify(target)})`),
+  );
+});
+
+test('restoring waits for the requested real painting and ignores stale paint acknowledgements', async () => {
+  const h = harness(),
+    [id] = h.ids;
+  await h.request('plant-display', { flowerId: id, clusterId: null, shown: false });
+  h.calls.autoPaint = false;
+  let settled = false;
+  const restoring = h.request('plant-display', { flowerId: id, clusterId: null, shown: true });
+  void restoring.then(() => (settled = true));
+  await Promise.resolve();
+  const rt = h.run(`runtime(${JSON.stringify(id)})`);
+  assert.equal(rt.win.isVisible(), false);
+  assert.equal(settled, false);
+  await h.request('desktop-ready', { version: rt.paintVersion - 1 }, id);
+  assert.equal(settled, false);
+  assert.equal(rt.win.isVisible(), false);
+  await h.request('desktop-ready', { version: rt.paintVersion }, id);
+  await restoring;
+  assert.equal(settled, true);
+  assert.equal(rt.win.isVisible(), true);
+});
+
+test('a failed restore rolls back only its target and allows another attempt', async () => {
+  const h = harness(),
+    [source, owner] = h.ids;
+  await h.request('drag-start', undefined, source);
+  await h.request('drag-end', undefined, source);
+  const clusterId = h.garden().clusters[0].id;
+  await h.request('plant-display', { flowerId: owner, clusterId, shown: false });
+  h.calls.autoPaint = false;
+  h.run('waitForDesktopPaint=()=>Promise.reject(Error("首绘超时"));');
+  await assert.rejects(
+    h.request('plant-display', { flowerId: owner, clusterId, shown: true }),
+    /首绘超时/,
+  );
+  const state = await h.request('select-flower', owner);
+  assert.equal(state.display.shown, false);
+  assert.equal(state.cluster.members.find((r) => r.id === source).shown, true);
+  assert.equal(h.run('flowers.size'), 2);
+  assert.equal(h.run(`record(${JSON.stringify(owner)}).displayPauses.at(-1).end`), null);
+  h.calls.autoPaint = true;
+  h.run('waitForDesktopPaint=()=>Promise.resolve();');
+  await h.request('plant-display', { flowerId: owner, clusterId, shown: true });
+  assert.equal((await h.request('state')).display.shown, true);
+});
+
+test('canceling a pending restore destroys its window and releases every paint waiter', async () => {
+  const h = harness(),
+    [id] = h.ids;
+  await h.request('plant-display', { flowerId: id, clusterId: null, shown: false });
+  h.calls.autoPaint = false;
+  const restoring = h.request('plant-display', { flowerId: id, clusterId: null, shown: true }),
+    rejected = assert.rejects(restoring, /显示已取消/),
+    pending = h.run(`runtime(${JSON.stringify(id)})`);
+  assert.equal(pending.paintWaiters.size, 1);
+  await h.request('plant-display', { flowerId: id, clusterId: null, shown: false });
+  await rejected;
+  assert.equal(pending.paintWaiters.size, 0);
+  assert.equal(pending.win.isDestroyed(), true);
+  assert.equal(h.run('displayRequests.size'), 0);
+  assert.equal(h.run(`record(${JSON.stringify(id)}).settings.hidden`), true);
+});
+
+test('duplicate pending restores preserve the hidden rollback snapshot after both fail', async () => {
+  const h = harness(),
+    [id] = h.ids,
+    data = { flowerId: id, clusterId: null, shown: true };
+  await h.request('plant-display', { ...data, shown: false });
+  const before = structuredClone(h.run(`record(${JSON.stringify(id)})`));
+  h.calls.autoPaint = false;
+  const first = assert.rejects(h.request('plant-display', data), /首绘失败/),
+    second = assert.rejects(
+      h.request('settings-save', { flowerId: id, hidden: false, size: 160 }),
+      /首绘失败/,
+    ),
+    rt = h.run(`runtime(${JSON.stringify(id)})`);
+  assert.equal(rt.paintWaiters.size, 2);
+  h.run(`failDesktopPaint(runtime(${JSON.stringify(id)}),Error('首绘失败'));`);
+  await Promise.all([first, second]);
+  const after = h.run(`record(${JSON.stringify(id)})`);
+  assert.equal(after.settings.hidden, true);
+  assert.equal(after.settings.size, 160, 'the queued size change is retained');
+  assert.deepEqual(after.displayPauses, before.displayPauses);
+  assert.equal(h.run('displayRequests.size'), 0);
+  assert.equal(rt.paintWaiters.size, 0);
+  assert.equal(rt.win.isDestroyed(), true);
+  assert.equal(h.run(`runtime(${JSON.stringify(id)})`), undefined);
+});
+
+test('closing a shared native window opens individual display settings without hiding any member', async () => {
+  const h = harness(),
+    [source, owner] = h.ids;
+  await h.request('drag-start', undefined, source);
+  await h.request('drag-end', undefined, source);
+  h.run(`runtime(${JSON.stringify(owner)}).win.events.close({preventDefault(){}});`);
+  assert.equal(h.run('settingsNavigation.section'), 'display');
+  assert.ok(h.garden().flowers.every((r) => !r.settings.hidden));
+  assert.equal(h.run('flowers.size'), 2);
+});
+
+test('native close and menu use the eligibility rule and explain rejected changes in settings', async () => {
+  const h = harness(),
+    [target] = h.ids,
+    window = h.run(`runtime(${JSON.stringify(target)}).win`);
+  h.run(`record(${JSON.stringify(target)}).flower.bloomed=Date.now()-86400000;`);
+  let prevented = 0;
+  window.events.close({ preventDefault: () => prevented++ });
+  await Promise.resolve();
+  assert.equal(prevented, 1);
+  assert.equal(window.isDestroyed(), false);
+  assert.equal(h.run('settingsNavigation.section'), 'display');
+  assert.ok(h.run('settingsNavigation.message'));
+  await h.request('menu', undefined, target);
+  await h.calls.menu.find((item) => item.label.startsWith('隐藏「')).click();
+  assert.equal(window.isDestroyed(), false);
+  assert.equal(h.run(`record(${JSON.stringify(target)}).settings.hidden`), false);
+  h.run(`record(${JSON.stringify(target)}).flower.bloomed=Date.now()-20*86400000;`);
+  window.events.close({ preventDefault: () => prevented++ });
+  assert.equal(prevented, 2);
+  assert.equal(window.isDestroyed(), true);
+  assert.equal(h.run('flowers.size'), 2);
+});
+
+test('the recovery shortcut repairs displayed units without restoring hidden plants or exceeding capacity', async () => {
+  const h = harness(),
+    [hidden, shown] = h.ids;
+  await h.request('settings-save', {
+    flowerId: hidden,
+    hidden: true,
+    pass: true,
+    transparency: 100,
+  });
+  for (const kind of ['rose', 'cosmos', 'lavender']) await h.request('plant', { kind });
+  await h.request('settings-save', { flowerId: shown, pass: true, transparency: 100 });
+  h.run(`{
+    const rt=runtime(${JSON.stringify(shown)});
+    rt.full=true;rt.occluded=true;
+    recoverDesktopWindows();
+  }`);
+  const hiddenSettings = h.run(`record(${JSON.stringify(hidden)}).settings`),
+    shownSettings = h.run(`record(${JSON.stringify(shown)}).settings`);
+  assert.equal(hiddenSettings.hidden, true);
+  assert.equal(hiddenSettings.pass, true);
+  assert.equal(hiddenSettings.transparency, 100);
+  assert.equal(shownSettings.pass, false);
+  assert.equal(shownSettings.transparency, 0);
+  assert.equal(h.run(`visible(${JSON.stringify(shown)})`), true);
+  assert.equal(h.run(`runtime(${JSON.stringify(hidden)})`), undefined);
+  assert.equal(h.run('flowers.size'), 5);
+  assert.equal((await h.request('state')).plantingUnitCount, 5);
+});
+
+test('manual removal is rejected without deleting the plant or its history', async () => {
+  const h = harness(),
+    [target] = h.ids,
+    before = structuredClone(h.garden());
+  await assert.rejects(h.request('farewell', { flowerId: target }), /不再支持手动移除/);
+  assert.deepEqual(h.garden(), before);
+  assert.equal(h.run('flowers.size'), 3);
+});
+
+test('startup and wake-up do not raise clock questions or absence penalties for hidden plants', async () => {
+  const h = harness(new Date('2026-01-05T12:00:00').getTime()),
+    [target, shown] = h.ids;
+  await h.request('plant-display', { flowerId: target, clusterId: null, shown: false });
+  const before = structuredClone(h.run(`record(${JSON.stringify(target)}).flower`));
+  h.run('catchUp(Date.now()+90*86400000)');
+  const hiddenRecord = h.run(`record(${JSON.stringify(target)})`);
+  assert.equal(!!hiddenRecord.clockQuestion, false);
+  assert.equal(h.run(`record(${JSON.stringify(shown)}).clockQuestion`), true);
+  for (const key of ['growth', 'together', 'wilt', 'dead'])
+    assert.equal(hiddenRecord.flower[key], before[key], key);
+  assert.ok(hiddenRecord.flower.checked > before.checked);
 });

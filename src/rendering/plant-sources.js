@@ -3,6 +3,7 @@ import { speciesList } from '../data/species.js';
 import artwork from '../data/artwork.json' with { type: 'json' };
 import { artworkURL } from './artwork-url.js';
 import { canvasBounds } from './canvas-bounds.js';
+import { loadSequence } from './sequence-sources.js';
 
 export const species = speciesList.map(({ id, name }) => ({ id, name }));
 export const stages = ['seedling', 'bud', 'bloom'];
@@ -22,6 +23,18 @@ function entry(source, sourcePath, extra = {}) {
 }
 
 export const ready = Promise.all([
+  ...speciesList
+    .filter(({ id }) => Object.hasOwn(artwork.sequences || {}, id))
+    .map(async ({ id, growthStages }) => {
+      const definition = artwork.sequences[id];
+      if (
+        growthStages &&
+        growthStages.map((stage) => stage.key).join('/') !==
+          definition.frames.map((stage) => stage.key).join('/')
+      )
+        throw Error(`Growth-sheet stages do not match the growth plan: ${id}`);
+      assets[id] = await loadSequence(id, definition);
+    }),
   motionReady.then(() => {
     for (const { id: kind } of species.filter(({ id }) => Object.hasOwn(artwork.atlases, id)))
       for (let index = 0; index < 3; index++) {

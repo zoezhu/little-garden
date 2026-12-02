@@ -192,7 +192,6 @@ test('only matching carriers merge and the target supplies shared display settin
     transparency: 25,
     top: false,
     pass: false,
-    hidden: false,
   });
   assert.equal(Object.hasOwn(cluster.settings, 'reminders'), false);
   assert.equal(canCoPlant(merged, 'plant-0', 'plant-1'), false);
@@ -263,7 +262,9 @@ test('split one or all restores individual preferences and places root areas apa
   garden = mergeClusters(garden, 'plant-2', 'plant-0', { seed: 17 });
   garden.clusters[0].position = { x: 200, y: 140, width: 453, height: 341 };
   const oldLayout = structuredClone(garden.clusters[0].layout);
-  Object.assign(garden.clusters[0].settings, { pot: 'clay', size: 280, hidden: true });
+  Object.assign(garden.clusters[0].settings, { pot: 'clay', size: 280 });
+  garden.flowers[2].settings.hidden = true;
+  individual[2].settings.hidden = true;
   const split = splitCluster(garden, 'plant-2');
   assert.equal(split.clusters.length, 1);
   assert.deepEqual(split.clusters[0].layout, {

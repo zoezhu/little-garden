@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const Module = require('node:module');
-const { normalizeGarden } = require('../../src/domain/garden.cjs');
+const { MAX_FLOWERS, normalizeGarden } = require('../../src/domain/garden.cjs');
 const { create, DAY, species } = require('../../src/domain/lifecycle.cjs');
 const { DEFAULT_SETTINGS } = require('../../src/domain/preferences.cjs');
 const { clusterDimensions } = require('../../src/main/co-planting-placement.cjs');
@@ -25,8 +25,8 @@ fs.mkdirSync(userData, { recursive: true });
 fs.mkdirSync(out, { recursive: true });
 if (!restore) {
   const now = Date.now();
-  // Existing five-flower saves remain supported after the slot limit changes;
-  // this fixture exercises that migration, not the new-planting entry point.
+  // Five biological members exercise the largest group independently of the
+  // current number of desktop planting units.
   const records = [];
   for (const [i, kind] of [
     'sunflower',
@@ -43,7 +43,7 @@ if (!restore) {
     };
     Object.assign(r.flower, {
       planted: now - 100 * DAY,
-      bloomed: now - 6 * DAY,
+      bloomed: now - 12 * DAY,
       growth: species[kind].days * DAY,
       checked: now,
       lastSeen: now,
@@ -177,7 +177,7 @@ app.whenReady().then(async () => {
       const initial = await call(settings, 'state'),
         ids = initial.flowers.map((f) => f.id);
       assert.equal(initial.plantingUnitCount, 5, 'legacy plants are retained');
-      assert.equal(initial.canPlant, false, 'legacy excess cannot add another plant');
+      assert.equal(initial.canPlant, initial.plantingUnitCount < MAX_FLOWERS);
       await desktopEntries(5);
       await merge(ids[0], ids[1], 5);
       let entry = (await desktopEntries(4)).find((e) => e.state.cluster);
@@ -322,32 +322,47 @@ app.whenReady().then(async () => {
         'soil',
       );
       const owner = entries.find((e) => e.state.cluster).state.recordId;
-      await call(settings, 'farewell', { flowerId: owner });
+      await call(settings, 'split-cluster', { flowerId: owner, clusterId: expected.cluster.id });
+      await desktopEntries(3);
+      await call(settings, 'plant-display', { flowerId: owner, clusterId: null, shown: false });
       entries = await desktopEntries(2);
       const remainder = entries.find((e) => e.state.cluster);
       assert.equal(remainder.state.cluster.memberIds.length, 3);
       assert.notEqual(remainder.state.recordId, owner);
-      await picture(remainder.win, '06-owner-removed.png');
+      await picture(remainder.win, '06-owner-separated.png');
       pass(
-        'splitting restores original settings and removing an owner transfers the shared window',
+        'splitting restores original settings and separating an owner transfers the shared window',
       );
-      assert.equal(remainder.state.cluster.splitAll.allowed, false);
+      for (let count = 2; count < MAX_FLOWERS - 1; count++)
+        await call(settings, 'plant', { kind: 'rose', name: `拆分名额 ${count + 1}`, pot: 'soil' });
+      await desktopEntries(MAX_FLOWERS - 1);
+      const blocked = await call(settings, 'select-flower', remainder.state.recordId);
+      assert.equal(blocked.cluster.splitAll.allowed, false);
+      assert.equal(blocked.cluster.splitAll.resultingCount, MAX_FLOWERS + 1);
       const rejection = await run(
         settings,
         `(async()=>{try{await window.bloom.call('split-cluster',${JSON.stringify({ flowerId: remainder.state.recordId, clusterId: remainder.state.cluster.id, all: true })});return null;}catch(error){return error.message;}})()`,
       );
-      assert.match(rejection, /3/, 'splitting into four slots is rejected');
-      await call(settings, 'farewell', { flowerId: expected.ids[4] });
-      await desktopEntries(1);
+      assert.match(
+        rejection,
+        new RegExp(String(MAX_FLOWERS)),
+        `splitting into ${MAX_FLOWERS + 1} units is rejected`,
+      );
+      await call(settings, 'plant-display', {
+        flowerId: expected.ids[4],
+        clusterId: null,
+        shown: false,
+      });
+      await desktopEntries(MAX_FLOWERS - 2);
       await call(settings, 'split-cluster', {
         flowerId: remainder.state.recordId,
         clusterId: remainder.state.cluster.id,
         all: true,
       });
-      entries = await desktopEntries(3);
+      entries = await desktopEntries(MAX_FLOWERS);
       assert.ok(entries.every((e) => !e.state.cluster && e.state.settings.pot === 'soil'));
       pass(
-        'over-capacity splitting is blocked until removal frees enough slots for three separate plants',
+        `over-capacity splitting is blocked until hiding frees enough space for ${MAX_FLOWERS} independent plantings`,
       );
     }
     assert.deepEqual(errors, [], 'no renderer errors');

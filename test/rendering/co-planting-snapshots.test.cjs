@@ -8,13 +8,14 @@ async function harness() {
   const geometry = await import('../../src/shared/planting-geometry.js');
   const frames = [];
   function canvas() {
-    const image = { width: 1000, height: 1000, pixels: null };
+    const image = { width: 1000, height: 1000, pixels: null, draws: [] };
     const context = {
       clearRect() {
         image.pixels = null;
       },
       drawImage(source) {
         image.pixels = source.pixels;
+        image.draws.push(source);
       },
       save() {},
       restore() {},
@@ -126,4 +127,48 @@ test('stable repaints reuse snapshots and a finished interaction restores only i
   );
   h.draw(surface, cluster);
   assert.equal(h.frames.length, 4);
+});
+
+test('back roots are covered before foreground fruit is painted', async () => {
+  const h = await harness(),
+    surface = h.canvas(),
+    scene = h.draw(surface, group()),
+    [back, front] = scene.members;
+  assert.equal(surface.draws[1], back.image);
+  assert.notEqual(surface.draws[2], front.image, 'the back stem receives its soil cover first');
+  assert.equal(surface.draws[3], front.image, 'foreground foliage covers the entire back patch');
+});
+
+test('hiding members changes only their painting and preserves the full saved composition', async () => {
+  const h = await harness(),
+    surface = h.canvas(),
+    cluster = group(['first', 'second', 'third']);
+  cluster.layout.first.variation = 1.5;
+  cluster.layout.second.x = 0.5;
+  cluster.layout.third.x = 1;
+  const original = h.draw(surface, cluster),
+    before = original.members.find((member) => member.id === 'second');
+  cluster.members[0].shown = false;
+  cluster.members[2].settings = { hidden: true };
+  const partial = h.draw(surface, cluster);
+  assert.deepEqual(
+    Array.from(partial.members, (member) => member.id),
+    ['second'],
+  );
+  assert.equal(h.retained(surface), 1, 'hidden plants release their large snapshots');
+  const [after] = partial.members;
+  for (const key of ['root', 'height', 'factor', 'bounds'])
+    assert.deepEqual(after[key], before[key], `remaining ${key} stays stable`);
+  assert.deepEqual(partial.rootBounds, original.rootBounds, 'the shared container stays in place');
+  cluster.members[1].shown = false;
+  assert.equal(h.draw(surface, cluster).members.length, 0);
+  assert.equal(h.draw(surface, cluster).rootBounds, null);
+  assert.equal(h.retained(surface), 0);
+  cluster.members[0].shown = true;
+  const restored = h.draw(surface, cluster);
+  assert.deepEqual(
+    Array.from(restored.members, (member) => member.id),
+    ['first'],
+  );
+  assert.deepEqual(restored.members[0].root, original.members[0].root);
 });

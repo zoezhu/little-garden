@@ -56,13 +56,13 @@ const rootedAdditions = [
 ];
 const empty = () => normalizeGarden({}, defaults);
 
-test('the production catalogue exposes all twenty complete species without aliases or duplicates', async () => {
+test('the production catalogue retains all twenty flower species without aliases or duplicates', async () => {
   const { speciesList } = await catalogueReady;
   assert.ok(Array.isArray(speciesList));
-  assert.equal(speciesList.length, 20);
-  assert.deepEqual(speciesList.map((item) => item.id).sort(), [...ids].sort());
-  assert.deepEqual(Object.keys(species).sort(), [...ids].sort());
-  for (const entry of speciesList) {
+  const flowers = speciesList.filter((item) => item.category === 'flower');
+  assert.equal(flowers.length, 20);
+  assert.deepEqual(flowers.map((item) => item.id).sort(), [...ids].sort());
+  for (const entry of flowers) {
     const wanted = expected[entry.id];
     assert.equal(entry.name, wanted.name);
     assert.equal(entry.days, wanted.days);
@@ -182,8 +182,8 @@ test('all kinds can be planted alone with their own name and serializable saved 
   }
 });
 
-test('three planting slots apply to every mixture and to three separate copies of one species', () => {
-  assert.equal(MAX_FLOWERS, 3);
+test('five planting slots apply to every mixture and to five separate copies of one species', () => {
+  assert.equal(MAX_FLOWERS, 5);
   for (let index = 0; index < ids.length; index++)
     for (const mixed of [false, true]) {
       let garden = empty();
@@ -202,12 +202,12 @@ test('three planting slots apply to every mixture and to three separate copies o
       const before = structuredClone(garden);
       assert.throws(
         () => addFlower(garden, { kind: ids[(index + MAX_FLOWERS) % ids.length] }, started + 10),
-        /名额已满，最多3个/,
+        /名额已满，最多5个/,
       );
       assert.deepEqual(
         garden,
         before,
-        `${kinds.join('/')}: rejected fourth planting cannot alter the existing three`,
+        `${kinds.join('/')}: rejected sixth planting cannot alter the existing five`,
       );
       const removed = removeFlower(garden, garden.flowers[1].id);
       const replaced = addFlower(

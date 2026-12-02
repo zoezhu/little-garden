@@ -22,7 +22,6 @@ function fixture(t) {
     legacy: path.join(appData, 'bloom-desktop'),
     renamed: path.join(appData, 'little-garden'),
     custom: path.join(root, 'custom-profile'),
-    smoke: path.join(temporary, 'bloom-smoke'),
   };
 }
 
@@ -122,12 +121,15 @@ test('smoke startup isolates both paths even when an explicit user-data-dir is s
   const f = fixture(t),
     previous = saveFixture(f.legacy, 'existing-flower'),
     custom = saveFixture(f.custom, 'custom-flower');
-  assert.deepEqual(launch(f, { smoke: true, custom: true }), {
-    userData: f.smoke,
-    sessionData: f.smoke,
-    garden: null,
-  });
-  assert.deepEqual(fs.readdirSync(f.smoke), []);
+  const first = launch(f, { smoke: true, custom: true }),
+    second = launch(f, { smoke: true, custom: true });
+  for (const result of [first, second]) {
+    assert.ok(result.userData.startsWith(path.join(f.temporary, 'bloom-smoke-')));
+    assert.equal(result.userData, result.sessionData);
+    assert.equal(result.garden, null);
+    assert.deepEqual(fs.readdirSync(result.userData), []);
+  }
+  assert.notEqual(first.userData, second.userData, 'Repeated QA runs never reuse plants');
   assert.equal(fs.readFileSync(path.join(f.legacy, 'garden.json'), 'utf8'), previous);
   assert.equal(fs.readFileSync(path.join(f.custom, 'garden.json'), 'utf8'), custom);
   assert.equal(fs.existsSync(f.renamed), false);

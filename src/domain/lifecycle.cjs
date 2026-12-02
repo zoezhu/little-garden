@@ -11,6 +11,8 @@ const GRACE_DAYS = 3,
 function stagePlan(kind) {
   const s = Object.hasOwn(species, kind) ? species[kind] : null;
   if (!s) return [];
+  if (s.growthStages)
+    return s.growthStages.map(({ key, label, day }) => ({ key, label, growth: day * DAY }));
   const candidates = [
     { key: 'emerging', label: '破土', growth: 0, end: 0.4 * DAY },
     { key: 'sprouting', label: '萌芽', growth: 0.4 * DAY, end: s.stages[0] * DAY },
@@ -47,12 +49,28 @@ function advance(f, now, accompanied, policy = {}) {
   if (!f || f.dead || !Number.isFinite(now) || !Number.isFinite(f.checked)) return f;
   const dt = Math.max(0, now - f.checked);
   if (now < f.checked) return f;
+  let active = dt;
+  if (policy.pauses?.length) {
+    for (const interval of segments(f.checked, now, policy))
+      if (interval.paused) active -= interval.end - interval.start;
+    if (
+      active === 0 &&
+      (dt > 0 ||
+        policy.pauses.some(
+          (period) => period.start <= now && (period.end === null || now < period.end),
+        ))
+    ) {
+      f.checked = now;
+      return f;
+    }
+  }
   const absent = absenceTime(f.lastSeen, now, policy);
   if (!accompanied) {
     if (absent >= DEATH_DAYS * DAY) f.dead = true;
     if (f.wilt === 0) {
       let used = absenceTime(f.lastSeen, f.checked, policy);
       for (const s of segments(f.checked, now, policy)) {
+        if (s.paused) continue;
         const length = s.end - s.start;
         if (s.protected) {
           if (used <= GRACE_DAYS * DAY) f.growth += length;
@@ -67,11 +85,11 @@ function advance(f, now, accompanied, policy = {}) {
       Math.min(1, Math.max(0, (absent / DAY - GRACE_DAYS) / (DEATH_DAYS - GRACE_DAYS))),
     );
   } else {
-    f.together += dt;
+    f.together += active;
     // Recovery costs up to 30 visible hours; progress survives nights off.
     const recoveryNeeded = f.wilt * RECOVERY_TIME;
-    f.wilt = Math.max(0, f.wilt - dt / RECOVERY_TIME);
-    f.growth += Math.max(0, dt - recoveryNeeded);
+    f.wilt = Math.max(0, f.wilt - active / RECOVERY_TIME);
+    f.growth += Math.max(0, active - recoveryNeeded);
     f.lastSeen = now;
   }
   f.checked = now;
@@ -86,9 +104,9 @@ function advance(f, now, accompanied, policy = {}) {
 function stage(f) {
   if (f.dead) return '枯枝';
   if (f.wilt > 0.45) return '正在休养';
-  if (Number.isFinite(f.bloomed)) return '盛开';
   const plan = stagePlan(f.kind);
   if (!plan.length) throw Error('未知花种');
+  if (Number.isFinite(f.bloomed)) return plan.at(-1).label;
   return plan.findLast((step) => f.growth >= step.growth)?.label || plan[0]?.label;
 }
 module.exports = { DAY, species, create, advance, stage, stagePlan };

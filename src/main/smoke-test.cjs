@@ -35,7 +35,7 @@ module.exports = async ({ app, flowerWin, getFlowerWin, openSettings, getSetting
     const w = getSettings(),
       run = (js) => w.webContents.executeJavaScript(js);
     let s = await run("window.bloom.call('state')");
-    if (s.flower) await run("window.bloom.call('farewell')");
+    assert.equal(s.flowers.length, 0, 'Each smoke run starts with an isolated empty garden');
     console.log('DESKTOP QA: settings loaded');
     await run("window.bloom.call('plant',{kind:'tulip',name:'测试小花',pot:'soil'})");
     flowerWin = getFlowerWin ? getFlowerWin() : flowerWin;
@@ -105,32 +105,32 @@ module.exports = async ({ app, flowerWin, getFlowerWin, openSettings, getSetting
       );
       return;
     }
-    await run("document.querySelector('[data-page=ending]').click()");
-    assert.equal(await run("document.querySelector('#ending').hidden"), false);
-    assert.equal(await run("document.querySelector('#living').hidden"), true);
+    assert.equal(await run("!!document.querySelector('[data-page=ending],#farewell')"), false);
+    assert.equal(await run("document.querySelector('#plant-memory').hidden"), false);
     openSettings();
     await delay(100);
     assert.equal(await run("document.querySelector('.hero').hidden"), false);
-    assert.equal(await run("document.querySelector('#ending').hidden"), true);
+    assert.equal(await run("document.querySelector('#plant-memory').hidden"), true);
     await run("window.bloom.call('settings-save',{top:false,size:160,pot:'cream'})");
     assert.equal(flowerWin.isAlwaysOnTop(), false);
-    assert.equal(flowerWin.getBounds().width, 160);
-    await run("window.bloom.call('settings-save',{hidden:true})");
-    assert.equal(flowerWin.isVisible(), false);
+    assert.equal(flowerWin.getBounds().width, 130);
+    await assert.rejects(run("window.bloom.call('settings-save',{hidden:true})"), /10|成熟|盛开/);
+    assert.equal(flowerWin.isVisible(), true, 'Young plants cannot be hidden');
     await run("window.bloom.call('settings-save',{hidden:false,top:true,size:220,pot:'soil'})");
     assert.equal(flowerWin.isVisible(), true);
     await delay(200);
     const originalPosition = flowerWin.getBounds(),
-      edge = require('electron').screen.getPrimaryDisplay().bounds.x;
-    flowerWin.setPosition(edge - 20, originalPosition.y);
+      destination = require('electron').screen.getDisplayMatching(originalPosition).bounds.x + 80;
+    // Edge transparency has a dedicated placement regression. Here exercise
+    // the drag lifecycle without relying on native off-screen window clamping.
+    await flowerWin.webContents.executeJavaScript("window.bloom.call('drag-start')");
+    flowerWin.setPosition(destination, originalPosition.y);
+    for (let attempt = 0; attempt < 50 && flowerWin.getBounds().x !== destination; attempt++)
+      await delay(40);
     await flowerWin.webContents.executeJavaScript("window.bloom.call('drag-end')");
-    assert.equal(
-      flowerWin.getBounds().x,
-      edge - 20,
-      'transparent margin must stay outside the screen',
-    );
+    assert.equal(flowerWin.getBounds().x, destination, 'Dragging keeps the chosen position');
     flowerWin.setBounds(originalPosition);
-    console.log('DESKTOP QA: planting, settings and edge placement passed');
+    console.log('DESKTOP QA: planting, settings and dragging passed');
     // A screen-sized background window must not trigger automatic hiding.
     if (process.platform === 'darwin') {
       const { screen } = require('electron');
@@ -171,11 +171,11 @@ module.exports = async ({ app, flowerWin, getFlowerWin, openSettings, getSetting
       path.join(out, 'mature.png'),
       (await capture(flowerWin, 'mature flower')).toPNG(),
     );
-    await run("window.bloom.call('farewell')");
     s = await run("window.bloom.call('state')");
-    assert.equal(s.flower, null);
+    assert.equal(s.flowers.length, 1);
+    assert.equal(s.flower.name, '测试小花');
     console.log(
-      'DESKTOP QA PASS: planting, renderer, settings, layering, resizing, hide/show, farewell; screenshots in ' +
+      'DESKTOP QA PASS: planting, renderer, settings, layering, resizing, display eligibility and retained records; screenshots in ' +
         out,
     );
   } catch (e) {

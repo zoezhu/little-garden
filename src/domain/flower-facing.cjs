@@ -13,9 +13,12 @@ function flowerFacing(flower, mode = 'auto', target = 'right') {
     ? 'bloom'
     : schedule && growth >= schedule.days * DAY
       ? 'bloom'
-      : schedule && growth >= schedule.stages[1] * DAY
-        ? 'bud'
-        : 'seedling';
+      : schedule?.growthStages
+        ? schedule.growthStages.findLast((step) => growth >= step.day * DAY)?.key ||
+          schedule.growthStages[0].key
+        : schedule && growth >= schedule.stages[1] * DAY
+          ? 'bud'
+          : 'seedling';
   // These directions describe the approved drawing at each stage, not a
   // species' botanical habit. Missing or uncertain artwork stays front-facing.
   const configured = schedule ? artwork.facing?.[kind]?.[visualStage] : null;

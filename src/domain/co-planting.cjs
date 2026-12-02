@@ -1,13 +1,14 @@
 const { randomBytes, randomUUID } = require('node:crypto');
 const profiles = require('../data/co-planting.json');
 const spacingRange = require('../data/co-planting-spacing.json');
+const displaySizes = require('../data/display-sizes.json');
 const { DEFAULT_SETTINGS, POT_IDS, applyPlantSettings } = require('./preferences.cjs');
 const { MAX_FLOWERS, countPlantingUnits } = require('./planting-capacity.cjs');
 
 const DAY = 86400000;
 const MATURE_AFTER_DAYS = 5;
 const MAX_CLUSTER_MEMBERS = 5;
-const SHARED_SETTINGS = ['pot', 'size', 'top', 'pass', 'hidden', 'transparency'];
+const SHARED_SETTINGS = ['pot', 'size', 'top', 'pass', 'transparency'];
 const object = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 const copy = (value) => structuredClone(value);
 const finiteRange = (value, low, high) => Number.isFinite(value) && value >= low && value <= high;
@@ -54,7 +55,10 @@ function canCoPlant(garden, sourceId, targetId) {
   const ids = [...source.ids, ...target.ids];
   return (
     ids.length <= MAX_CLUSTER_MEMBERS &&
-    ids.every((id) => fullyGrown(garden.flowers.find((record) => record.id === id)))
+    ids.every((id) => {
+      const record = garden.flowers.find((record) => record.id === id);
+      return record.settings.hidden !== true && fullyGrown(record);
+    })
   );
 }
 
@@ -230,6 +234,14 @@ function buildLayout(garden, ids, seed, previous = {}) {
 }
 
 function mergeClusters(garden, sourceId, targetId, options = {}) {
+  if (
+    [unit(garden, sourceId), unit(garden, targetId)].some((item) =>
+      item?.ids.some(
+        (id) => garden.flowers.find((record) => record.id === id)?.settings.hidden === true,
+      ),
+    )
+  )
+    throw Error('请先恢复显示这两处栽种中的所有植物，才能继续合栽。');
   if (!canCoPlant(garden, sourceId, targetId))
     throw Error('只有完全长成、状态良好且栽种方式相同的花才能合栽。');
   const next = copy(garden);
@@ -327,7 +339,10 @@ function spreadApart(garden, cluster, ids, remaining) {
     placements = ids
       .map((id) => garden.flowers.find((record) => record.id === id))
       .filter(Boolean)
-      .map((record) => ({ record, width: record.settings.size || 220 })),
+      .map((record) => {
+        const size = record.settings.size || DEFAULT_SETTINGS.size;
+        return { record, width: displaySizes[size] ?? size };
+      }),
     total = placements.reduce((sum, { width }) => sum + width + 20, 0);
   let x = remaining ? anchor.x + anchor.width + 24 : anchor.x + (anchor.width - total + 20) / 2;
   for (const { record, width } of placements) {
@@ -348,7 +363,7 @@ function splitAvailability(garden, flowerId, all = false) {
       max: MAX_FLOWERS,
       reason: record ? '这株花没有合栽。' : '找不到这棵小花，请重新选择。',
     };
-  const resultingCount = currentCount + (all ? cluster.memberIds.length - 1 : 1),
+  const resultingCount = countPlantingUnits(splitDraft(garden, flowerId, all)),
     allowed = resultingCount <= MAX_FLOWERS;
   return {
     allowed,
@@ -356,13 +371,11 @@ function splitAvailability(garden, flowerId, all = false) {
     max: MAX_FLOWERS,
     reason: allowed
       ? ''
-      : `拆分后会占用${resultingCount}个养花名额，最多${MAX_FLOWERS}个。请先合栽或移除其他花，再分开。`,
+      : `拆分后会占用${resultingCount}个养花名额，最多${MAX_FLOWERS}个。请先合栽或收起其他植物，再分开。`,
   };
 }
 
-function splitCluster(garden, flowerId, all = false) {
-  const availability = splitAvailability(garden, flowerId, all);
-  if (!availability.allowed) throw Error(availability.reason);
+function splitDraft(garden, flowerId, all) {
   const next = copy(garden),
     cluster = clusterFor(next, flowerId);
   const removed = all ? [...cluster.memberIds] : [flowerId];
@@ -377,9 +390,23 @@ function splitCluster(garden, flowerId, all = false) {
   return next;
 }
 
+function splitCluster(garden, flowerId, all = false) {
+  const availability = splitAvailability(garden, flowerId, all);
+  if (!availability.allowed) throw Error(availability.reason);
+  return splitDraft(garden, flowerId, all);
+}
+
 function normalizeClusters(garden) {
   if (!Object.hasOwn(garden, 'clusters')) garden.clusters = [];
   else validateClusters(garden);
+  for (const cluster of garden.clusters) {
+    if (!Object.hasOwn(cluster.settings, 'hidden')) continue;
+    // Presence marks the old whole-clump display model. Migrate its effective
+    // state once; afterwards every member owns its display preference.
+    for (const id of cluster.memberIds)
+      garden.flowers.find((record) => record.id === id).settings.hidden = cluster.settings.hidden;
+    delete cluster.settings.hidden;
+  }
   return garden;
 }
 
@@ -453,7 +480,8 @@ function validateClusters(garden) {
       Object.keys(cluster.layout).length !== cluster.memberIds.length ||
       !POT_IDS.has(cluster.settings.pot) ||
       ![160, 220, 280].includes(cluster.settings.size) ||
-      !['top', 'pass', 'hidden'].every((key) => typeof cluster.settings[key] === 'boolean') ||
+      !['top', 'pass'].every((key) => typeof cluster.settings[key] === 'boolean') ||
+      (Object.hasOwn(cluster.settings, 'hidden') && typeof cluster.settings.hidden !== 'boolean') ||
       !Number.isInteger(cluster.settings.transparency) ||
       !finiteRange(cluster.settings.transparency, 0, 100)
     )

@@ -72,7 +72,7 @@ test('missing and duplicate record ids are repaired without dropping extra saved
   assert.equal(garden.flowers[0].id, 'same');
   assert.equal(garden.activeFlowerId, 'same');
   assert.equal(garden.flowers[3].settings.reminders, 3);
-  assert.throws(() => plant(garden), /名额已满，最多3个/);
+  assert.throws(() => plant(garden), /名额已满，最多5个/);
   assert.deepEqual(normalizeGarden(garden, defaults), garden);
 });
 
@@ -88,9 +88,11 @@ test('adding flowers selects the new record, preserves existing growth, and enfo
   assert.equal(selectedRecord(garden).settings.pot, 'cream');
   assert.equal(selectedRecord(garden).flower.planted, start);
   garden = plant(garden, 'tulip');
+  garden = plant(garden, 'rose');
+  garden = plant(garden, 'corn');
   assert.equal(garden.flowers.length, MAX_FLOWERS);
   const before = structuredClone(garden);
-  assert.throws(() => plant(garden), /名额已满，最多3个/);
+  assert.throws(() => plant(garden), /名额已满，最多5个/);
   assert.deepEqual(garden, before);
 });
 
@@ -122,6 +124,24 @@ test('new plants use independent garden defaults without inheriting another plan
   assert.equal(second.flowers[0].settings.size, 280);
   assert.deepEqual(second.settings.vacations, [{ start, end: start + DAY }]);
   assert.equal(initial.flowers.length, 0);
+});
+
+test('new flowers and crops start at medium even when a legacy garden used another size', () => {
+  for (const size of [160, 280])
+    for (const kind of ['tulip', 'corn']) {
+      const migrated = normalizeGarden(
+        { flower: create('sunflower', '旧株', start), settings: { ...defaults, size } },
+        defaults,
+      );
+      const original = structuredClone(migrated.flowers[0]);
+      const planted = plant(migrated, kind);
+      assert.equal(selectedRecord(planted).settings.size, 220);
+      assert.deepEqual(planted.flowers[0], original);
+      const restored = normalizeGarden(JSON.parse(JSON.stringify(planted)), defaults);
+      assert.equal(selectedRecord(restored).settings.size, 220);
+      assert.equal(restored.flowers[0].settings.size, size);
+      assert.equal(restored.settings.size, size);
+    }
 });
 
 test('new flower vacations stay independent after restarting a migrated garden', () => {
@@ -204,21 +224,23 @@ test('selection uses stable ids, does not reorder plants, and rejects unknown id
 });
 
 test('removing one plant keeps the others and makes room for another', () => {
-  let garden = plant(plant(plant(empty()), 'daisy'), 'tulip');
+  let garden = empty();
+  for (const kind of ['sunflower', 'daisy', 'tulip', 'rose', 'corn']) garden = plant(garden, kind);
+  assert.throws(() => plant(garden), /名额已满/);
   const ids = garden.flowers.map((record) => record.id);
   garden = selectFlower(garden, ids[1]);
   const removed = removeFlower(garden);
   assert.deepEqual(
     removed.flowers.map((record) => record.id),
-    [ids[0], ids[2]],
+    [ids[0], ...ids.slice(2)],
   );
   assert.equal(removed.activeFlowerId, ids[2]);
-  assert.equal(garden.flowers.length, 3);
+  assert.equal(garden.flowers.length, MAX_FLOWERS);
   const replanted = plant(removed, 'daisy');
-  assert.equal(replanted.flowers.length, 3);
+  assert.equal(replanted.flowers.length, MAX_FLOWERS);
   assert.ok(!ids.includes(replanted.activeFlowerId));
   const lastRemoved = removeFlower(replanted);
-  assert.equal(lastRemoved.activeFlowerId, ids[2]);
+  assert.equal(lastRemoved.activeFlowerId, ids.at(-1));
 });
 
 test('removing an unselected flower keeps the current selection; empty gardens preserve preferences', () => {

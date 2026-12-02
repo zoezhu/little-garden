@@ -27,6 +27,7 @@ function videoController(artworkURL) {
     {
       artwork: { overviewVideo: 'assets/previews/plant-overview.mp4' },
       artworkURL,
+      document: { querySelector: () => null },
       overviewVideo: video,
       stopOverviewVideo() {},
       console: { warn: (...args) => warnings.push(args) },

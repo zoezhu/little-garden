@@ -219,21 +219,18 @@ app.whenReady().then(async () => {
     withinWorkArea();
     assert.ok(settingsWindow.getBounds().height > statusBounds.height);
     measurements.settings = settingsWindow.getBounds();
-    await page('ending');
-    await noSentimentalCopy('Ending');
-    await capture('02-ending.png');
-    await run('document.querySelector("#farewell").click()');
-    assert.equal(await run('document.querySelector("#goodbye").open'), true);
-    await noSentimentalCopy('Removal dialog');
-    await capture('03-removal-dialog.png');
-    await run('document.querySelector("#stay").click()');
-    pass('Settings, ending and removal confirmation use neutral copy and remain operable');
+    assert.equal(
+      await run('!!document.querySelector("[data-page=ending], #farewell, #goodbye")'),
+      false,
+    );
+    await capture('02-settings.png');
+    pass('Settings uses neutral copy and no longer exposes manual removal');
 
     const cardLabels = await run(
       `(async()=>{const labels=[],prototype=CanvasRenderingContext2D.prototype,original=prototype.fillText;prototype.fillText=function(text,...args){labels.push(String(text));return original.call(this,text,...args);};try{await document.querySelector('#memory').onclick();return labels;}finally{prototype.fillText=original;}})()`,
     );
     assert.equal(saveDialogs.length, 1);
-    assert.equal(saveDialogs[0].defaultPath, '一小株生长记录.png');
+    assert.equal(saveDialogs[0].defaultPath, original.name + '-生长记录.png');
     assert.ok(cardLabels.length >= 4);
     assert.ok(cardLabels.includes(original.name));
     assert.doesNotMatch(cardLabels.join('\n'), /陪伴|相伴/);
@@ -248,7 +245,7 @@ app.whenReady().then(async () => {
     await run('document.querySelector("#add-flower").click()');
     await settle();
     await noSentimentalCopy('Additional planting');
-    assert.equal(await run('document.querySelector("#planting h2").textContent'), '选一种花吧');
+    assert.equal(await run('document.querySelector("#planting h2").textContent'), '选一株来种吧');
     assert.ok(settingsWindow.getBounds().height > statusBounds.height);
     withinWorkArea();
     measurements.picker = settingsWindow.getBounds();
@@ -281,14 +278,16 @@ app.whenReady().then(async () => {
     );
 
     for (const kind of catalog) {
-      await run(`document.querySelector('[data-kind="${kind.id}"]').click()`);
+      await run(
+        `document.querySelector('#category-${kind.category === 'crop' ? 'crop' : 'flower'}').click();document.querySelector('[data-kind="${kind.id}"]').click()`,
+      );
       assert.equal(
         await run('document.querySelector("[data-kind].selected").dataset.kind'),
         kind.id,
       );
     }
     await run(
-      'document.querySelector("#name").value="新花草稿";document.querySelector("[data-kind=rose]").click();document.querySelector("[data-pot=black]").click();document.querySelector("#plant").scrollIntoView({block:"center"})',
+      'document.querySelector("#name").value="新花草稿";document.querySelector("#category-flower").click();document.querySelector("[data-kind=rose]").click();document.querySelector("[data-pot=black]").click();document.querySelector("#plant").scrollIntoView({block:"center"})',
     );
     await settle();
     const draftBounds = settingsWindow.getBounds(),
@@ -315,7 +314,7 @@ app.whenReady().then(async () => {
     )) {
       const count = (await call('state')).flowers.length;
       await run(
-        `document.querySelector('#add-flower').click();document.querySelector('[data-kind="${kind}"]').click();document.querySelector('#name').value='QA '+${JSON.stringify(kind)};document.querySelector('#plant').click()`,
+        `document.querySelector('#add-flower').click();document.querySelector('[data-kind="${kind}"]').click();document.querySelector('#name').value='QA 花株 ${count + 1}';document.querySelector('#plant').click()`,
       );
       await until(async () => {
         const s = await call('state');
@@ -326,7 +325,34 @@ app.whenReady().then(async () => {
     assert.equal(windows('desktop-flower').length, MAX_FLOWERS);
     assert.equal((await call('state')).plantingUnitCount, MAX_FLOWERS);
     assert.equal((await call('state')).canPlant, false);
-    assert.equal(await run('document.querySelector("#add-flower").disabled'), true);
+    assert.equal(await run('document.querySelector("#add-flower").disabled'), false);
+    const beforeBrowsing = await call('state');
+    await run(
+      `document.querySelector('#add-flower').click();document.querySelector('#category-crop').click();document.querySelector('[data-kind="corn"]').click();document.querySelector('[data-pot="black"]').click();document.querySelector('#name').value='满额浏览草稿';`,
+    );
+    await settle();
+    assert.equal(await run('document.querySelector("#planting").hidden'), false);
+    assert.equal(await run('document.querySelector("[data-kind].selected").dataset.kind'), 'corn');
+    assert.equal(await run('document.querySelector("#plant").disabled'), true);
+    assert.match(
+      await run('document.querySelector("#planting-capacity-note").textContent'),
+      new RegExp(`名额已满.*${MAX_FLOWERS}/${MAX_FLOWERS}`),
+    );
+    await run(
+      `document.querySelector('#plant').click();document.querySelector('#cancel-plant').click()`,
+    );
+    await settle();
+    const afterBrowsing = await call('state');
+    assert.equal(afterBrowsing.plantingUnitCount, MAX_FLOWERS);
+    assert.equal(afterBrowsing.activeFlowerId, beforeBrowsing.activeFlowerId);
+    assert.equal(afterBrowsing.flower.kind, beforeBrowsing.flower.kind);
+    assert.equal(afterBrowsing.flower.name, beforeBrowsing.flower.name);
+    assert.deepEqual(afterBrowsing.settings, beforeBrowsing.settings);
+    assert.equal(await run('document.querySelector("#planting").hidden'), true);
+    assert.equal(settingsWindow.getBounds().height, statusBounds.height);
+    pass(
+      'Full-capacity browsing exposes crops and the limit, blocks planting, and cancels cleanly',
+    );
     assert.ok(
       await run(
         `(async()=>{try{await window.bloom.call('plant',{kind:'hydrangea'});return false;}catch{return true;}})()`,
@@ -343,15 +369,9 @@ app.whenReady().then(async () => {
       `Planting from the actual picker creates independent flowers and enforces ${MAX_FLOWERS} planting units`,
     );
 
-    for (let i = 0; i < MAX_FLOWERS; i++) await call('farewell');
-    await settle();
-    assert.equal((await call('state')).flowers.length, 0);
-    await noSentimentalCopy('Initial empty-garden picker');
-    assert.equal(await run('document.querySelector("#planting h2").textContent'), '选一种花吧');
-    assert.equal(await run('document.querySelector("#cancel-plant").hidden'), true);
-    assert.equal(await run('document.querySelectorAll(".species-art").length'), catalog.length);
-    withinWorkArea();
-    pass('The first-plant screen also uses the new copy and all catalog pixel previews');
+    // Cold empty-garden behavior is covered by garden-startup-qa --empty.
+    // This populated profile must retain its plants now that removal is retired.
+    assert.equal((await call('state')).flowers.length, MAX_FLOWERS);
     assert.equal(errors.length, 0, errors.join('\n'));
   } catch (error) {
     failed = true;

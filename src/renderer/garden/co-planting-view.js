@@ -58,7 +58,11 @@ export function createCoPlantingView(
     const name = nameOf(member),
       duplicate = cluster.members.some((other) => other.id !== member.id && nameOf(other) === name);
     // Keep the temporary number with the plant, including after a swap.
-    return name + (duplicate ? ` · 第 ${cluster.memberIds.indexOf(member.id) + 1} 株` : '');
+    return (
+      name +
+      (duplicate ? ` · 第 ${cluster.memberIds.indexOf(member.id) + 1} 株` : '') +
+      (member.shown === false ? ' · 未显示' : '')
+    );
   };
   const savedSpacing = (cluster) =>
     cluster ? (cluster.spacing ?? spacingConfig.reference) : spacingConfig.default;
@@ -302,7 +306,7 @@ export function createCoPlantingView(
   function capacityMessage(plan, label) {
     if (plan?.allowed !== false) return '';
     if (Number.isFinite(plan.resultingCount))
-      return `${label}后将占 ${plan.resultingCount} 个名额，最多 ${plan.max ?? 3} 个。`;
+      return `${label}后将占 ${plan.resultingCount} 个名额，最多 ${plan.max ?? 5} 个。`;
     return `${label}：${plan.reason || '没有足够的种植名额。'}`;
   }
 
@@ -343,7 +347,7 @@ export function createCoPlantingView(
             Boolean,
           );
     capacity.textContent = restrictions.length
-      ? restrictions.join(' ') + ' 请先移除或合栽其他花。'
+      ? restrictions.join(' ') + ' 请先关闭符合条件的植物的桌面显示，或合栽腾出名额。'
       : '';
     capacity.hidden = !restrictions.length;
     group.hidden = !cluster;
@@ -357,8 +361,9 @@ export function createCoPlantingView(
       list.replaceChildren();
       return;
     }
-    caption.textContent = `一起种着 · ${members.length} 株`;
-    canvas.setAttribute('aria-label', `${members.length} 株花的合栽预览`);
+    const hiddenCount = members.filter((member) => member.shown === false).length;
+    caption.textContent = `一起种着 · ${members.length} 株${hiddenCount ? ` · ${hiddenCount} 株未显示` : ''}`;
+    canvas.setAttribute('aria-label', `${members.length - hiddenCount} 株植物的桌面合栽预览`);
     renderSpacing(cluster, spacingDraft ?? savedSpacing(cluster));
     const nextSignature = JSON.stringify([
       cluster.id,
