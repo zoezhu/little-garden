@@ -8,7 +8,7 @@
 
 ## 开始使用
 
-**[下载 macOS 安装包（Apple 芯片）](https://github.com/zoezhu/little-garden/releases/download/v1.0.0/little-garden-1.0.0-mac-arm64.dmg)** · [所有版本](https://github.com/zoezhu/little-garden/releases)
+**[下载 macOS 安装包（Apple 芯片）](https://github.com/zoezhu/little-garden/releases/download/v1.1.0/little-garden-1.1.0-mac-arm64.dmg)** · [所有版本](https://github.com/zoezhu/little-garden/releases)
 
 当前安装包适用于 Apple 芯片（M 系列）的 Mac。
 

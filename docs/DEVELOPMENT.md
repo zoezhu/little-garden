@@ -2,7 +2,7 @@
 
 本文面向项目维护者，记录开发命令、产品行为和发布流程。用户介绍与使用方法见 [README](../README.md)。
 
-当前正式版本：**v1.0.0**。
+当前正式版本：**v1.1.0**。
 
 项目与 npm 包名为 `little-garden`，应用中文名为「一小株」。入口 `src/main/index.cjs` 在启动前固定原有 `bloom-desktop` 存档目录，macOS 对应 `~/Library/Application Support/bloom-desktop/`，保证项目改名后仍能读取已有花株与花册。应用标识 `local.bloom.companion` 保持稳定；`--smoke` 和显式 `--user-data-dir` 使用各自独立的存档与缓存目录。
 
@@ -207,7 +207,7 @@ assets/
 
 ## 版本与发布目录
 
-应用版本统一来自 `package.json`。当前已确认的素材和功能统一作为正式基线 `1.0.0`，项目只保留这份基线的源码、素材、应用和发布包。以后正式发布新版本时，运行 `npm version <新版本> --no-git-tag-version` 同步更新 package 与 lockfile，再检查和构建。
+应用版本统一来自 `package.json`。源码与正式素材随 Git 版本保存，构建、发布包、备份和验证报告按版本分别存放，升级时保留已有版本的产物。正式发布新版本时，运行 `npm version <新版本> --no-git-tag-version` 同步更新 package 与 lockfile，再检查和构建。
 
 ```text
 release/
@@ -220,7 +220,7 @@ artifacts/
   tools/                            本地部署辅助程序，可重新生成
 ```
 
-`npm run pack` 根据当前版本输出到 `artifacts/builds/v<版本>/`；`npm run dist:mac` 和 `npm run dist:win` 输出到 `artifacts/releases/v<版本>/`，文件名包含应用版本、平台和架构。生成目录不混入源码，不打包进应用。安装包按明确的素材清单收录：二十种植物的 54 张原画（3 张阶段图集与 51 张独立阶段画）、五种花盆、应用和托盘图标，以及总览预览视频；历史安装包、备份、试稿、动画导出和制作报告均不进入发布包。当前测试使用的固定基准位于 `test/fixtures/visual/`，与运行代码一起维护。压缩采用 maximum，不改变原画像素或运行时动画。打包后运行 `node scripts/qa/package-contents-qa.cjs` 校验发布代码、62 个必需素材及解密后的字节一致性。
+`npm run pack` 根据当前版本输出到 `artifacts/builds/v<版本>/`；`npm run dist:mac` 和 `npm run dist:win` 输出到 `artifacts/releases/v<版本>/`，文件名包含应用版本、平台和架构。生成目录不混入源码，不打包进应用。安装包按明确的素材清单收录：二十种花卉的 54 张原画（3 张阶段图集与 51 张独立阶段画）、十种农作物的阶段图集、五种花盆、应用和托盘图标，以及总览预览视频；历史安装包、备份、试稿、动画导出和制作报告均不进入发布包。当前测试使用的固定基准位于 `test/fixtures/visual/`，与运行代码一起维护。压缩采用 maximum，不改变原画像素或运行时动画。打包后运行 `node scripts/qa/package-contents-qa.cjs` 校验发布代码、72 个必需素材及解密后的字节一致性。
 
 macOS 推荐使用体积更小的 DMG：先运行 `npm run pack`，再运行 `npm run dist:mac:dmg`。DMG 使用系统 `hdiutil` 的 ULMO/LZMA 压缩，内含应用及「应用程序」快捷方式；打开后把一小株拖入应用程序即可安装。构建会核验磁盘映像完整性、只读挂载后的应用签名和 ASAR 哈希，全部通过并卸载后才发布。`npm run dist:mac` 仍生成备用 ZIP。macOS 构建只保留英文、简体中文和繁体中文的 Electron 语言资源，图形回退、视频组件、现有原画与加密方式保留。
 
