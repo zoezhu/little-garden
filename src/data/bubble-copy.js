@@ -1,4 +1,5 @@
-import catalog from './bubble-copy.json' with { type: 'json' };
+import { plantCatalog } from './plant-library.js';
+const catalog = plantCatalog.bubbleCopy;
 
 // One approved catalog for desktop speech, reminders and stage previews.
 export const bubbleCopyById = catalog;

@@ -8,7 +8,7 @@ import {
 } from '../../rendering/plant-mesh-renderer.js';
 import { GESTURE_DURATION } from '../../rendering/gesture-poses.js';
 import { bubbleCopyFor } from '../../data/bubble-copy.js';
-import artwork from '../../data/artwork.json' with { type: 'json' };
+import artwork from '../../data/artwork.js';
 import { artworkURL } from '../../rendering/artwork-url.js';
 import { gestureAt } from './preview-timing.js';
 import { previewStages, previewStageLabel, previewStageNote } from './plant-preview-stages.js';

@@ -1,5 +1,6 @@
 import { ready as artReady, paint, gestureDurationMs } from '../../rendering/plant-renderer.js';
 import { speciesList } from '../../data/species.js';
+import { growthDefinition } from '../../shared/plant-growth.js';
 import { growthLabel as phase } from './growth-label.js';
 
 const DAY = 86400000,
@@ -35,6 +36,7 @@ function kindOf(id = selected) {
 function flowerAt(kind, age) {
   return {
     kind: kind.id,
+    growthDefinition: growthDefinition(kind),
     growth: Math.min(age, kind.days) * DAY,
     bloomed: age >= kind.days ? origin + kind.days * DAY : null,
     checked: origin + age * DAY,

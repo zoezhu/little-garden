@@ -30,3 +30,40 @@ test('flower daily previews keep their original emergence, bud and opening descr
     assert.equal(growthLabel(kind, kind.days + 6), '盛开 · 第 6 天', kind.id);
   }
 });
+
+test('daily preview drawings follow the current library schedule rather than the old-plant fallback', async () => {
+  const fs = require('node:fs'),
+    path = require('node:path'),
+    vm = require('node:vm');
+  const { growthDefinition } = require('../../src/shared/plant-growth.js');
+  const { growthProfile, DAY } = await import('../../src/rendering/growth-profile.js');
+  const { growthLabel } = await moduleReady;
+  const source = fs.readFileSync(
+    path.join(__dirname, '../../src/renderer/previews/daily-growth.js'),
+    'utf8',
+  );
+  const start = source.indexOf('function flowerAt('),
+    end = source.indexOf('\nfunction canvasOf(', start);
+  assert.ok(start >= 0 && end > start);
+  const flowerAt = vm.runInNewContext(source.slice(start, end) + '\nflowerAt;', {
+    growthDefinition,
+    DAY,
+    origin: Date.UTC(2026, 0, 1),
+  });
+  const original = catalog.find((kind) => kind.id === 'corn');
+  const updated = {
+    ...original,
+    days: original.days * 2,
+    stages: original.stages.map((day) => day * 2),
+    growthStages: original.growthStages.map((step) => ({ ...step, day: step.day * 2 })),
+  };
+  const before = structuredClone(updated);
+  for (const age of [2, 4, 6, 8, 14, 40, 80]) {
+    const flower = flowerAt(updated, age),
+      profile = growthProfile(flower);
+    const renderedLabel = updated.growthStages.find((step) => step.key === profile.stage).label;
+    assert.equal(renderedLabel, growthLabel(updated, age), 'day ' + age);
+    assert.equal(flower.growthDefinition.days, updated.days);
+  }
+  assert.deepEqual(updated, before);
+});

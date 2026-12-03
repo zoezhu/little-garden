@@ -1,5 +1,6 @@
 const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('bloom', {
+  library: ipcRenderer.sendSync('plant-library:catalog'),
   call: (action, data) => ipcRenderer.invoke('bloom', action, data),
   listen: (fn) => {
     ipcRenderer.on('state', (_e, s) => fn(s));

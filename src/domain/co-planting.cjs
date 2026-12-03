@@ -1,5 +1,5 @@
 const { randomBytes, randomUUID } = require('node:crypto');
-const profiles = require('../data/co-planting.json');
+const { profiles } = require('../data/plant-library.cjs').catalog;
 const spacingRange = require('../data/co-planting-spacing.json');
 const displaySizes = require('../data/display-sizes.json');
 const { DEFAULT_SETTINGS, POT_IDS, applyPlantSettings } = require('./preferences.cjs');

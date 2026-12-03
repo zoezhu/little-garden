@@ -33,7 +33,7 @@ async function harness() {
     context = {
       ...geometry,
       document: { createElement: canvas },
-      profiles: { sunflower: { heightCm: [180, 220] } },
+      plantCatalog: { profiles: { sunflower: { heightCm: [180, 220] } } },
       spacingConfig: require('../../src/data/co-planting-spacing.json'),
       assets: { sunflower: {} },
       plantSource: () => painting,

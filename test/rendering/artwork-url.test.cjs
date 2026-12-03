@@ -26,11 +26,11 @@ function encryptedAsset(content = original, boundPath = logicalPath, key = rando
   };
 }
 
-function loader(protection, fetchAsset) {
+function loader(protection, fetchAsset, installedLibrary = null) {
   const filename = path.join(__dirname, '../../src/rendering/artwork-url.js');
   const source = fs
     .readFileSync(filename, 'utf8')
-    .replace(/^import .*;$/m, '')
+    .replace(/^import .*;$/gm, '')
     .replace('export function artworkURL', 'function artworkURL')
     .replace('import.meta.url', JSON.stringify(pathToFileURL(filename).href));
   const blobs = new Map();
@@ -48,6 +48,7 @@ function loader(protection, fetchAsset) {
   }
   const artworkURL = vm.runInNewContext(source + '\nartworkURL;', {
     protection,
+    installedLibrary,
     URL: ResourceURL,
     Blob,
     Response,
@@ -86,6 +87,25 @@ test('development artwork keeps original file URLs without fetching or decryptin
     'assets//plant.png',
   ])
     await assert.rejects(runtime.artworkURL(invalid), /Invalid artwork path/);
+});
+
+test('verified installed artwork takes precedence while bundled artwork remains an offline fallback', async () => {
+  const local = 'garden-asset://content/' + 'a'.repeat(64);
+  const runtime = loader(
+    { version: 1, key: null, assets: {} },
+    async (url) => {
+      assert.equal(url, local);
+      return new Response(original, { headers: { 'Content-Type': 'image/png' } });
+    },
+    {
+      assets: { [logicalPath]: local },
+    },
+  );
+  assert.equal(await runtime.artworkURL(logicalPath), 'blob:test-0');
+  assert.match(await runtime.artworkURL('assets/plants/sequences/corn.png'), /^file:/);
+  assert.deepEqual(Buffer.from(await runtime.blobs.get('blob:test-0').arrayBuffer()), original);
+  runtime.close();
+  assert.deepEqual(runtime.revoked, ['blob:test-0']);
 });
 
 test('protected artwork shares one authenticated Blob URL and releases it on page exit', async () => {

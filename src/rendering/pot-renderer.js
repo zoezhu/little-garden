@@ -1,4 +1,4 @@
-import artwork from '../data/artwork.json' with { type: 'json' };
+import artwork from '../data/artwork.js';
 import { artworkURL } from './artwork-url.js';
 import { assets, ready as sourcesReady } from './plant-sources.js';
 import { plantCamera } from './plant-camera.js';

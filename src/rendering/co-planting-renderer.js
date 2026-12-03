@@ -1,4 +1,5 @@
-import profiles from '../data/co-planting.json' with { type: 'json' };
+import { plantCatalog } from '../data/plant-library.js';
+const { profiles } = plantCatalog;
 import spacingConfig from '../data/co-planting-spacing.json' with { type: 'json' };
 import { NOTE_MARGIN, spacingRatio, clusterDimensions } from '../shared/planting-geometry.js';
 import { assets } from './plant-sources.js';

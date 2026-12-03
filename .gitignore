@@ -1,6 +1,14 @@
-/node_modules/
+/node_modules
 /release/
 /artifacts/
+/assets/plants/
+/assets/pots/
+/assets/previews/
+/test/fixtures/visual/continuous-v1/
+/src/data/plant-library-key.cjs
+/output/imagegen/
 /output/**/*.png
 /output/**/*.zip
+*.pem
+*.key
 .DS_Store

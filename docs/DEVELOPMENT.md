@@ -10,6 +10,23 @@
 
 ## 运行与构建
 
+公开仓库不再保存植物、花盆、预览视频及视觉测试参考图的明文，也不保存客户端素材密钥。原稿在维护者本机私有目录备份，工作区恢复的副本由 `.gitignore` 排除。`private-assets/source.bin` 是独立 AES-256-GCM 构建包；构建密钥与 App 的素材密钥不同，既不提交 Git，也不随 App 分发。没有构建密钥的用户请直接下载 Releases 中的安装包。
+
+维护者首次检出或在新机器上构建时，先恢复原稿：
+
+```sh
+npm run assets:restore -- --key-file /私有路径/source-assets.key
+```
+
+修改原稿后，重新生成密文包并一起提交；不要强制添加被忽略的原图或客户端密钥：
+
+```sh
+node scripts/private-assets.cjs pack --output private-assets/source.bin --key-file /私有路径/source-assets.key
+npm run check:public-source
+```
+
+恢复工具先验证整个包的认证、路径、长度及哈希，再写入缺失文件；已有相同文件保留，有冲突则停止，避免旧包覆盖新原稿。构建包密钥需单独备份；当前发布机保存于 `~/.config/little-garden/source-assets.key`。GitHub 仓库的 Actions Secret `LITTLE_GARDEN_SOURCE_KEY` 保存该文件的 64 位十六进制内容，仅提供给恢复步骤。未设置时自动构建会明确失败，现有 Release 下载不受影响。公开源码检查不需要密钥，主分支和 PR 都会执行。
+
 - 需要 Node.js 24（旧 Node 22.6 无法运行当前打包器）；安装依赖：`npm ci`
 - 托盘图标已包含在 assets 中。
 - 应用图标采用「A 连体小花」原配色，源文件为 `assets/icons/app.svg`；运行 `npm run build:icons` 可重新生成 PNG、ICO、macOS ICNS 和透明底托盘图标。
@@ -21,9 +38,31 @@
 - macOS 压缩包：`npm run dist:mac`
 - Windows 便携包（请在 Windows 构建验证）：`npm run dist:win`
 
-GitHub Releases 通过 `.github/workflows/release.yml` 发布：先提交版本变更并推送对应的 `v版本号` 标签，工作流会在 Apple 芯片 Mac 上运行检查、构建 DMG、验证包内容和签名，再发布安装包与 `SHA256SUMS.txt`。也可在 Actions 手动选择已有标签；首次为已有标签补发时，可推送 `release/v版本号` 分支触发，完成后删除该分支。所有构建都检出既有标签，不重写标签，也不覆盖已发布的 Release；仓库工作流使用自身的 `GITHUB_TOKEN`，无需配置个人访问令牌。当前安装包采用 ad-hoc 签名，尚未进行 Apple 公证。
+GitHub Releases 通过 `.github/workflows/release.yml` 发布：先提交版本变更并推送对应的 `v版本号` 标签，工作流会在 Apple 芯片 Mac 上运行检查、构建 DMG、验证包内容和签名，再发布安装包与 `SHA256SUMS.txt`。也可在 Actions 手动选择已有标签；首次为已有标签补发时，可推送 `release/v版本号` 分支触发，完成后删除该分支。所有构建都检出既有标签，不重写标签，也不覆盖已发布的 Release；仓库工作流使用自身的 `GITHUB_TOKEN`，无需配置个人访问令牌。当前安装包采用 ad-hoc 签名，尚未进行 Apple 公证。原图历史清理后，已有 v1.0.0 / v1.1.0 标签用于下载对应已发布安装包，不重跑旧标签构建；下一次发版请从清理后的主分支创建新标签。
 
 Release 的下载文件名为 `little-garden-<版本>-mac-arm64.dmg`，校验文件使用相同名称；本地构建文件和包内应用仍使用「一小株」。
+
+### 独立植物库
+
+植物库与 App 使用独立版本号。设置中的「植物库」默认只自动检查清单，启动后及持续运行期间至多每天自动检查一次；用户查看新增、修改和受影响的已种植物后，点击「下载并更新」才下载图片。「暂不更新」仅收起该版本的提示，关闭自动检查后仍可手动检查。下载完成只暂存，下次启动校验成功后启用，不改变当前桌面画面。
+
+线上内容保存在同仓库的 `plant-library` 分支，`manifest.json` 为签名清单，`files/<密文 SHA-256>.bin` 为不可变加密素材，`versions/` 保留历史清单。格式 2 的素材先尝试 gzip 无损压缩，仅在变小时采用，再以 AES-256-GCM 和独立随机 IV 加密。清单使用内置公钥验证 Ed25519 签名，下载核对密文大小和 SHA-256，再验证认证标签、解密后的原文件哈希及 PNG 像素结构。仅接受声明式数据，不下载执行代码。
+
+素材缓存与确认记录位于原用户目录下的 `plant-library/`，缓存以 `objects/<原图 SHA-256>.bin` 保存；显示时在内存中解密，不写明文图片临时文件。启动会将旧的有效 PNG 缓存原子迁移为加密文件，写入成功后才移除旧文件；迁移失败时保留原文件和可用画面，提示稍后重试。启动先加载已确认目录，再读取存档，缺失已种植物的必要内容时保留原存档并提示恢复。下载中断后重试会重新校验并复用已完成的文件，只有安装记录写入成功才切换目录。格式 1 的旧签名清单仍可读取，旧下载也会在写入缓存前加密。
+
+内容版本依据原始文件和植物定义计算，加密方式、IV 或传输地址变化不会让已有素材重新下载。构建缓存 `artifacts/plant-library/encrypted-cache/` 复用校验通过的密文，避免每次发布给同一图片生成新的远程文件。原画和客户端素材密钥不再跟踪到公开 Git，由私有构建包恢复。客户端素材密钥随 App 分发并在打包时做混淆，这是提高直接提取门槛的轻量保护，无法阻止专业逆向。素材密钥恢复到 `src/data/plant-library-key.cjs`，需要保持稳定，不能随构建重新生成；它与构建包密钥、仓库外的发布签名私钥用途各不相同。
+
+目前支持既有植物换图与配置更新、通用阶段图集新增花卉或作物，以及具有完整数据动画和根部配置的新三阶段花卉。现有植物不能在内容更新中改变渲染类型或阶段标识；波斯菊使用专用盛开动画，不能通过植物库覆盖 `rigs`，修改该模板需要更新 App。每株植物保存独立的 `growthDefinition`，更新阶段时间只影响之后的新种植，已种植物和花册沿用原时间线。已下载的物种不会因线上清单不再列出而从本地消失。
+
+发布前修改相应品种、画稿、合栽及气泡配置，准备按植物 ID 索引的更新说明 JSON。新植物需要的像素缩略图、动画或根部参数可通过 `--definitions-file` 提供。使用 Node.js 24：
+
+```sh
+node scripts/library/build-library.cjs --version 1.0.2 --notes-file /绝对路径/更新说明.json --key /绝对路径/签名私钥.pem
+node scripts/library/publish-library.cjs --directory artifacts/plant-library/1.0.2
+node scripts/library/publish-library.cjs --directory artifacts/plant-library/1.0.2 --push
+```
+
+前两步只生成及验证，最后一步发布内容分支，不推送 App 分支、不生成 DMG。签名私钥必须保存在仓库外并另行妥善备份，不能上传到 Git；当前发布机保存于 `~/.config/little-garden/plant-library-signing.pem`，公钥与清单地址位于 `src/data/plant-library-channel.json`。客户端素材密钥另有本机备份 `~/.config/little-garden/plant-library-content-key.cjs`。发布工具仅接受加密清单；首次迁移时，只有全部旧原图都有对应的加密文件，才会移除分支当前目录中的 PNG，保留 Git 历史。只有准备新 App 的内置植物基线时才使用 `--write-builtin`，普通内容更新保留 `src/data/plant-library-builtin.json`。原生端到端验证：`electron scripts/qa/plant-library-qa.cjs`，随后加 `--restore` 验证重启启用；所有验证使用隔离存档。
 
 默认中号、置顶。macOS 只保留菜单栏图标，不显示 Dock 图标；打开设置时也不会出现 Dock 图标。右键花或点击菜单栏图标打开设置。Command/Ctrl + Shift + B 找回设为显示的植物并关闭穿透，不恢复已隐藏的植物。退出在菜单栏图标的右键菜单中。
 
@@ -207,7 +246,7 @@ assets/
 
 ## 版本与发布目录
 
-应用版本统一来自 `package.json`。源码与正式素材随 Git 版本保存，构建、发布包、备份和验证报告按版本分别存放，升级时保留已有版本的产物。正式发布新版本时，运行 `npm version <新版本> --no-git-tag-version` 同步更新 package 与 lockfile，再检查和构建。
+应用版本统一来自 `package.json`。源码与加密构建包随 Git 版本保存，明文原稿只保存在维护者本机，构建、发布包、备份和验证报告按版本分别存放，升级时保留已有版本的产物。正式发布新版本时，运行 `npm version <新版本> --no-git-tag-version` 同步更新 package 与 lockfile，再检查和构建。
 
 ```text
 release/
@@ -220,11 +259,11 @@ artifacts/
   tools/                            本地部署辅助程序，可重新生成
 ```
 
-`npm run pack` 根据当前版本输出到 `artifacts/builds/v<版本>/`；`npm run dist:mac` 和 `npm run dist:win` 输出到 `artifacts/releases/v<版本>/`，文件名包含应用版本、平台和架构。生成目录不混入源码，不打包进应用。安装包按明确的素材清单收录：二十种花卉的 54 张原画（3 张阶段图集与 51 张独立阶段画）、十种农作物的阶段图集、五种花盆、应用和托盘图标，以及总览预览视频；历史安装包、备份、试稿、动画导出和制作报告均不进入发布包。当前测试使用的固定基准位于 `test/fixtures/visual/`，与运行代码一起维护。压缩采用 maximum，不改变原画像素或运行时动画。打包后运行 `node scripts/qa/package-contents-qa.cjs` 校验发布代码、72 个必需素材及解密后的字节一致性。
+`npm run pack` 根据当前版本输出到 `artifacts/builds/v<版本>/`；`npm run dist:mac` 和 `npm run dist:win` 输出到 `artifacts/releases/v<版本>/`，文件名包含应用版本、平台和架构。生成目录不混入源码，不打包进应用。安装包按明确的素材清单收录：二十种花卉的 54 张原画（3 张阶段图集与 51 张独立阶段画）、十种农作物的阶段图集、五种花盆、应用和托盘图标，以及总览预览视频；历史安装包、备份、试稿、动画导出和制作报告均不进入发布包。当前测试使用的固定基准位于 `test/fixtures/visual/`，其图片同样由私有构建包恢复。压缩采用 maximum，不改变原画像素或运行时动画。打包后运行 `node scripts/qa/package-contents-qa.cjs` 校验发布代码、72 个必需素材及解密后的字节一致性。
 
 macOS 推荐使用体积更小的 DMG：先运行 `npm run pack`，再运行 `npm run dist:mac:dmg`。DMG 使用系统 `hdiutil` 的 ULMO/LZMA 压缩，内含应用及「应用程序」快捷方式；打开后把一小株拖入应用程序即可安装。构建会核验磁盘映像完整性、只读挂载后的应用签名和 ASAR 哈希，全部通过并卸载后才发布。`npm run dist:mac` 仍生成备用 ZIP。macOS 构建只保留英文、简体中文和繁体中文的 Electron 语言资源，图形回退、视频组件、现有原画与加密方式保留。
 
-发布构建自动在 `artifacts/builds/v<版本>/protected-app/` 生成独立暂存目录：JavaScript 压缩并做温和混淆，不启用控制流扁平化、反调试循环或属性改名，也不生成源码映射。59 张植物和花盆 PNG、1 个总览 MP4（共 60 份加密素材）先尝试 gzip 无损压缩，仅在体积更小时采用，再使用 AES-256-GCM 加密；每份素材使用独立随机 IV 和随机文件名，并用原路径绑定认证。仅应用和托盘的两张系统图标保留明文。页面解密并按压缩标记还原原始文件字节，再生成内存中的 Blob URL，关闭时释放，不写解密临时文件；没有压缩标记的旧素材仍可直接解密加载。开发源码与原画保留在 `src/`、`assets/`，日常开发不需要密钥或解密步骤。
+发布构建自动在 `artifacts/builds/v<版本>/protected-app/` 生成独立暂存目录：JavaScript 压缩并做温和混淆，不启用控制流扁平化、反调试循环或属性改名，也不生成源码映射。69 张植物和花盆 PNG、1 个总览 MP4（共 70 份加密素材）先尝试 gzip 无损压缩，仅在体积更小时采用，再使用 AES-256-GCM 加密；每份素材使用独立随机 IV 和随机文件名，并用原路径绑定认证。仅应用和托盘的两张系统图标保留明文。页面解密并按压缩标记还原原始文件字节，再生成内存中的 Blob URL，关闭时释放，不写解密临时文件；没有压缩标记的旧素材仍可直接解密加载。原稿恢复后仍按原有路径开发，后续日常运行无需重复解密；明文副本不进入 Git。
 
 打包完成后、签名前会移除 Electron 自带的 `default_app.asar` 示例程序；正式 `app.asar`、图形和视频运行依赖保留。
 

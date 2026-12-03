@@ -20,6 +20,8 @@
     "format:check": "prettier --check src scripts test package.json eslint.config.js .prettierrc.json",
     "lint": "eslint src scripts test",
     "check": "npm run format:check && npm run lint && npm test",
+    "check:public-source": "node scripts/qa/public-source-qa.cjs",
+    "assets:restore": "node scripts/private-assets.cjs restore --input private-assets/source.bin",
     "deploy:check": "node scripts/deploy/deploy-local.cjs --check",
     "deploy:local": "node scripts/deploy/deploy-local.cjs --deploy",
     "build:preview": "electron scripts/build/build-preview-video.cjs"

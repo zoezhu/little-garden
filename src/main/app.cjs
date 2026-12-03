@@ -1,4 +1,4 @@
-const artwork = require('../data/artwork.json');
+const artwork = require('../data/artwork.cjs');
 const {
   app,
   BrowserWindow,
@@ -10,10 +10,19 @@ const {
   powerMonitor,
   globalShortcut,
   dialog,
+  net,
+  protocol,
 } = require('electron');
 const fs = require('node:fs'),
   path = require('node:path');
 const appIconPath = path.join(__dirname, '../..', artwork.icons.app);
+const { startPlantLibrary } = require('./plant-library-runtime.cjs');
+protocol?.registerSchemesAsPrivileged([
+  {
+    scheme: 'garden-asset',
+    privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true },
+  },
+]);
 const { DAY, stage } = require('../domain/lifecycle.cjs');
 const { advanceFlowerRecord } = require('../domain/flower-book.cjs');
 const { species } = require('../data/species.cjs');
@@ -77,6 +86,7 @@ let settingsWin,
   lastTick = Date.now();
 let settingsReady = false;
 let settingsNavigation = null;
+let plantLibrary, libraryRuntime;
 const smoke = process.argv.includes('--smoke');
 if (!app.requestSingleInstanceLock()) app.exit(0);
 app.on('second-instance', (_event, argv) => {
@@ -260,6 +270,7 @@ function payload(id = state.activeFlowerId, includeBook = false) {
     paintVersion: runtime(id)?.paintVersion ?? 0,
     platform: process.platform,
     login: app.getLoginItemSettings().openAtLogin,
+    ...(includeBook ? { plantLibrary: plantLibrary?.snapshot() } : {}),
   };
 }
 function send() {
@@ -627,7 +638,7 @@ function openMotionPreview() {
     minWidth: 820,
     minHeight: 610,
     backgroundColor: '#f7f5ed',
-    webPreferences: rendererPreferences(),
+    webPreferences: rendererPreferences(true),
   });
   motionWin.loadFile(path.join(__dirname, '../renderer/previews/plant-motion.html'), {
     query: {
@@ -654,7 +665,7 @@ function openGrowthPreview() {
     minWidth: 760,
     minHeight: 620,
     backgroundColor: '#f7f5ee',
-    webPreferences: rendererPreferences(),
+    webPreferences: rendererPreferences(true),
   });
   growthWin.loadFile(path.join(__dirname, '../renderer/previews/daily-growth.html'), {
     query: { kind: selectedRecord(state)?.flower.kind || 'sunflower' },
@@ -810,6 +821,19 @@ app.whenReady().then(() => {
   if (process.platform === 'darwin') app.setActivationPolicy('accessory');
   storage = path.join(app.getPath('userData'), 'garden.json');
   try {
+    if (net && protocol) {
+      libraryRuntime = startPlantLibrary({
+        app,
+        net,
+        protocol,
+        getGarden: () => state,
+        onChange: () => {
+          if (state && settingsWin && !settingsWin.isDestroyed())
+            settingsWin.webContents.send('state', payload(state.activeFlowerId, true));
+        },
+      });
+      plantLibrary = libraryRuntime.library;
+    }
     state = loadGarden(storage, DEFAULT_SETTINGS, {
       onRecovery: (backup) =>
         dialog.showErrorBox('存档需要检查', `已保留原始存档备份：${backup}\n请不要删除备份。`),
@@ -822,6 +846,7 @@ app.whenReady().then(() => {
   catchUp(Date.now());
   syncWindows();
   save();
+  plantLibrary?.start();
   const traySource = nativeImage.createFromPath(path.join(__dirname, '../..', artwork.icons.tray)),
     traySize = process.platform === 'darwin' ? 18 : 16;
   const icon = traySource.resize({ width: traySize, height: traySize, quality: 'best' });
@@ -882,11 +907,20 @@ app.whenReady().then(() => {
   app.on('activate', () => openSettings());
 });
 app.on('before-quit', () => {
+  plantLibrary?.dispose();
   app.quitting = true;
   tick();
   globalShortcut.unregisterAll();
 });
 app.on('window-all-closed', () => {});
+ipcMain.on?.('plant-library:catalog', (event) => {
+  const senderURL = event.senderFrame?.url || event.sender.getURL();
+  const { pathToFileURL } = require('node:url');
+  const rendererRoot = pathToFileURL(path.join(__dirname, '../renderer') + path.sep).href;
+  event.returnValue = senderURL.startsWith(rendererRoot)
+    ? libraryRuntime?.rendererCatalog || null
+    : null;
+});
 ipcMain.handle('bloom', async (e, action, data) => {
   // Renderer teardown may send its final visibility/drag messages after a
   // sibling window is gone. Never inspect a destroyed native window.
@@ -901,6 +935,17 @@ ipcMain.handle('bloom', async (e, action, data) => {
     r = record(id),
     rt = flowers.get(id);
   if (action === 'state') return payload(id, fromSettings);
+  if (action.startsWith('library-')) {
+    if (!fromSettings || !plantLibrary) throw Error('请在设置中管理植物库。');
+    if (action === 'library-check') return plantLibrary.check();
+    if (action === 'library-auto-check') {
+      if (typeof data?.enabled !== 'boolean') throw Error('无效的植物库设置。');
+      return plantLibrary.setAutoCheck(data.enabled);
+    }
+    if (action === 'library-defer') return plantLibrary.defer();
+    if (action === 'library-download') return plantLibrary.download({ version: data?.version });
+    throw Error('未知植物库操作。');
+  }
   if (action === 'desktop-ready') {
     if (!sender || !Number.isInteger(data?.version) || data.version !== rt.paintVersion) return;
     rt.ready = true;

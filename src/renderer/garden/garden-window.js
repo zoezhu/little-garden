@@ -9,6 +9,8 @@ import { createCoPlantingView } from './co-planting-view.js';
 import { paintCoPlantingPreview, paintCoPlantingMember } from './co-planting-art.js';
 import { createCoPlantingSpacingControl, spacingConfig } from './co-planting-spacing-control.js';
 import { createPlantDisplayControl, displayState } from './plant-display-control.js';
+import { createPlantLibraryView } from './plant-library-view.js';
+import { growthDefinition } from '../../shared/plant-growth.js';
 import {
   createSpeciesSelection,
   speciesCategories,
@@ -36,6 +38,10 @@ let shownView,
   layoutFrame,
   lastLayoutRequest = '';
 const vacationDrafts = new Map();
+const libraryView = createPlantLibraryView($('#plant-library'), {
+  call: (action, data) => api.call(action, data),
+  onChange: () => fitWindowToPage(),
+});
 const nameDrafts = new Map();
 const transparencyControl = createTransparencyControl({
   getState: () => state,
@@ -144,6 +150,7 @@ function showPage(next = page) {
   $('#co-planting').hidden = !settingPlant;
   $('#plant-memory').hidden = !settingPlant;
   $('#app-settings').hidden = page !== 'settings';
+  $('#plant-library').hidden = page !== 'settings';
   $('#clock').hidden = adding || !state?.clockQuestion || page !== 'status';
   $('#cancel-plant').hidden = !adding;
   $('#add-flower').hidden = !hasFlower || adding || page !== 'status';
@@ -238,6 +245,7 @@ function maturePreview(kind) {
   const now = Date.now();
   return {
     kind: kind.id,
+    growthDefinition: growthDefinition(kind),
     growth: kind.days * DAY,
     planted: now - (kind.days + 6) * DAY,
     bloomed: now - 6 * DAY,
@@ -410,6 +418,7 @@ function render(s) {
   for (const k of ['top', 'pass']) $('#' + k).checked = s.settings[k];
   renderTransparency();
   $('#login').checked = s.login;
+  libraryView.render(s.plantLibrary);
   if (page === 'book') flowerBook.render(s.book);
   else draw();
   const vacation = (s.settings.vacations || []).find(

@@ -1,12 +1,14 @@
 const { DAY, species } = require('./lifecycle.cjs');
-const artwork = require('../data/artwork.json');
+const artwork = require('../data/artwork.cjs');
+const { growthFor } = require('../shared/plant-growth.js');
+const { originalSpecies } = require('../data/species.cjs');
 
 const isSide = (value) => value === 'left' || value === 'right';
 const opposite = (value) => (value === 'left' ? 'right' : 'left');
 
 function flowerFacing(flower, mode = 'auto', target = 'right') {
   const kind = flower?.kind;
-  const schedule = Object.hasOwn(species, kind) ? species[kind] : null;
+  const schedule = growthFor(flower, species, originalSpecies);
   const growth = Number.isFinite(flower?.growth) ? Math.max(0, flower.growth) : 0;
   // Match the renderer's visual stages, including blossoms kept by older saves.
   const visualStage = Number.isFinite(flower?.bloomed)

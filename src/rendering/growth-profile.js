@@ -1,14 +1,10 @@
 // Visual growth reads the saved biological clock; it never advances that clock.
 // No midnight steps, Date.now(), randomness or additional save fields.
-import { speciesList } from '../data/species.js';
+import { speciesList, speciesById, originalSpecies } from '../data/species.js';
+import { growthFor } from '../shared/plant-growth.js';
 export const DAY = 86400000;
 export const schedules = Object.fromEntries(
   speciesList.map((kind) => [kind.id, { bud: kind.stages[1], bloom: kind.days }]),
-);
-const growthPlans = Object.fromEntries(
-  speciesList
-    .filter((kind) => kind.growthStages?.length)
-    .map((kind) => [kind.id, kind.growthStages]),
 );
 const growthRanges = {
   'saussurea-laniceps': { stem: 0.9, budStem: 0.97, leaf: 0.91, width: 0.87, head: 0.94 },
@@ -42,10 +38,11 @@ const smooth = (t) => {
 };
 
 export function growthProfile(flower) {
-  const schedule = schedules[flower?.kind];
+  const definition = growthFor(flower, speciesById, originalSpecies);
+  const schedule = definition && { bud: definition.stages[1], bloom: definition.days };
   if (!schedule) return null;
   const days = Math.max(0, Number.isFinite(flower.growth) ? flower.growth / DAY : 0);
-  const plan = growthPlans[flower.kind],
+  const plan = definition.growthStages,
     stepIndex = plan
       ? Number.isFinite(flower.bloomed)
         ? plan.length - 1

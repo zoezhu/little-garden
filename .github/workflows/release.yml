@@ -68,6 +68,14 @@ jobs:
       - name: Install locked dependencies
         run: npm ci
 
+      - name: Verify public source contains no private artwork
+        run: npm run check:public-source
+
+      - name: Restore private artwork for this build
+        env:
+          LITTLE_GARDEN_SOURCE_KEY: ${{ secrets.LITTLE_GARDEN_SOURCE_KEY }}
+        run: npm run assets:restore
+
       - name: Check formatting, lint and tests
         run: npm run check
 

@@ -6,6 +6,8 @@ const { DEFAULT_SETTINGS, POT_IDS } = require('./preferences.cjs');
 const { normalizeClusters, pruneClusters } = require('./co-planting.cjs');
 const { MAX_FLOWERS, countPlantingUnits } = require('./planting-capacity.cjs');
 const { normalizeDisplayState } = require('./plant-display.cjs');
+const { growthDefinition, growthFor, validGrowthDefinition } = require('../shared/plant-growth.js');
+const { originalSpecies } = require('../data/species.cjs');
 
 const object = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 const copy = (value) => structuredClone(value);
@@ -41,6 +43,10 @@ function normalizeGarden(raw, defaults = {}) {
       } while (ids.has(id));
     ids.add(id);
     normalizeNaming(record.flower);
+    if (!validGrowthDefinition(record.flower.growthDefinition))
+      record.flower.growthDefinition = growthDefinition(
+        growthFor(record.flower, species, originalSpecies),
+      );
     return {
       ...record,
       id,

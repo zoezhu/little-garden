@@ -58,7 +58,7 @@ function ensureBook(garden) {
 }
 function makeEntry(record, source = 'recovered', now = null) {
   const f = record.flower,
-    plan = stagePlan(f.kind),
+    plan = stagePlan(f),
     pot = potOf(record);
   const entry = {
     id: record.id,
@@ -126,13 +126,13 @@ function updateEntry(entry, record) {
     currentStage: stage(f),
     flower: copy(f),
     pot: potOf(record),
-    stages: stagePlan(f.kind).map(({ key, label }) => ({ key, label })),
+    stages: stagePlan(f).map(({ key, label }) => ({ key, label })),
   });
 }
 function recoverMissingEvents(entry, record) {
   const f = record.flower,
     pot = potOf(record),
-    achieved = stagePlan(f.kind).filter((step) => reached(f, step));
+    achieved = stagePlan(f).filter((step) => reached(f, step));
   for (const step of achieved)
     if (!entry.events.some((event) => event.stage === step.key))
       addEvent(entry, {
@@ -225,7 +225,7 @@ function advanceFlowerRecord(garden, record, now, accompanied, policy = record.s
   advance(record.flower, now, accompanied, policy);
   const f = record.flower,
     newEvents = [];
-  for (const step of stagePlan(f.kind)) {
+  for (const step of stagePlan(f)) {
     if (!reached(f, step) || entry.events.some((event) => event.stage === step.key)) continue;
     if (reached(before, step)) {
       // A save edited by an older app can advance without supplying history.

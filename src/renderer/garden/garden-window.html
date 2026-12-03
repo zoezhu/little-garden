@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self'"
+      content="default-src 'self'; connect-src 'self' garden-asset:; img-src 'self' data: blob: garden-asset:; style-src 'self'; script-src 'self'"
     />
     <title>一小株 · 花房</title>
     <link rel="stylesheet" href="./garden-window.css" />
@@ -14,7 +14,9 @@
       <nav class="page-menu" aria-label="花房菜单">
         <button data-page="status" aria-pressed="true">花房</button
         ><button data-page="book" aria-pressed="false">花册</button
-        ><button data-page="settings" aria-pressed="false">设置</button>
+        ><button data-page="settings" aria-pressed="false">
+          设置<span id="plant-library-badge" aria-label="植物库有更新" hidden></span>
+        </button>
       </nav>
     </header>
     <main>
@@ -285,6 +287,68 @@
         <h2>生长记录</h2>
         <p class="muted">保存当前植物的图片。名字和成长记录会一直保留在花册里。</p>
         <button id="memory" type="button">保存这株的图片</button>
+      </section>
+      <section id="plant-library" aria-labelledby="plant-library-title" hidden>
+        <div class="plant-library-heading">
+          <h2 id="plant-library-title">植物库</h2>
+          <span id="plant-library-version" class="muted"></span>
+        </div>
+        <p id="plant-library-status" role="status" aria-live="polite"></p>
+        <label class="preference-row plant-library-preference"
+          ><span>自动检查植物库更新</span
+          ><input
+            id="plant-library-auto-check"
+            class="preference-switch"
+            type="checkbox"
+            role="switch"
+            aria-describedby="plant-library-auto-help"
+        /></label>
+        <p id="plant-library-auto-help" class="muted">只检查更新，下载前由你确认。</p>
+        <div class="plant-library-actions">
+          <button id="plant-library-check" type="button">检查更新</button>
+          <button
+            id="plant-library-review"
+            type="button"
+            aria-expanded="false"
+            aria-controls="plant-library-details"
+            hidden
+          >
+            查看更新
+          </button>
+        </div>
+        <div
+          id="plant-library-details"
+          class="plant-library-details"
+          role="region"
+          aria-labelledby="plant-library-update-title"
+          hidden
+        >
+          <h3 id="plant-library-update-title">本次更新</h3>
+          <p id="plant-library-notes"></p>
+          <ul id="plant-library-changes" aria-label="植物内容变化"></ul>
+          <p id="plant-library-affected"></p>
+          <p id="plant-library-compatibility" class="muted" hidden></p>
+          <p id="plant-library-update-help" class="muted">
+            下载完成后，下次启动时生效。已种植物的成长进度和记录保留。
+          </p>
+          <div class="plant-library-actions">
+            <button
+              id="plant-library-download"
+              class="primary"
+              type="button"
+              aria-describedby="plant-library-update-help plant-library-download-size"
+            >
+              下载并更新
+            </button>
+            <button id="plant-library-defer" type="button">暂不更新</button>
+            <span id="plant-library-download-size" class="muted"></span>
+          </div>
+        </div>
+        <div id="plant-library-progress" class="plant-library-progress" hidden>
+          <progress id="plant-library-progress-bar" aria-label="植物库下载进度"></progress>
+          <p id="plant-library-progress-text" class="muted" role="status"></p>
+        </div>
+        <p id="plant-library-error" class="plant-library-error" role="status" hidden></p>
       </section>
       <section id="app-settings" hidden>
         <h2>应用设置</h2>

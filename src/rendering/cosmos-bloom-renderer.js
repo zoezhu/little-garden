@@ -1,4 +1,4 @@
-import artwork from '../data/artwork.json' with { type: 'json' };
+import artwork from '../data/artwork.js';
 import { artworkURL } from './artwork-url.js';
 import { bendPoint } from './rig-geometry.js';
 import {

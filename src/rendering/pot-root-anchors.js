@@ -1,3 +1,4 @@
+import { plantCatalog } from '../data/plant-library.js';
 // Hand-reviewed against the complete original paintings (1000 × 1000 coordinates).
 // The full painting is retained above soilCutY. Below it, only these original
 // stem/leaf silhouettes survive. Nothing here redraws, recolors or scales a plant.
@@ -1248,3 +1249,5 @@ export const potPlantAnchors = {
     ]),
   },
 };
+
+Object.assign(potPlantAnchors, plantCatalog.anchors);

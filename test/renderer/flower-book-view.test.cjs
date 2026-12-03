@@ -5,6 +5,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const speciesList = require('../../src/data/species.json');
 const { DAY, create } = require('../../src/domain/lifecycle.cjs');
+const { growthFor } = require('../../src/shared/plant-growth.js');
 const growthReady = import('../../src/rendering/growth-profile.js');
 
 const source = fs
@@ -48,13 +49,16 @@ function descendants(root) {
 const withClass = (root, className) =>
   descendants(root).filter((child) => child.className === className);
 const text = (root) => [root.textContent, ...root.children.map(text)].join('');
-function harness(growthProfile) {
+function harness(growthProfile, catalog = speciesList) {
   const root = node('section');
   const painted = [];
   let navigations = 0;
   const context = {
     document: { createElement: node },
-    speciesList,
+    speciesList: catalog,
+    speciesById: Object.fromEntries(catalog.map((kind) => [kind.id, kind])),
+    originalSpecies: Object.fromEntries(speciesList.map((kind) => [kind.id, kind])),
+    growthFor,
     DAY,
     growthProfile,
     paintPixelFlower() {},
@@ -248,4 +252,33 @@ test('ordinary growth ticks keep the current detail DOM while durable updates re
   h.book.render({ entries: [] });
   assert.equal(withClass(h.root, 'book-back').length, 0);
   assert.match(text(h.root), /还没有种植记录/);
+});
+
+test('updated plant-library timings cannot move historical thumbnails onto a different recorded stage', async () => {
+  const { growthProfile } = await growthReady;
+  const original = speciesList.find((kind) => kind.id === 'corn');
+  const changed = {
+    ...original,
+    days: original.days * 2,
+    stages: original.stages.map((day) => day * 2),
+    growthStages: original.growthStages.map((step) => ({ ...step, day: step.day * 2 })),
+  };
+  const h = harness(
+    growthProfile,
+    speciesList.map((kind) => (kind.id === changed.id ? changed : kind)),
+  );
+  const snapshot = { ...create('corn', '', planted), growth: 0 };
+  const event = {
+    id: 'old-first-leaf',
+    stage: 'first_leaf',
+    label: '初叶',
+    at: planted + 2 * DAY,
+    snapshot,
+  };
+  const before = structuredClone(event);
+  showEvents(h, 'corn', [event]);
+  assert.equal(h.painted[0].growth, 2 * DAY);
+  assert.equal(growthProfile(h.painted[0]).stage, 'first_leaf');
+  assert.equal(h.painted[0].growthDefinition.days, original.days);
+  assert.deepEqual(event, before);
 });

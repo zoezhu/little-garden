@@ -1,6 +1,7 @@
 const DAY = 86400000;
 const { absenceTime, segments } = require('./absence.cjs');
-const { species } = require('../data/species.cjs');
+const { species, originalSpecies } = require('../data/species.cjs');
+const { growthDefinition, growthFor } = require('../shared/plant-growth.js');
 const { validateName } = require('./naming.cjs');
 const GRACE_DAYS = 3,
   DEATH_DAYS = 30,
@@ -9,7 +10,12 @@ const GRACE_DAYS = 3,
 // Status labels and the flower book share these reachable growth milestones.
 // A species' rooting period can replace emergence or sprouting entirely.
 function stagePlan(kind) {
-  const s = Object.hasOwn(species, kind) ? species[kind] : null;
+  const s =
+    typeof kind === 'string'
+      ? Object.hasOwn(species, kind)
+        ? species[kind]
+        : null
+      : growthFor(kind, species, originalSpecies);
   if (!s) return [];
   if (s.growthStages)
     return s.growthStages.map(({ key, label, day }) => ({ key, label, growth: day * DAY }));
@@ -33,6 +39,7 @@ function create(kind, name = '', now = Date.now()) {
   const assignedName = validateName(name, { allowEmpty: true });
   return {
     kind,
+    growthDefinition: growthDefinition(species[kind]),
     name: assignedName || species[kind].name,
     naming: { assigned: !!assignedName, changes: 0 },
     planted: now,
@@ -47,6 +54,7 @@ function create(kind, name = '', now = Date.now()) {
 }
 function advance(f, now, accompanied, policy = {}) {
   if (!f || f.dead || !Number.isFinite(now) || !Number.isFinite(f.checked)) return f;
+  const schedule = growthFor(f, species, originalSpecies);
   const dt = Math.max(0, now - f.checked);
   if (now < f.checked) return f;
   let active = dt;
@@ -96,15 +104,15 @@ function advance(f, now, accompanied, policy = {}) {
   // Older saves may have bloomed under a shorter schedule.
   // A corrected catalog must never turn an existing blossom back into a bud.
   f.growth = Number.isFinite(f.bloomed)
-    ? species[f.kind].days * DAY
-    : Math.min(f.growth, species[f.kind].days * DAY);
-  if (!Number.isFinite(f.bloomed) && f.growth >= species[f.kind].days * DAY) f.bloomed = now;
+    ? schedule.days * DAY
+    : Math.min(f.growth, schedule.days * DAY);
+  if (!Number.isFinite(f.bloomed) && f.growth >= schedule.days * DAY) f.bloomed = now;
   return f;
 }
 function stage(f) {
   if (f.dead) return '枯枝';
   if (f.wilt > 0.45) return '正在休养';
-  const plan = stagePlan(f.kind);
+  const plan = stagePlan(f);
   if (!plan.length) throw Error('未知花种');
   if (Number.isFinite(f.bloomed)) return plan.at(-1).label;
   return plan.findLast((step) => f.growth >= step.growth)?.label || plan[0]?.label;

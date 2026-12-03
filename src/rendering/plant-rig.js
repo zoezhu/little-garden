@@ -1,3 +1,4 @@
+import { plantCatalog } from '../data/plant-library.js';
 import { rigs as rose } from './rigs/rose.js';
 import { rigs as hydrangea } from './rigs/hydrangea.js';
 import { rigs as pansy } from './rigs/pansy.js';
@@ -42,6 +43,7 @@ export const rigs = {
   ...albuca,
   ...lithops,
   ...mimosa,
+  ...plantCatalog.rigs,
 };
 
 export function weightFor(branch, config, x, y) {

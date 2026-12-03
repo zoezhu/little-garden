@@ -1,4 +1,4 @@
-const catalog = require('../data/bubble-copy.json');
+const { bubbleCopy: catalog } = require('../data/plant-library.cjs').catalog;
 
 function reminderText(kind, { random = Math.random } = {}) {
   const copy = Object.hasOwn(catalog, kind) ? catalog[kind] : catalog.sunflower;

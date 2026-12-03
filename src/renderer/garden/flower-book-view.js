@@ -1,7 +1,8 @@
 import { paint } from '../../rendering/plant-renderer.js';
 import { DAY, growthProfile } from '../../rendering/growth-profile.js';
 import { paintPixelFlower } from './pixel-flowers.js';
-import { speciesList } from '../../data/species.js';
+import { speciesList, speciesById, originalSpecies } from '../../data/species.js';
+import { growthFor } from '../../shared/plant-growth.js';
 
 const kinds = new Map(speciesList.map((kind) => [kind.id, kind]));
 const dateFormat = new Intl.DateTimeFormat('zh-CN', {
@@ -36,8 +37,9 @@ const status = (entry) => (!entry.active ? '已移除' : entry.flower?.dead ? '�
 
 function milestoneSnapshot(event) {
   const snapshot = event.snapshot,
-    kind = kinds.get(snapshot?.kind);
-  const milestone = kind?.growthStages?.find((step) => step.key === event.stage);
+    kind = kinds.get(snapshot?.kind),
+    schedule = growthFor(snapshot, speciesById, originalSpecies);
+  const milestone = schedule?.growthStages?.find((step) => step.key === event.stage);
   if (milestone) {
     if (growthProfile(snapshot)?.stage === milestone.key) return snapshot;
     return { ...snapshot, growth: milestone.day * DAY, bloomed: null };
@@ -47,12 +49,12 @@ function milestoneSnapshot(event) {
     : ['bud', 'bloom'].includes(event.stage)
       ? event.stage
       : null;
-  if (!kind || !stage || growthProfile(snapshot)?.stage === stage) return snapshot;
+  if (!kind || !schedule || !stage || growthProfile(snapshot)?.stage === stage) return snapshot;
   // Catalog timing may change after a milestone was recorded. Correct only
   // the temporary painting input; saved growth, dates and health events stay intact.
   return {
     ...snapshot,
-    growth: (stage === 'bloom' ? kind.days : stage === 'bud' ? kind.stages[1] : 0) * DAY,
+    growth: (stage === 'bloom' ? schedule.days : stage === 'bud' ? schedule.stages[1] : 0) * DAY,
     bloomed: null,
   };
 }

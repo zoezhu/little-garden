@@ -1,4 +1,5 @@
 import protection from '../data/asset-protection.js';
+import { installedLibrary } from '../data/plant-library.js';
 
 const root = new URL('../../', import.meta.url);
 const pending = new Map();
@@ -26,6 +27,15 @@ async function loadArtwork(logicalPath) {
   )
     throw Error('Invalid artwork path');
   if (disposed) throw Error('Artwork page is closed');
+  if (installedLibrary?.assets?.[logicalPath]) {
+    const response = await fetch(installedLibrary.assets[logicalPath]);
+    if (!response.ok) throw Error('Installed artwork is unavailable: ' + logicalPath);
+    const blob = await response.blob();
+    if (disposed) throw Error('Artwork page is closed');
+    const url = URL.createObjectURL(blob);
+    blobURLs.add(url);
+    return url;
+  }
   if (!protection.key) return new URL(logicalPath, root).href;
   const asset = protection.assets[logicalPath];
   if (

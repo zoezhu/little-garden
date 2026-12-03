@@ -202,6 +202,118 @@ select {
   background: transparent;
   color: #3d493d;
 }
+#plant-library-badge {
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-left: 4px;
+  vertical-align: 5px;
+  border-radius: 50%;
+  background: #81946c;
+}
+#plant-library {
+  border-top: 1px solid #e4e4d7;
+}
+.plant-library-heading,
+.plant-library-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.plant-library-heading {
+  justify-content: space-between;
+}
+.plant-library-heading h2 {
+  margin: 0;
+}
+.plant-library-heading > span {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+#plant-library-status {
+  color: #687d55;
+  font-size: 13px;
+  line-height: 1.7;
+  margin: 13px 0 16px;
+}
+.plant-library-preference {
+  min-height: 38px;
+}
+#plant-library-auto-help {
+  margin: 0 0 15px;
+}
+.plant-library-actions button {
+  font-size: 12px;
+  padding: 9px 13px;
+}
+#plant-library button:disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+.plant-library-details {
+  margin-top: 17px;
+  padding: 17px;
+  border: 1px solid #dce0d2;
+  border-radius: 12px;
+  background: #faf9f3;
+  overflow-wrap: anywhere;
+}
+.plant-library-details h3 {
+  margin: 0 0 10px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.plant-library-details p,
+#plant-library-changes {
+  font-size: 12px;
+  line-height: 1.8;
+}
+#plant-library-notes {
+  white-space: pre-line;
+}
+#plant-library-changes {
+  margin: 12px 0;
+  padding-left: 19px;
+}
+#plant-library-changes li + li {
+  margin-top: 5px;
+}
+#plant-library-changes small {
+  display: block;
+  color: #8b907f;
+  font-size: 11px;
+}
+#plant-library-affected {
+  color: #687d55;
+}
+.plant-library-progress {
+  margin-top: 18px;
+}
+.plant-library-progress progress {
+  display: block;
+  width: 100%;
+  height: 6px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 3px;
+  accent-color: #81946c;
+}
+.plant-library-progress progress::-webkit-progress-bar {
+  background: #e4e8dd;
+}
+.plant-library-progress progress::-webkit-progress-value {
+  background: #81946c;
+}
+.plant-library-progress p {
+  margin: 6px 0 0;
+}
+.plant-library-error {
+  margin: 12px 0 0;
+  color: #8e7055;
+  font-size: 12px;
+  line-height: 1.8;
+}
 #hero-species-name {
   letter-spacing: 0.5px;
   white-space: nowrap;

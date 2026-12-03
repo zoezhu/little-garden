@@ -80,8 +80,8 @@ function transformJavaScript(source, file) {
     sourcefile: file,
   }).code;
   const options = { ...obfuscationOptions };
-  if (file === protectionModule) {
-    // This small configuration is decoded once; animation modules avoid string-array overhead.
+  if ([protectionModule, 'src/data/plant-library-key.cjs'].includes(file)) {
+    // These small configurations are decoded once; animation modules avoid string-array overhead.
     Object.assign(options, {
       stringArray: true,
       stringArrayEncoding: ['base64'],

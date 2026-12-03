@@ -1,7 +1,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { DAY, species } = require('../../src/domain/lifecycle.cjs');
-const artwork = require('../../src/data/artwork.json');
+const artwork = require('../../src/data/artwork.cjs');
 const { flowerFacing } = require('../../src/domain/flower-facing.cjs');
 
 const approved = {

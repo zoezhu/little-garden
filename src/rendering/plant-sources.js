@@ -1,6 +1,6 @@
 import { motionReady, motionAssets } from './atlas-sources.js';
 import { speciesList } from '../data/species.js';
-import artwork from '../data/artwork.json' with { type: 'json' };
+import artwork from '../data/artwork.js';
 import { artworkURL } from './artwork-url.js';
 import { canvasBounds } from './canvas-bounds.js';
 import { loadSequence } from './sequence-sources.js';
