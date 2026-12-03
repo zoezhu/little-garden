@@ -1,4 +1,5 @@
 import { plantCatalog } from '../../data/plant-library.js';
+import plantPixels from '../../data/plant-pixels.json' with { type: 'json' };
 // Small, intentionally schematic seed-packet illustrations. These are drawn
 // independently of the grown flower artwork, so choosing a flower leaves its
 // eventual appearance to be discovered.
@@ -649,7 +650,8 @@ function flowerPixels(design) {
 
 /** Paint a crisp, transparent pixel illustration into a seed-picker canvas. */
 export function paintPixelFlower(canvas, kindId) {
-  const design = plantCatalog.pixels[kindId] || designs[kindId] || designs.sunflower,
+  const design =
+      plantCatalog.pixels[kindId] || plantPixels[kindId] || designs[kindId] || designs.sunflower,
     ctx = canvas.getContext('2d');
   if (!ctx) return;
   ctx.save();

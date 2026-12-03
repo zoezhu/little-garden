@@ -13,9 +13,14 @@ const expectedStarts = {
   eggplant: [0, 2, 4, 7, 11, 15, 18, 21, 25, 30, 35, 40],
   pea: [0, 2, 4, 6, 9, 12, 14, 17, 20, 23, 26, 30],
   cotton: [0, 2, 4, 7, 11, 15, 19, 22, 24, 30, 38, 45],
+  pineapple: [0, 2, 4, 7, 11, 16, 21, 26, 31, 36, 42, 48],
+  'cape-gooseberry': [0, 2, 4, 7, 11, 15, 18, 21, 25, 30, 35, 40],
+  blueberry: [0, 2, 4, 7, 10, 13, 16, 20, 24, 28, 32, 36],
+  'red-okra': [0, 2, 4, 6, 9, 12, 15, 18, 22, 26, 30, 34],
+  coffee: [0, 2, 4, 7, 11, 15, 19, 24, 29, 34, 40, 46],
 };
 
-test('all ten crop drawings switch at the approved twelve milestones using the biological clock', async () => {
+test('all crop drawings switch at the approved twelve milestones using the biological clock', async () => {
   const { growthProfile } = await import('../../src/rendering/growth-profile.js');
   for (const [kind, starts] of Object.entries(expectedStarts)) {
     const plan = stagePlan(kind),

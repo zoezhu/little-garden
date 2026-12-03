@@ -1261,5 +1261,423 @@
         "棉絮是种子表面的纤维，成熟棉铃的果壳开裂后，白色纤维团从裂口露出。"
       ]
     }
+  },
+  {
+    "id": "pineapple",
+    "name": "菠萝",
+    "english": "PINEAPPLE",
+    "personality": "温暖鲜明",
+    "icon": "🍍",
+    "category": "crop",
+    "days": 48,
+    "stages": [2, 26],
+    "growthStages": [
+      {
+        "key": "rooting",
+        "label": "定植",
+        "day": 0
+      },
+      {
+        "key": "leaf_unfolding",
+        "label": "舒叶",
+        "day": 2
+      },
+      {
+        "key": "new_heart_leaves",
+        "label": "新叶",
+        "day": 4
+      },
+      {
+        "key": "rosette_spreading",
+        "label": "展丛",
+        "day": 7
+      },
+      {
+        "key": "mature_rosette",
+        "label": "成座",
+        "day": 11
+      },
+      {
+        "key": "central_bud",
+        "label": "现蕾",
+        "day": 16
+      },
+      {
+        "key": "bracts_opening",
+        "label": "红苞",
+        "day": 21
+      },
+      {
+        "key": "flowering",
+        "label": "开花",
+        "day": 26
+      },
+      {
+        "key": "young_fruit",
+        "label": "幼果",
+        "day": 31
+      },
+      {
+        "key": "fruit_swelling",
+        "label": "膨果",
+        "day": 36
+      },
+      {
+        "key": "color_break",
+        "label": "转黄",
+        "day": 42
+      },
+      {
+        "key": "bloom",
+        "label": "成熟",
+        "day": 48
+      }
+    ],
+    "origin": "已生根小苗",
+    "rootDays": 2,
+    "botany": {
+      "genus": "菠萝属",
+      "taxon": "Ananas comosus",
+      "habitat": "热带地区 · 向阳地带",
+      "introductions": [
+        "坚挺的剑形叶围成莲座，花序从叶心长出，红色苞片间会开出紫色小花。",
+        "许多小花的子房共同形成一颗菠萝，果实由中央果轴托住，顶部保留绿色叶冠。",
+        "果实从青绿逐渐转为金黄，表面的小果眼依然清楚，成熟时叶丛仍保持绿色。"
+      ]
+    }
+  },
+  {
+    "id": "cape-gooseberry",
+    "name": "灯笼果",
+    "english": "CAPE GOOSEBERRY",
+    "personality": "轻巧明亮",
+    "icon": "🏮",
+    "category": "crop",
+    "days": 40,
+    "stages": [2, 18],
+    "growthStages": [
+      {
+        "key": "emerging",
+        "label": "破土",
+        "day": 0
+      },
+      {
+        "key": "cotyledons",
+        "label": "子叶",
+        "day": 2
+      },
+      {
+        "key": "first_true_leaves",
+        "label": "真叶",
+        "day": 4
+      },
+      {
+        "key": "leafing",
+        "label": "展叶",
+        "day": 7
+      },
+      {
+        "key": "branching",
+        "label": "分枝",
+        "day": 11
+      },
+      {
+        "key": "budding",
+        "label": "花蕾",
+        "day": 15
+      },
+      {
+        "key": "flowering",
+        "label": "开花",
+        "day": 18
+      },
+      {
+        "key": "calyx_enclosing",
+        "label": "包果",
+        "day": 21
+      },
+      {
+        "key": "husk_inflating",
+        "label": "鼓萼",
+        "day": 25
+      },
+      {
+        "key": "green_lanterns",
+        "label": "青灯",
+        "day": 30
+      },
+      {
+        "key": "husk_papery",
+        "label": "纸化",
+        "day": 35
+      },
+      {
+        "key": "bloom",
+        "label": "成熟",
+        "day": 40
+      }
+    ],
+    "origin": "种子",
+    "botany": {
+      "genus": "酸浆属",
+      "taxon": "Physalis peruviana",
+      "habitat": "温暖地区 · 向阳园地",
+      "introductions": [
+        "柔软的卵形叶之间开出浅黄色小花，花心带深褐色斑点，花梗微微下垂。",
+        "花后萼片逐渐膨大，形成有棱脉的绿色小灯笼，把里面的果实完整包住。",
+        "成熟的果萼转为浅黄褐色，质感像一层薄纸，里面藏着橙黄色的浆果。"
+      ]
+    }
+  },
+  {
+    "id": "blueberry",
+    "name": "蓝莓",
+    "english": "BLUEBERRY",
+    "personality": "清甜安静",
+    "icon": "🫐",
+    "category": "crop",
+    "days": 36,
+    "stages": [2, 16],
+    "growthStages": [
+      {
+        "key": "rooting",
+        "label": "定植",
+        "day": 0
+      },
+      {
+        "key": "leaf_buds",
+        "label": "萌叶",
+        "day": 2
+      },
+      {
+        "key": "leaf_unfolding",
+        "label": "展叶",
+        "day": 4
+      },
+      {
+        "key": "branching",
+        "label": "分枝",
+        "day": 7
+      },
+      {
+        "key": "bush_framework",
+        "label": "成丛",
+        "day": 10
+      },
+      {
+        "key": "flower_buds",
+        "label": "花蕾",
+        "day": 13
+      },
+      {
+        "key": "flowering",
+        "label": "开花",
+        "day": 16
+      },
+      {
+        "key": "fruit_set",
+        "label": "坐果",
+        "day": 20
+      },
+      {
+        "key": "fruit_swelling",
+        "label": "膨果",
+        "day": 24
+      },
+      {
+        "key": "pink_purple",
+        "label": "泛紫",
+        "day": 28
+      },
+      {
+        "key": "blue_break",
+        "label": "转蓝",
+        "day": 32
+      },
+      {
+        "key": "bloom",
+        "label": "成熟",
+        "day": 36
+      }
+    ],
+    "origin": "已生根小苗",
+    "rootDays": 2,
+    "botany": {
+      "genus": "越橘属",
+      "taxon": "Vaccinium ‘Tophat’",
+      "habitat": "温带地区 · 酸性土壤",
+      "introductions": [
+        "Tophat是一种紧凑蓝莓，细枝上长着小椭圆叶，适合在有限的空间里生长。",
+        "白色小花像下垂的铃铛，花谢后结成一小簇青果，果端保留星形萼痕。",
+        "果实会从青绿经过粉紫转为蓝色，成熟表面覆盖柔和果粉，呈现雾蓝的质感。"
+      ]
+    }
+  },
+  {
+    "id": "red-okra",
+    "name": "红秋葵",
+    "english": "RED OKRA",
+    "personality": "挺拔热烈",
+    "icon": "🌿",
+    "category": "crop",
+    "days": 34,
+    "stages": [2, 15],
+    "growthStages": [
+      {
+        "key": "emerging",
+        "label": "破土",
+        "day": 0
+      },
+      {
+        "key": "cotyledons",
+        "label": "子叶",
+        "day": 2
+      },
+      {
+        "key": "first_true_leaves",
+        "label": "真叶",
+        "day": 4
+      },
+      {
+        "key": "lobed_leaves",
+        "label": "裂叶",
+        "day": 6
+      },
+      {
+        "key": "stem_extension",
+        "label": "长茎",
+        "day": 9
+      },
+      {
+        "key": "budding",
+        "label": "现蕾",
+        "day": 12
+      },
+      {
+        "key": "flowering",
+        "label": "开花",
+        "day": 15
+      },
+      {
+        "key": "pod_set",
+        "label": "幼荚",
+        "day": 18
+      },
+      {
+        "key": "pod_lengthening",
+        "label": "长荚",
+        "day": 22
+      },
+      {
+        "key": "pod_ridges",
+        "label": "显棱",
+        "day": 26
+      },
+      {
+        "key": "multiple_pods",
+        "label": "多荚",
+        "day": 30
+      },
+      {
+        "key": "bloom",
+        "label": "成熟",
+        "day": 34
+      }
+    ],
+    "origin": "种子",
+    "botany": {
+      "genus": "秋葵属",
+      "taxon": "Abelmoschus esculentus ‘Burgundy’",
+      "habitat": "温暖地区 · 向阳菜园",
+      "introductions": [
+        "酒红色主茎上长着掌状裂叶，叶腋开出淡奶黄色花，花心呈深酒红色。",
+        "花后长出尖锥形红荚，果荚斜向上生长，表面的纵向棱线逐渐清楚。",
+        "鲜嫩的红荚与绿叶相互衬托；若继续留种，果荚才会变硬、干燥并开裂。"
+      ]
+    }
+  },
+  {
+    "id": "coffee",
+    "name": "咖啡",
+    "english": "COFFEE",
+    "personality": "醇厚从容",
+    "icon": "☕",
+    "category": "crop",
+    "days": 46,
+    "stages": [2, 24],
+    "growthStages": [
+      {
+        "key": "rooting",
+        "label": "定植",
+        "day": 0
+      },
+      {
+        "key": "leaf_unfolding",
+        "label": "舒叶",
+        "day": 2
+      },
+      {
+        "key": "new_leaf_pair",
+        "label": "新叶",
+        "day": 4
+      },
+      {
+        "key": "stem_extension",
+        "label": "长茎",
+        "day": 7
+      },
+      {
+        "key": "lateral_branches",
+        "label": "分枝",
+        "day": 11
+      },
+      {
+        "key": "crown_framework",
+        "label": "成冠",
+        "day": 15
+      },
+      {
+        "key": "flower_buds",
+        "label": "花蕾",
+        "day": 19
+      },
+      {
+        "key": "flowering",
+        "label": "开花",
+        "day": 24
+      },
+      {
+        "key": "fruit_set",
+        "label": "青果",
+        "day": 29
+      },
+      {
+        "key": "fruit_swelling",
+        "label": "膨果",
+        "day": 34
+      },
+      {
+        "key": "red_break",
+        "label": "转红",
+        "day": 40
+      },
+      {
+        "key": "bloom",
+        "label": "成熟",
+        "day": 46
+      }
+    ],
+    "origin": "已生根小苗",
+    "rootDays": 2,
+    "botany": {
+      "genus": "咖啡属",
+      "taxon": "Coffea arabica",
+      "habitat": "热带地区 · 温暖半阴处",
+      "introductions": [
+        "椭圆叶成对生长，深绿叶面带有光泽，微微起伏的叶缘让枝叶显得柔和。",
+        "小白花成簇开在叶腋，花后同一处结出椭圆青果，果梗很短，贴近枝条。",
+        "成熟果实逐渐转红，常被称作咖啡樱桃；咖啡豆其实是藏在果肉里面的种子。"
+      ]
+    }
   }
 ]

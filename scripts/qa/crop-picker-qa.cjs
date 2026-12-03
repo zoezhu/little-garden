@@ -11,6 +11,9 @@ const root = path.join(__dirname, '../..');
 const archive = process.argv.find((arg) => arg.startsWith('--archive='));
 const sourceRoot = archive ? path.resolve(archive.slice(10)) : root;
 const catalog = require(path.join(sourceRoot, 'src/data/species.json'));
+const flowers = catalog.filter(({ category }) => category !== 'crop');
+const crops = catalog.filter(({ category }) => category === 'crop');
+const newCropIds = ['pineapple', 'cape-gooseberry', 'blueberry', 'red-okra', 'coffee'];
 const { create, DAY } = require(path.join(sourceRoot, 'src/domain/lifecycle.cjs'));
 const { normalizeGarden, MAX_FLOWERS } = require(path.join(sourceRoot, 'src/domain/garden.cjs'));
 const { DEFAULT_SETTINGS } = require(path.join(sourceRoot, 'src/domain/preferences.cjs'));
@@ -18,7 +21,7 @@ const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'little-garden-crop-picker
 const out = qaDirectory(root, archive ? 'crop-picker-packaged' : 'crop-picker');
 const savePath = path.join(profile, 'garden.json');
 const now = Date.now();
-const records = ['sunflower', 'corn', 'strawberry'].map((kind, index) => ({
+const records = ['sunflower', 'coffee', 'blueberry'].map((kind, index) => ({
   id: `original-${kind}`,
   flower: {
     ...create(kind, `QA ${catalog.find(({ id }) => id === kind).name}`, now - 100 * DAY),
@@ -158,7 +161,7 @@ function rootPoint(entry) {
 }
 async function mergeOriginals() {
   const entries = await desktopEntries(MAX_FLOWERS);
-  const source = entries.find(({ state }) => state.recordId === 'original-corn');
+  const source = entries.find(({ state }) => state.recordId === 'original-coffee');
   const target = entries.find(({ state }) => state.recordId === 'original-sunflower');
   const a = rootPoint(source),
     b = rootPoint(target),
@@ -170,10 +173,10 @@ async function mergeOriginals() {
   assert.equal(await run('document.querySelector("#co-plant-hint").hidden', source.win), false);
   void call('drag-end', undefined, source.win).catch(() => {});
   const merged = (await desktopEntries(MAX_FLOWERS - 1)).find(({ state }) =>
-    state.cluster?.memberIds.includes('original-corn'),
+    state.cluster?.memberIds.includes('original-coffee'),
   );
   assert.deepEqual(merged.state.cluster.memberIds.slice().sort(), [
-    'original-corn',
+    'original-coffee',
     'original-sunflower',
   ]);
   return merged;
@@ -197,7 +200,7 @@ app.whenReady().then(async () => {
     await run('document.querySelector("#add-flower").click()');
     let chosen = await selection();
     assert.equal(chosen.category, 'flower');
-    assert.equal(chosen.visible.length, 20);
+    assert.equal(chosen.visible.length, flowers.length);
     assert.equal(chosen.selected, 'sunflower');
     await capture('01-flowers.png');
     await run(
@@ -210,9 +213,9 @@ app.whenReady().then(async () => {
     assert.equal(chosen.selected, 'tomato');
     assert.deepEqual(
       chosen.visible,
-      catalog.filter(({ category }) => category === 'crop').map(({ id }) => id),
+      crops.map(({ id }) => id),
     );
-    assert.equal(chosen.visible.length, 10);
+    assert.equal(chosen.visible.length, crops.length);
     assert.equal(
       await run(
         `[...document.querySelectorAll('[data-kind]:not([hidden]) .species-timing')].every(e=>e.textContent.endsWith('天成熟'))`,
@@ -220,19 +223,47 @@ app.whenReady().then(async () => {
       true,
     );
     await capture('02-crops.png');
-    await run(`document.querySelector('[data-kind="corn"]').click();
+    for (const id of newCropIds) {
+      const kind = crops.find((entry) => entry.id === id);
+      assert.ok(kind, `${id} is registered as a crop`);
+      const details = await until(
+        () =>
+          run(`(() => {
+            const button = document.querySelector('[data-kind="${id}"]');
+            button.scrollIntoView({block:'nearest'}); button.click();
+            const canvas = button.querySelector('canvas');
+            const pixels = canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data;
+            if (!pixels.some((value,index) => index%4===3 && value>0)) return null;
+            return {
+              name: button.querySelector('b').textContent,
+              origin: button.querySelector('.species-origin').textContent,
+              timing: button.querySelector('.species-timing').textContent,
+              fallback: canvas.toDataURL() === document.querySelector('[data-kind="sunflower"] canvas').toDataURL()
+            };
+          })()`),
+        `${id} picker drawing`,
+      );
+      assert.equal((await selection()).selected, id);
+      assert.equal(details.name, kind.name);
+      assert.equal(details.origin, kind.origin);
+      assert.equal(details.timing, `约 ${kind.days} 天成熟`);
+      assert.equal(details.fallback, false, `${id} has its own picker artwork`);
+    }
+    await capture('09-new-crops.png');
+    pass('all five new crops have selectable drawings, correct origins and maturity dates');
+    await run(`document.querySelector('[data-kind="pineapple"]').click();
       document.querySelector('#category-crop').dispatchEvent(new KeyboardEvent('keydown',{key:'Home',bubbles:true}));
       document.querySelector('#category-flower').dispatchEvent(new KeyboardEvent('keydown',{key:'End',bubbles:true}));`);
     chosen = await selection();
-    assert.equal(chosen.selected, 'corn');
+    assert.equal(chosen.selected, 'pineapple');
     assert.equal(chosen.focused, 'crop');
     pass(
-      '20 flowers and 10 crops are separately browsable with keyboard navigation and per-tab selection memory',
+      `${flowers.length} flowers and ${crops.length} crops are separately browsable with keyboard navigation and per-tab selection memory`,
     );
     await call('settings-save', {});
     assert.equal(
       (await selection()).selected,
-      'corn',
+      'pineapple',
       'a garden broadcast preserves the selection draft',
     );
     await run('document.querySelector("#plant").click()');
@@ -240,15 +271,15 @@ app.whenReady().then(async () => {
       const state = await call('state');
       return (
         state.flowers.length === 4 &&
-        state.flower?.kind === 'corn' &&
+        state.flower?.kind === 'pineapple' &&
         !state.activeFlowerId.startsWith('original-') &&
         state
       );
-    }, 'selected corn planted');
-    assert.equal(state.stage, '破土');
+    }, 'selected pineapple planted');
+    assert.equal(state.stage, '定植');
     assert.equal(state.plantingUnitCount, 4);
     assert.equal(state.canPlant, true, 'a fourth planting leaves one slot available');
-    assert.equal(await run('document.querySelector("#hero-species-name").textContent'), '玉米');
+    assert.equal(await run('document.querySelector("#hero-species-name").textContent'), '菠萝');
     state = await plant('tulip');
     assert.equal(state.plantingUnitCount, MAX_FLOWERS);
     assert.equal(state.flowers.length, MAX_FLOWERS);
@@ -264,7 +295,7 @@ app.whenReady().then(async () => {
     assert.equal(await run('document.querySelector("#planting").hidden'), false);
     chosen = await selection();
     assert.equal(chosen.category, 'flower');
-    assert.equal(chosen.visible.length, 20);
+    assert.equal(chosen.visible.length, flowers.length);
     assert.equal(chosen.disabled, true);
     assert.match(
       await run('document.querySelector("#planting-capacity-note").textContent'),
@@ -281,7 +312,7 @@ app.whenReady().then(async () => {
       document.querySelector('[data-kind="cotton"]').click();`);
     chosen = await selection();
     assert.equal(chosen.category, 'crop');
-    assert.equal(chosen.visible.length, 10);
+    assert.equal(chosen.visible.length, crops.length);
     assert.equal(chosen.selected, 'cotton');
     assert.equal(chosen.disabled, true);
     assert.equal(await run(`document.querySelector('[data-kind="cotton"]').disabled`), false);
@@ -316,7 +347,7 @@ app.whenReady().then(async () => {
       'five flower and crop plantings share the same limit, and the sixth is rejected through IPC',
     );
     await call('plant-display', {
-      flowerId: 'original-strawberry',
+      flowerId: 'original-blueberry',
       clusterId: null,
       shown: false,
     });
@@ -327,12 +358,12 @@ app.whenReady().then(async () => {
     await run('document.querySelector("#cancel-plant").click()');
     state = await plant('rose');
     assert.equal(state.plantingUnitCount, MAX_FLOWERS);
-    await call('select-flower', 'original-corn');
+    await call('select-flower', 'original-coffee');
     await until(
       async () => (await run('document.querySelector("#status").textContent')).startsWith('成熟'),
       'mature crop status',
     );
-    await capture('03-mature-corn.png');
+    await capture('03-mature-coffee.png');
     pass('a new planting returns to flowers, and crop growth status uses its real terminal label');
     const merged = await mergeOriginals();
     await capture('04-mixed-cluster.png', merged.win);
@@ -363,20 +394,20 @@ app.whenReady().then(async () => {
     assert.equal(state.plantingUnitCount, MAX_FLOWERS - 1);
     assert.equal(state.canPlant, true);
     state = await call('plant-display', {
-      flowerId: 'original-strawberry',
+      flowerId: 'original-blueberry',
       clusterId: null,
       shown: true,
     });
     assert.equal(state.flowers.length, MAX_FLOWERS + 1);
     assert.equal(state.plantingUnitCount, MAX_FLOWERS);
     assert.equal(state.canPlant, false);
-    await call('select-flower', 'original-corn');
+    await call('select-flower', 'original-coffee');
     state = await call('state');
     assert.equal(state.cluster.splitAll.allowed, false);
     assert.equal(state.cluster.splitAll.resultingCount, MAX_FLOWERS + 1);
     await assert.rejects(
       call('split-cluster', {
-        flowerId: 'original-corn',
+        flowerId: 'original-coffee',
         clusterId: state.cluster.id,
         all: true,
       }),
@@ -385,7 +416,7 @@ app.whenReady().then(async () => {
     );
     assert.equal((await call('state')).plantingUnitCount, MAX_FLOWERS);
     await call('plant-display', {
-      flowerId: 'original-strawberry',
+      flowerId: 'original-blueberry',
       clusterId: null,
       shown: false,
     });
@@ -393,7 +424,7 @@ app.whenReady().then(async () => {
     assert.equal(state.cluster.splitAll.allowed, true);
     assert.equal(state.cluster.splitAll.resultingCount, MAX_FLOWERS);
     await call('split-cluster', {
-      flowerId: 'original-corn',
+      flowerId: 'original-coffee',
       clusterId: state.cluster.id,
       all: true,
     });
@@ -401,7 +432,7 @@ app.whenReady().then(async () => {
     assert.equal(state.plantingUnitCount, MAX_FLOWERS);
     assert.equal(state.flowers.length, MAX_FLOWERS + 1);
     assert.equal(state.flowers.filter(({ shown }) => shown).length, MAX_FLOWERS);
-    assert.equal(state.flowers.find(({ id }) => id === 'original-strawberry').shown, false);
+    assert.equal(state.flowers.find(({ id }) => id === 'original-blueberry').shown, false);
     assert.equal(state.cluster, null);
     pass(
       'mixed mature plants share one slot; splitting into five plantings succeeds and splitting into six is rejected',
@@ -448,10 +479,20 @@ app.whenReady().then(async () => {
       assert.equal(result.terminal, `${kind.name} · ${kind.growthStages.at(-1).label}`);
       assert.ok(result.range.includes(`${kind.growthStages.at(-1).label}后第 6 天`));
     }
-    await run("window.growthPreview.setSpecies('corn'); window.growthPreview.setAge(24)", preview);
-    await capture('07-corn-growth-preview.png', preview);
+    await run(
+      "window.growthPreview.setSpecies('coffee'); window.growthPreview.setAge(40)",
+      preview,
+    );
+    await capture('07-coffee-growth-preview.png', preview);
     preview.destroy();
-    pass('the daily preview cards and selected-day labels follow all 120 crop growth milestones');
+    assert.deepEqual(
+      previews.map(({ kind }) => kind),
+      crops.map(({ id }) => id),
+      'daily preview covers every crop',
+    );
+    pass(
+      `the daily preview cards and selected-day labels follow all ${crops.reduce((count, kind) => count + kind.growthStages.length, 0)} crop growth milestones`,
+    );
     assert.equal(errors.length, 0, errors.join('\n'));
   } catch (error) {
     failed = true;

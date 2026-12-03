@@ -238,5 +238,45 @@
     "variation": 0.12,
     "sourceUrl": "https://sanangelo.tamu.edu/agronomy/agronomy-publications/how-a-cotton-plant-grows/",
     "calibration": "紧凑陆地棉画型的视觉校准区间，成熟时保留三处吐絮位置。"
+  },
+  "pineapple": {
+    "heightCm": [60, 120],
+    "habit": "bushy",
+    "spread": 1.15,
+    "variation": 0.1,
+    "sourceUrl": "https://www.nparks.gov.sg/florafaunaweb/flora/1/6/1663",
+    "calibration": "资料株高0.5–1.5米，选取紧凑结果画型的60–120厘米区间；包含中央果实与叶冠，保持基部剑叶莲座。"
+  },
+  "cape-gooseberry": {
+    "heightCm": [100, 150],
+    "habit": "bushy",
+    "spread": 0.9,
+    "variation": 0.12,
+    "sourceUrl": "https://www.rhs.org.uk/plants/87740/physalis-peruviana-f/details",
+    "calibration": "灯笼果资料株高1–1.5米；按枝条顶端定高，纸质果萼保留原有下垂位置。"
+  },
+  "blueberry": {
+    "heightCm": [50, 100],
+    "habit": "bushy",
+    "spread": 1.05,
+    "variation": 0.11,
+    "sourceUrl": "https://www.rhs.org.uk/plants/231108/vaccinium-tophat-f/details",
+    "calibration": "Tophat紧凑栽培品种株高0.5–1米；保持细枝、小叶与疏朗果簇，不采用高丛蓝莓的最大株高。"
+  },
+  "red-okra": {
+    "heightCm": [90, 150],
+    "habit": "upright",
+    "spread": 0.8,
+    "variation": 0.12,
+    "sourceUrl": "https://plants.ces.ncsu.edu/plants/abelmoschus-esculentus/",
+    "calibration": "秋葵资料株高3–5英尺，取约90–150厘米；红荚画型主轴直立，果荚从叶腋向上生长。"
+  },
+  "coffee": {
+    "heightCm": [120, 180],
+    "habit": "bushy",
+    "spread": 0.8,
+    "variation": 0.12,
+    "sourceUrl": "https://plants.ces.ncsu.edu/plants/coffea-arabica/",
+    "calibration": "参考室内咖啡常维持4–6英尺的栽培高度，取约120–180厘米；保留分层对生叶与叶腋红果，不使用野生乔木极值。"
   }
 }

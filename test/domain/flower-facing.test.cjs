@@ -38,6 +38,11 @@ const crops = [
   'eggplant',
   'pea',
   'cotton',
+  'pineapple',
+  'cape-gooseberry',
+  'blueberry',
+  'red-okra',
+  'coffee',
 ];
 
 function stageFlowers(kind) {
@@ -83,7 +88,7 @@ test('all approved flower stages have explicit native directions', () => {
   }
 });
 
-test('all ten crops preserve their front-facing artwork through all twelve stages', () => {
+test('all fifteen crops preserve their front-facing artwork through all twelve stages', () => {
   assert.deepEqual(
     Object.keys(species)
       .filter((kind) => species[kind].growthStages)

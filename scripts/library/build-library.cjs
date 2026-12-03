@@ -91,6 +91,8 @@ function buildLibrary({
   const artwork = json(sourceFile(root, 'src/data/artwork.json'));
   const profiles = json(sourceFile(root, 'src/data/co-planting.json'));
   const copies = json(sourceFile(root, 'src/data/bubble-copy.json'));
+  const pixelFile = 'src/data/plant-pixels.json';
+  const pixels = fs.existsSync(path.join(root, pixelFile)) ? json(sourceFile(root, pixelFile)) : {};
   const sources = new Map(),
     transports = new Map();
   const plants = catalog.map((species) => {
@@ -106,6 +108,7 @@ function buildLibrary({
       artwork: entryArtwork,
       profile: profiles[id],
       bubbleCopy: copies[id],
+      ...(Object.hasOwn(pixels, id) ? { pixel: pixels[id] } : {}),
       ...extensions[id],
     };
     const files = definitionPaths(definition).map((relative) => {

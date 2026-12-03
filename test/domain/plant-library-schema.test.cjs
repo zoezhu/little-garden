@@ -22,12 +22,14 @@ const {
   writeLibrary,
 } = require('../../scripts/library/build-library.cjs');
 const { inspect } = require('../../scripts/library/publish-library.cjs');
+const { plantSources } = require('../../scripts/lib/artwork-files.cjs');
 const { encryptAsset, SEALED_OVERHEAD } = require('../../src/shared/plant-library-crypto.cjs');
 const root = path.resolve(__dirname, '../..');
 const species = require('../../src/data/species.json');
 const artwork = require('../../src/data/artwork.json');
 const profiles = require('../../src/data/co-planting.json');
 const copies = require('../../src/data/bubble-copy.json');
+const pixels = require('../../src/data/plant-pixels.json');
 const image = fs.readFileSync(path.join(root, artwork.sequences.corn.file));
 const imageHash = crypto.createHash('sha256').update(image).digest('hex');
 const keys = crypto.generateKeyPairSync('ed25519');
@@ -476,9 +478,18 @@ test('the publisher writes only validated data and PNGs, with an external signat
 
 test('source builder emits all existing plant assets without evaluating downloaded code or changing source files', () => {
   const built = buildLibrary({ root, version: '1.0.0', publishedAt: '2026-12-02T09:00:00.000Z' });
-  assert.equal(built.manifest.plants.length, 30);
-  assert.equal(built.sources.size, 64);
+  assert.deepEqual(
+    built.manifest.plants.map((entry) => entry.id),
+    species.map((entry) => entry.id),
+  );
+  assert.equal(built.sources.size, plantSources(artwork).length);
   assert.deepEqual(validateManifest(built.manifest, { builtin: built.manifest }), built.manifest);
+  for (const [id, pixel] of Object.entries(pixels))
+    assert.deepEqual(
+      built.manifest.plants.find((entry) => entry.id === id)?.definition.pixel,
+      pixel,
+      `${id}: library updates include the picker icon for existing app versions`,
+    );
   for (const entry of built.manifest.plants)
     assert.equal(entry.revision, contentRevision(entry.definition, entry.files));
 });

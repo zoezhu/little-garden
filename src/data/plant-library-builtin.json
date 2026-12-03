@@ -1,7 +1,7 @@
 {
-  "format": 1,
-  "version": "1.0.0",
-  "publishedAt": "2026-12-02T09:55:33.751Z",
+  "format": 2,
+  "version": "1.0.2",
+  "publishedAt": "2026-12-03T07:57:53.818Z",
   "minAppVersion": "1.1.0",
   "plants": [
     {
@@ -72,9 +72,15 @@
       "files": [
         {
           "path": "assets/plants/atlases/sunflower.png",
-          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/47f79d6eb7c9ddff9ef0a9fba1eb47a038ffc817bb9d9719b747d17a4ffa8700.png",
+          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/40e0e29ec964e912e02df4e688342dffb7d23dbbfc56a3565fc9d4cb673bf1fc.bin",
           "sha256": "47f79d6eb7c9ddff9ef0a9fba1eb47a038ffc817bb9d9719b747d17a4ffa8700",
-          "bytes": 2417442
+          "bytes": 2417442,
+          "encryption": {
+            "format": 1,
+            "sha256": "40e0e29ec964e912e02df4e688342dffb7d23dbbfc56a3565fc9d4cb673bf1fc",
+            "bytes": 2405491,
+            "compression": "gzip"
+          }
         }
       ]
     },
@@ -147,9 +153,15 @@
       "files": [
         {
           "path": "assets/plants/atlases/tulip.png",
-          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/ee8b97a2b070d880d49ec097d75b2d4705211c04812d6c0318b9f2e0c2466ff9.png",
+          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/9879e74afe3eb1690003d47bb0f1d2d87edd132e6d3964b973427270767212f3.bin",
           "sha256": "ee8b97a2b070d880d49ec097d75b2d4705211c04812d6c0318b9f2e0c2466ff9",
-          "bytes": 2128621
+          "bytes": 2128621,
+          "encryption": {
+            "format": 1,
+            "sha256": "9879e74afe3eb1690003d47bb0f1d2d87edd132e6d3964b973427270767212f3",
+            "bytes": 2115818,
+            "compression": "gzip"
+          }
         }
       ]
     },
@@ -229,9 +241,15 @@
       "files": [
         {
           "path": "assets/plants/atlases/daisy.png",
-          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/6de1fa5ccf0defa0950aa0081fd17cd4137c9b78820b894aca5e1acfba6d0da2.png",
+          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/41a4e7184b4c13881cc9249b7854b168aea827a2213fa29f6baeb4494ad7f032.bin",
           "sha256": "6de1fa5ccf0defa0950aa0081fd17cd4137c9b78820b894aca5e1acfba6d0da2",
-          "bytes": 1613942
+          "bytes": 1613942,
+          "encryption": {
+            "format": 1,
+            "sha256": "41a4e7184b4c13881cc9249b7854b168aea827a2213fa29f6baeb4494ad7f032",
+            "bytes": 1474332,
+            "compression": "gzip"
+          }
         }
       ]
     },
@@ -312,21 +330,39 @@
       "files": [
         {
           "path": "assets/plants/stills/rose/seedling.png",
-          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/ef55a159bd417e91c9ef137e1b9b760b9ac9d067157dd3549ad4aec5f8c3426c.png",
+          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/0d969f80f349f251b58f6d9a408cde07d0533b82f4ec1c46c944b809a4830d2a.bin",
           "sha256": "ef55a159bd417e91c9ef137e1b9b760b9ac9d067157dd3549ad4aec5f8c3426c",
-          "bytes": 700417
+          "bytes": 700417,
+          "encryption": {
+            "format": 1,
+            "sha256": "0d969f80f349f251b58f6d9a408cde07d0533b82f4ec1c46c944b809a4830d2a",
+            "bytes": 649391,
+            "compression": "gzip"
+          }
         },
         {
           "path": "assets/plants/stills/rose/bud.png",
-          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/6a20f3d8db655c853622b44dd0aed34d88d3e09e4ef9b6b35cbe3f158699da62.png",
+          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/0686e449fa972005c835400ce20586a410946e10fe6d9563a929170f28121fdb.bin",
           "sha256": "6a20f3d8db655c853622b44dd0aed34d88d3e09e4ef9b6b35cbe3f158699da62",
-          "bytes": 763991
+          "bytes": 763991,
+          "encryption": {
+            "format": 1,
+            "sha256": "0686e449fa972005c835400ce20586a410946e10fe6d9563a929170f28121fdb",
+            "bytes": 711254,
+            "compression": "gzip"
+          }
         },
         {
           "path": "assets/plants/stills/rose/bloom.png",
-          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/626b01c76057a72dab386bd212b99131a633846147085eefdcafea041444e53d.png",
+          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/a96dfb80df61c1ea51f60e373e09893c4ecd35bdd0dc2b5be3dd96b57b7cbf25.bin",
           "sha256": "626b01c76057a72dab386bd212b99131a633846147085eefdcafea041444e53d",
-          "bytes": 1343825
+          "bytes": 1343825,
+          "encryption": {
+            "format": 1,
+            "sha256": "a96dfb80df61c1ea51f60e373e09893c4ecd35bdd0dc2b5be3dd96b57b7cbf25",
+            "bytes": 1294722,
+            "compression": "gzip"
+          }
         }
       ]
     },
@@ -403,21 +439,39 @@
       "files": [
         {
           "path": "assets/plants/stills/hydrangea/seedling.png",
-          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/203d1cc65e4e1ef53ca16fe16bb38e392017ddbb08948d8ee80661054a828fa8.png",
+          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/5e06f383a5f05226ac4b819cda7538bbdddfce2e43403e4d29f5702be6db8f87.bin",
           "sha256": "203d1cc65e4e1ef53ca16fe16bb38e392017ddbb08948d8ee80661054a828fa8",
-          "bytes": 586254
+          "bytes": 586254,
+          "encryption": {
+            "format": 1,
+            "sha256": "5e06f383a5f05226ac4b819cda7538bbdddfce2e43403e4d29f5702be6db8f87",
+            "bytes": 536520,
+            "compression": "gzip"
+          }
         },
         {
           "path": "assets/plants/stills/hydrangea/bud.png",
-          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/928092587e1bb80467985b97702f0f6d102ee564a8ba7c99d2e51de3b59e3b5f.png",
+          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/d3e9c06c79cf5dbaf1d200c342e859d9f92d9cbdff768e7569a971904344e539.bin",
           "sha256": "928092587e1bb80467985b97702f0f6d102ee564a8ba7c99d2e51de3b59e3b5f",
-          "bytes": 827977
+          "bytes": 827977,
+          "encryption": {
+            "format": 1,
+            "sha256": "d3e9c06c79cf5dbaf1d200c342e859d9f92d9cbdff768e7569a971904344e539",
+            "bytes": 780145,
+            "compression": "gzip"
+          }
         },
         {
           "path": "assets/plants/stills/hydrangea/bloom.png",
-          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/9cf95a31edde55ae85101c0e558f992eb001c2b022d346eba90b63dfb8ff1656.png",
+          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/aae825411ebb5b459cb7c84b95d11a5a9c3bd27368e5f447330449eb9ddf02b6.bin",
           "sha256": "9cf95a31edde55ae85101c0e558f992eb001c2b022d346eba90b63dfb8ff1656",
-          "bytes": 1260166
+          "bytes": 1260166,
+          "encryption": {
+            "format": 1,
+            "sha256": "aae825411ebb5b459cb7c84b95d11a5a9c3bd27368e5f447330449eb9ddf02b6",
+            "bytes": 1219455,
+            "compression": "gzip"
+          }
         }
       ]
     },
@@ -493,21 +547,39 @@
       "files": [
         {
           "path": "assets/plants/stills/lavender/seedling.png",
-          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/0922f0a838a5245945f2d80b28324655024544fbb4f035c12e80b657501f8e35.png",
+          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/8af8a0548c84531b2fee626a6e5794fe808a4d9a25ee0dd3eb6bada38311e8aa.bin",
           "sha256": "0922f0a838a5245945f2d80b28324655024544fbb4f035c12e80b657501f8e35",
-          "bytes": 506635
+          "bytes": 506635,
+          "encryption": {
+            "format": 1,
+            "sha256": "8af8a0548c84531b2fee626a6e5794fe808a4d9a25ee0dd3eb6bada38311e8aa",
+            "bytes": 454696,
+            "compression": "gzip"
+          }
         },
         {
           "path": "assets/plants/stills/lavender/bud.png",
-          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/c115c6f6df9756a4d68b8dd30757b0b9438991a08ee19d533f022e7ec9eb3ac8.png",
+          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/160dd7a870c437450886c1038470ee0bc8ef94c26c9fe7ac033981639bc59fb9.bin",
           "sha256": "c115c6f6df9756a4d68b8dd30757b0b9438991a08ee19d533f022e7ec9eb3ac8",
-          "bytes": 973823
+          "bytes": 973823,
+          "encryption": {
+            "format": 1,
+            "sha256": "160dd7a870c437450886c1038470ee0bc8ef94c26c9fe7ac033981639bc59fb9",
+            "bytes": 921790,
+            "compression": "gzip"
+          }
         },
         {
           "path": "assets/plants/stills/lavender/bloom.png",
-          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/8b0c8c475b134a8b85618191c8e64f6e5f39fe530d00c06904c519f74dea877e.png",
+          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/02de11de7cd06b2e8b73143fba74b3970893ae7d15fa129094954e994808a365.bin",
           "sha256": "8b0c8c475b134a8b85618191c8e64f6e5f39fe530d00c06904c519f74dea877e",
-          "bytes": 1183494
+          "bytes": 1183494,
+          "encryption": {
+            "format": 1,
+            "sha256": "02de11de7cd06b2e8b73143fba74b3970893ae7d15fa129094954e994808a365",
+            "bytes": 1123362,
+            "compression": "gzip"
+          }
         }
       ]
     },
@@ -592,21 +664,39 @@
       "files": [
         {
           "path": "assets/plants/stills/daffodil/seedling.png",
-          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/ebb386ceec3d6d46fabf458309a062c39bab39c64ba2f6c0463200fdeba62593.png",
+          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/d51bd288d208a0eab3797f7eb064a3eb319e94767d23535b1f6e85100eb7531f.bin",
           "sha256": "ebb386ceec3d6d46fabf458309a062c39bab39c64ba2f6c0463200fdeba62593",
-          "bytes": 493583
+          "bytes": 493583,
+          "encryption": {
+            "format": 1,
+            "sha256": "d51bd288d208a0eab3797f7eb064a3eb319e94767d23535b1f6e85100eb7531f",
+            "bytes": 448602,
+            "compression": "gzip"
+          }
         },
         {
           "path": "assets/plants/stills/daffodil/bud.png",
-          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/ad393da6bd8917795b4d46104ecbbe70f70aa70d61c3dc9929068190706220ff.png",
+          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/b79b7f78ad485de358f279e6740458e4afe4d7ac6fc7aef5ba152a5d5253834a.bin",
           "sha256": "ad393da6bd8917795b4d46104ecbbe70f70aa70d61c3dc9929068190706220ff",
-          "bytes": 556256
+          "bytes": 556256,
+          "encryption": {
+            "format": 1,
+            "sha256": "b79b7f78ad485de358f279e6740458e4afe4d7ac6fc7aef5ba152a5d5253834a",
+            "bytes": 511647,
+            "compression": "gzip"
+          }
         },
         {
           "path": "assets/plants/stills/daffodil/bloom.png",
-          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/9f0d0c2705d579dc6d704c645c462aacbfbe2725736ceabfda2dfc12c78f82db.png",
+          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/1127ac40befe9343e951d4deb5f6da14af8ad7dd8fc32fb5834121333f86c52e.bin",
           "sha256": "9f0d0c2705d579dc6d704c645c462aacbfbe2725736ceabfda2dfc12c78f82db",
-          "bytes": 943558
+          "bytes": 943558,
+          "encryption": {
+            "format": 1,
+            "sha256": "1127ac40befe9343e951d4deb5f6da14af8ad7dd8fc32fb5834121333f86c52e",
+            "bytes": 904769,
+            "compression": "gzip"
+          }
         }
       ]
     },
@@ -690,21 +780,39 @@
       "files": [
         {
           "path": "assets/plants/stills/pansy/seedling.png",
-          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/703bcc6ffb82edc39548cec1e8eded7ed20ab3ec9be72953d83e22bc3cf5ab7e.png",
+          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/6ae5fedea346e55dde8a1efb5c15f71ccd3048536e05eb01ba193b4b5becfe61.bin",
           "sha256": "703bcc6ffb82edc39548cec1e8eded7ed20ab3ec9be72953d83e22bc3cf5ab7e",
-          "bytes": 633865
+          "bytes": 633865,
+          "encryption": {
+            "format": 1,
+            "sha256": "6ae5fedea346e55dde8a1efb5c15f71ccd3048536e05eb01ba193b4b5becfe61",
+            "bytes": 583984,
+            "compression": "gzip"
+          }
         },
         {
           "path": "assets/plants/stills/pansy/bud.png",
-          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/b1f90dd508dbe9b3b99cea0354b63e05d07e195b913f99bf5c18367344d3c3eb.png",
+          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/e34e447a76282235c803044d1b41a19d695b5555df07773a6dc7f5155700fad6.bin",
           "sha256": "b1f90dd508dbe9b3b99cea0354b63e05d07e195b913f99bf5c18367344d3c3eb",
-          "bytes": 917876
+          "bytes": 917876,
+          "encryption": {
+            "format": 1,
+            "sha256": "e34e447a76282235c803044d1b41a19d695b5555df07773a6dc7f5155700fad6",
+            "bytes": 867245,
+            "compression": "gzip"
+          }
         },
         {
           "path": "assets/plants/stills/pansy/bloom.png",
-          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/2d8ca7d6a6d2a1f59f3642abcdb1e8c82b6bc34532b89c05b2af07d64bbd5672.png",
+          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/5076a36e1bb3c5b7bda35d6c56658a31b67a9f3d292884586558f5bc6a7b8a2b.bin",
           "sha256": "2d8ca7d6a6d2a1f59f3642abcdb1e8c82b6bc34532b89c05b2af07d64bbd5672",
-          "bytes": 1395886
+          "bytes": 1395886,
+          "encryption": {
+            "format": 1,
+            "sha256": "5076a36e1bb3c5b7bda35d6c56658a31b67a9f3d292884586558f5bc6a7b8a2b",
+            "bytes": 1354686,
+            "compression": "gzip"
+          }
         }
       ]
     },
@@ -788,21 +896,39 @@
       "files": [
         {
           "path": "assets/plants/stills/marigold/seedling.png",
-          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/c2fdc7accd056d89fb300fa6c75b2771dda88651044db26b239e95da25c5765d.png",
+          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/6fa6acdc73e6900a88fb683437631f2be59194f645278541c19175ec184d9584.bin",
           "sha256": "c2fdc7accd056d89fb300fa6c75b2771dda88651044db26b239e95da25c5765d",
-          "bytes": 584452
+          "bytes": 584452,
+          "encryption": {
+            "format": 1,
+            "sha256": "6fa6acdc73e6900a88fb683437631f2be59194f645278541c19175ec184d9584",
+            "bytes": 534022,
+            "compression": "gzip"
+          }
         },
         {
           "path": "assets/plants/stills/marigold/bud.png",
-          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/1934afca2ecdb78f437ff040cc784cd643f248f8338e3135fc29faedc496c487.png",
+          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/e00edd88cc1fc6ad3c40c860ac0279a26cd14a5cbe6de9629131bbd8c2265e7a.bin",
           "sha256": "1934afca2ecdb78f437ff040cc784cd643f248f8338e3135fc29faedc496c487",
-          "bytes": 755237
+          "bytes": 755237,
+          "encryption": {
+            "format": 1,
+            "sha256": "e00edd88cc1fc6ad3c40c860ac0279a26cd14a5cbe6de9629131bbd8c2265e7a",
+            "bytes": 704813,
+            "compression": "gzip"
+          }
         },
         {
           "path": "assets/plants/stills/marigold/bloom.png",
-          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/c5c5bdc64bf9c0fb841727b381783ad42bfb7dea1f55f7d76ee248cba68da6a9.png",
+          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/66ad982c419fb4758daf133f0333e4d02d1560f771bfdb410f5350b4e890ec1d.bin",
           "sha256": "c5c5bdc64bf9c0fb841727b381783ad42bfb7dea1f55f7d76ee248cba68da6a9",
-          "bytes": 1226022
+          "bytes": 1226022,
+          "encryption": {
+            "format": 1,
+            "sha256": "66ad982c419fb4758daf133f0333e4d02d1560f771bfdb410f5350b4e890ec1d",
+            "bytes": 1181642,
+            "compression": "gzip"
+          }
         }
       ]
     },
@@ -886,21 +1012,39 @@
       "files": [
         {
           "path": "assets/plants/stills/cosmos/seedling.png",
-          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/2b33cd4877e4749c30480d0f096d58bb58d2d9a44f1cbc8fde544c82c750ca37.png",
+          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/cb5e26905c1bbd4f1cab1ab50ea60a8394933a9b24f32985195ebd4a6f66e60f.bin",
           "sha256": "2b33cd4877e4749c30480d0f096d58bb58d2d9a44f1cbc8fde544c82c750ca37",
-          "bytes": 440384
+          "bytes": 440384,
+          "encryption": {
+            "format": 1,
+            "sha256": "cb5e26905c1bbd4f1cab1ab50ea60a8394933a9b24f32985195ebd4a6f66e60f",
+            "bytes": 388527,
+            "compression": "gzip"
+          }
         },
         {
           "path": "assets/plants/stills/cosmos/bud.png",
-          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/8dc83202264399bb262f15898921caab1e261eea6f90d428e6f031341f318191.png",
+          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/dd53dc676fdaacfb6e40b48b7ee37e4c84983173280939c03c9f6f73e1e69293.bin",
           "sha256": "8dc83202264399bb262f15898921caab1e261eea6f90d428e6f031341f318191",
-          "bytes": 704783
+          "bytes": 704783,
+          "encryption": {
+            "format": 1,
+            "sha256": "dd53dc676fdaacfb6e40b48b7ee37e4c84983173280939c03c9f6f73e1e69293",
+            "bytes": 648857,
+            "compression": "gzip"
+          }
         },
         {
           "path": "assets/plants/stills/cosmos/bloom.png",
-          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/bbc8492aac921853fc3f83181636e2d437f814a9913a45dc9757f963862da40e.png",
+          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/1350cd0dcd8ecd6329fffb1ccc9746df47cda9459d98c20bb94a8dca2d02a56d.bin",
           "sha256": "bbc8492aac921853fc3f83181636e2d437f814a9913a45dc9757f963862da40e",
-          "bytes": 1122558
+          "bytes": 1122558,
+          "encryption": {
+            "format": 1,
+            "sha256": "1350cd0dcd8ecd6329fffb1ccc9746df47cda9459d98c20bb94a8dca2d02a56d",
+            "bytes": 1076485,
+            "compression": "gzip"
+          }
         }
       ]
     },
@@ -989,21 +1133,39 @@
       "files": [
         {
           "path": "assets/plants/stills/saussurea-laniceps/seedling.png",
-          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/0e6fec8f4ce260170c1336028229740322282bac0a49c4c4692b20c98342cef3.png",
+          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/44c25da2eacdc327a3f966c63a4d2738b7f4ad8e2ef856fef4b3f8cddcf3edb2.bin",
           "sha256": "0e6fec8f4ce260170c1336028229740322282bac0a49c4c4692b20c98342cef3",
-          "bytes": 995703
+          "bytes": 995703,
+          "encryption": {
+            "format": 1,
+            "sha256": "44c25da2eacdc327a3f966c63a4d2738b7f4ad8e2ef856fef4b3f8cddcf3edb2",
+            "bytes": 943753,
+            "compression": "gzip"
+          }
         },
         {
           "path": "assets/plants/stills/saussurea-laniceps/bud.png",
-          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/1c600dcc1a550ba976e78985d2ff8ae2fc2bbe41838e740162f36b77fe0b846d.png",
+          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/b7b5adf5a6a9f19653a978a31433c629e232538882b0c6efc6376a09f30b42c1.bin",
           "sha256": "1c600dcc1a550ba976e78985d2ff8ae2fc2bbe41838e740162f36b77fe0b846d",
-          "bytes": 1417506
+          "bytes": 1417506,
+          "encryption": {
+            "format": 1,
+            "sha256": "b7b5adf5a6a9f19653a978a31433c629e232538882b0c6efc6376a09f30b42c1",
+            "bytes": 1370374,
+            "compression": "gzip"
+          }
         },
         {
           "path": "assets/plants/stills/saussurea-laniceps/bloom.png",
-          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/c6ed6e528b1b75ccc9accd727dc05735c0a86cb560f59a9aa5de022e0f6c0466.png",
+          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/e92dcd73358362f876d26d803fa6f4ffac88c596a6f13f298912fac78eca3bf3.bin",
           "sha256": "c6ed6e528b1b75ccc9accd727dc05735c0a86cb560f59a9aa5de022e0f6c0466",
-          "bytes": 1484643
+          "bytes": 1484643,
+          "encryption": {
+            "format": 1,
+            "sha256": "e92dcd73358362f876d26d803fa6f4ffac88c596a6f13f298912fac78eca3bf3",
+            "bytes": 1437568,
+            "compression": "gzip"
+          }
         }
       ]
     },
@@ -1092,21 +1254,39 @@
       "files": [
         {
           "path": "assets/plants/stills/rheum-nobile/seedling.png",
-          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/f3af5bc4a3645e1e6419a15fef3911382782e119ad6e67c5a07c33069ca22204.png",
+          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/0975be13d94a996d25e1dafa24f4cdac934fadf45b35834d7c325435d70a0f19.bin",
           "sha256": "f3af5bc4a3645e1e6419a15fef3911382782e119ad6e67c5a07c33069ca22204",
-          "bytes": 1244044
+          "bytes": 1244044,
+          "encryption": {
+            "format": 1,
+            "sha256": "0975be13d94a996d25e1dafa24f4cdac934fadf45b35834d7c325435d70a0f19",
+            "bytes": 1195841,
+            "compression": "gzip"
+          }
         },
         {
           "path": "assets/plants/stills/rheum-nobile/bud.png",
-          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/2093be3efcc7402cd088b57ac0ab72fbc25f90eebfc8e128efd7e99f946f5861.png",
+          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/054b923dee6fe1ae2ee43c212bb618a47d0dba23a4d840b27defd1eeab879dbe.bin",
           "sha256": "2093be3efcc7402cd088b57ac0ab72fbc25f90eebfc8e128efd7e99f946f5861",
-          "bytes": 1447853
+          "bytes": 1447853,
+          "encryption": {
+            "format": 1,
+            "sha256": "054b923dee6fe1ae2ee43c212bb618a47d0dba23a4d840b27defd1eeab879dbe",
+            "bytes": 1406634,
+            "compression": "gzip"
+          }
         },
         {
           "path": "assets/plants/stills/rheum-nobile/bloom.png",
-          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/badd06ecc9ed01a74efe20f70d17a8f1552d559c1898c7c2ed4f358317c811c5.png",
+          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/e339a2717ba76590fdcc8443ada3f5ce1f11f066f85436a0fc212bc6ef4e6ddd.bin",
           "sha256": "badd06ecc9ed01a74efe20f70d17a8f1552d559c1898c7c2ed4f358317c811c5",
-          "bytes": 1799839
+          "bytes": 1799839,
+          "encryption": {
+            "format": 1,
+            "sha256": "e339a2717ba76590fdcc8443ada3f5ce1f11f066f85436a0fc212bc6ef4e6ddd",
+            "bytes": 1755905,
+            "compression": "gzip"
+          }
         }
       ]
     },
@@ -1195,21 +1375,39 @@
       "files": [
         {
           "path": "assets/plants/stills/meconopsis-grandis/seedling.png",
-          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/da7d536d175f8c4e76d428bdfcae5e4b107cd5b843d752ac8fd06149de699beb.png",
+          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/831fbc8b3f4d4a49132293d803c75fbbf594d07c4a002798630e5666f5174035.bin",
           "sha256": "da7d536d175f8c4e76d428bdfcae5e4b107cd5b843d752ac8fd06149de699beb",
-          "bytes": 847387
+          "bytes": 847387,
+          "encryption": {
+            "format": 1,
+            "sha256": "831fbc8b3f4d4a49132293d803c75fbbf594d07c4a002798630e5666f5174035",
+            "bytes": 798275,
+            "compression": "gzip"
+          }
         },
         {
           "path": "assets/plants/stills/meconopsis-grandis/bud.png",
-          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/9208319a799d81983099a3eb3835f46d46e0e1e5b94c871da1d45f47ab5fc69a.png",
+          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/f3a55761fa767c71a34baeaad6ec556485c2ccd538d05a96cef672b532eb1ea0.bin",
           "sha256": "9208319a799d81983099a3eb3835f46d46e0e1e5b94c871da1d45f47ab5fc69a",
-          "bytes": 1115812
+          "bytes": 1115812,
+          "encryption": {
+            "format": 1,
+            "sha256": "f3a55761fa767c71a34baeaad6ec556485c2ccd538d05a96cef672b532eb1ea0",
+            "bytes": 1062861,
+            "compression": "gzip"
+          }
         },
         {
           "path": "assets/plants/stills/meconopsis-grandis/bloom.png",
-          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/11e4f7970c4ba5f712c88fb67add62ceff9577f5cebf11939df3d2e4f97bc702.png",
+          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/8cf44829e738e9b07c5504bea7de1d351b99823fac8f67671a1dd0c1220d0981.bin",
           "sha256": "11e4f7970c4ba5f712c88fb67add62ceff9577f5cebf11939df3d2e4f97bc702",
-          "bytes": 1607998
+          "bytes": 1607998,
+          "encryption": {
+            "format": 1,
+            "sha256": "8cf44829e738e9b07c5504bea7de1d351b99823fac8f67671a1dd0c1220d0981",
+            "bytes": 1555350,
+            "compression": "gzip"
+          }
         }
       ]
     },
@@ -1298,21 +1496,39 @@
       "files": [
         {
           "path": "assets/plants/stills/androsace-tapete/seedling.png",
-          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/d06cee7b9dda8b6321a18181b2ecee269758f0b5e97532c9d5c2e7b5335071f9.png",
+          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/7dd9ad25ffc2a042142ba1a52a11b2834129e3bf8aa01e663321acf471c26b5b.bin",
           "sha256": "d06cee7b9dda8b6321a18181b2ecee269758f0b5e97532c9d5c2e7b5335071f9",
-          "bytes": 939547
+          "bytes": 939547,
+          "encryption": {
+            "format": 1,
+            "sha256": "7dd9ad25ffc2a042142ba1a52a11b2834129e3bf8aa01e663321acf471c26b5b",
+            "bytes": 887675,
+            "compression": "gzip"
+          }
         },
         {
           "path": "assets/plants/stills/androsace-tapete/bud.png",
-          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/85c0b63f2c87b705adc45b22998a8a659cc312f37dccf884647fda22bd2e378e.png",
+          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/c2569641b61cb40dd01b80847f6bd8bbaecb2235cfce79669018624a935f22dd.bin",
           "sha256": "85c0b63f2c87b705adc45b22998a8a659cc312f37dccf884647fda22bd2e378e",
-          "bytes": 1522753
+          "bytes": 1522753,
+          "encryption": {
+            "format": 1,
+            "sha256": "c2569641b61cb40dd01b80847f6bd8bbaecb2235cfce79669018624a935f22dd",
+            "bytes": 1469971,
+            "compression": "gzip"
+          }
         },
         {
           "path": "assets/plants/stills/androsace-tapete/bloom.png",
-          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/4dfd72e93ba6b17875e350c7b2f0c026d01f1e0ad9881e564f7c7326f318c08f.png",
+          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/f449dffe89e6b3e0aac2e232789483f8afb94ed387ca4e9fc0900457d7e09f12.bin",
           "sha256": "4dfd72e93ba6b17875e350c7b2f0c026d01f1e0ad9881e564f7c7326f318c08f",
-          "bytes": 1713748
+          "bytes": 1713748,
+          "encryption": {
+            "format": 1,
+            "sha256": "f449dffe89e6b3e0aac2e232789483f8afb94ed387ca4e9fc0900457d7e09f12",
+            "bytes": 1661110,
+            "compression": "gzip"
+          }
         }
       ]
     },
@@ -1401,21 +1617,39 @@
       "files": [
         {
           "path": "assets/plants/stills/gentiana-sino-ornata/seedling.png",
-          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/b12480a91542c27a14a1e90a86336135ce2d3aa4f2ce75fdf388433344701987.png",
+          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/ba281459ea40c6b8c38ce7d39d144ed699b10f971bf9456a977ae09aef1e8b69.bin",
           "sha256": "b12480a91542c27a14a1e90a86336135ce2d3aa4f2ce75fdf388433344701987",
-          "bytes": 779483
+          "bytes": 779483,
+          "encryption": {
+            "format": 1,
+            "sha256": "ba281459ea40c6b8c38ce7d39d144ed699b10f971bf9456a977ae09aef1e8b69",
+            "bytes": 725583,
+            "compression": "gzip"
+          }
         },
         {
           "path": "assets/plants/stills/gentiana-sino-ornata/bud.png",
-          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/14e1220014e1b20875f2d19c60aa92bb9876e4a8c8e21f3885d7ace93057b9de.png",
+          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/eeb4ddadf62813e7ae78ea1da55f378e107bf963d67393bf6321d0714cf11611.bin",
           "sha256": "14e1220014e1b20875f2d19c60aa92bb9876e4a8c8e21f3885d7ace93057b9de",
-          "bytes": 1247157
+          "bytes": 1247157,
+          "encryption": {
+            "format": 1,
+            "sha256": "eeb4ddadf62813e7ae78ea1da55f378e107bf963d67393bf6321d0714cf11611",
+            "bytes": 1191224,
+            "compression": "gzip"
+          }
         },
         {
           "path": "assets/plants/stills/gentiana-sino-ornata/bloom.png",
-          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/b8ace52240a3c00350f664e65f9aae68cefe777c1ed2de3d0b995f4a3355cd6e.png",
+          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/55624c0d01ee2466ba4b5aacb43b127a6a0aa4db9c3e76c48181d579cbcdcd72.bin",
           "sha256": "b8ace52240a3c00350f664e65f9aae68cefe777c1ed2de3d0b995f4a3355cd6e",
-          "bytes": 1764175
+          "bytes": 1764175,
+          "encryption": {
+            "format": 1,
+            "sha256": "55624c0d01ee2466ba4b5aacb43b127a6a0aa4db9c3e76c48181d579cbcdcd72",
+            "bytes": 1710430,
+            "compression": "gzip"
+          }
         }
       ]
     },
@@ -1507,21 +1741,39 @@
       "files": [
         {
           "path": "assets/plants/stills/oxalis-triangularis/seedling.png",
-          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/260696e14f0d6dd9691ff1fbe0a68c2428f15fd51036b433db1591c0cc5f6887.png",
+          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/26ae53fc8d464b5e842851e11a47bc9860cce95213e6c0f5c0dead9851b4e120.bin",
           "sha256": "260696e14f0d6dd9691ff1fbe0a68c2428f15fd51036b433db1591c0cc5f6887",
-          "bytes": 377210
+          "bytes": 377210,
+          "encryption": {
+            "format": 1,
+            "sha256": "26ae53fc8d464b5e842851e11a47bc9860cce95213e6c0f5c0dead9851b4e120",
+            "bytes": 331333,
+            "compression": "gzip"
+          }
         },
         {
           "path": "assets/plants/stills/oxalis-triangularis/bud.png",
-          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/c4085be04b69c2c8613b3f37428b137435163e60224c75d80b1c16910e112612.png",
+          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/938713d7187b8f12449e9bad05486e64c27af812d8fb676c61c51598a8bdee80.bin",
           "sha256": "c4085be04b69c2c8613b3f37428b137435163e60224c75d80b1c16910e112612",
-          "bytes": 706191
+          "bytes": 706191,
+          "encryption": {
+            "format": 1,
+            "sha256": "938713d7187b8f12449e9bad05486e64c27af812d8fb676c61c51598a8bdee80",
+            "bytes": 642354,
+            "compression": "gzip"
+          }
         },
         {
           "path": "assets/plants/stills/oxalis-triangularis/bloom.png",
-          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/8648be56e083babf3dd902130f9cd290c98fc7c3489811b5a36fa5f5a3b799ab.png",
+          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/765dfb16cf5bdd66347f07b403806bdea9fca302afbcc92cd66410193b5fa51a.bin",
           "sha256": "8648be56e083babf3dd902130f9cd290c98fc7c3489811b5a36fa5f5a3b799ab",
-          "bytes": 1228099
+          "bytes": 1228099,
+          "encryption": {
+            "format": 1,
+            "sha256": "765dfb16cf5bdd66347f07b403806bdea9fca302afbcc92cd66410193b5fa51a",
+            "bytes": 1170323,
+            "compression": "gzip"
+          }
         }
       ]
     },
@@ -1613,21 +1865,39 @@
       "files": [
         {
           "path": "assets/plants/stills/convallaria-majalis/seedling.png",
-          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/4882305b556a589f9400935810c9d775eee88b327473f260051078f0df04f99e.png",
+          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/cf263427f68343b74c2eaff2b1f44ca95aae119f8edce3ac80645944defcf7d2.bin",
           "sha256": "4882305b556a589f9400935810c9d775eee88b327473f260051078f0df04f99e",
-          "bytes": 335339
+          "bytes": 335339,
+          "encryption": {
+            "format": 1,
+            "sha256": "cf263427f68343b74c2eaff2b1f44ca95aae119f8edce3ac80645944defcf7d2",
+            "bytes": 295130,
+            "compression": "gzip"
+          }
         },
         {
           "path": "assets/plants/stills/convallaria-majalis/bud.png",
-          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/37c4d5aa5825b9978f6a09c7c09c58c7e748d33fc08f27381a44a9ad4c31f879.png",
+          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/d22f1af7ddf66803d320b69b45f145b19ea50ab869a357db6cb9a963376cfb4e.bin",
           "sha256": "37c4d5aa5825b9978f6a09c7c09c58c7e748d33fc08f27381a44a9ad4c31f879",
-          "bytes": 724860
+          "bytes": 724860,
+          "encryption": {
+            "format": 1,
+            "sha256": "d22f1af7ddf66803d320b69b45f145b19ea50ab869a357db6cb9a963376cfb4e",
+            "bytes": 652247,
+            "compression": "gzip"
+          }
         },
         {
           "path": "assets/plants/stills/convallaria-majalis/bloom.png",
-          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/6d9ee59b939d9b925e81fc4c48e7b05cf7db03a1a69d5eae56ed7a3af3c858d2.png",
+          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/7a8775ad7a4d50804aa3eb509814fa39b483dc1e8a9ec7a905a2c57a0b1b7151.bin",
           "sha256": "6d9ee59b939d9b925e81fc4c48e7b05cf7db03a1a69d5eae56ed7a3af3c858d2",
-          "bytes": 745732
+          "bytes": 745732,
+          "encryption": {
+            "format": 1,
+            "sha256": "7a8775ad7a4d50804aa3eb509814fa39b483dc1e8a9ec7a905a2c57a0b1b7151",
+            "bytes": 703889,
+            "compression": "gzip"
+          }
         }
       ]
     },
@@ -1716,21 +1986,39 @@
       "files": [
         {
           "path": "assets/plants/stills/albuca-spiralis/seedling.png",
-          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/c5d3bd64f8f2fcf69b00eee56867daf9ca986b2afd5e7f6c1589d2d8a07202d3.png",
+          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/295b9a4b0800adff21a972038d6d346112249d51eeee29d384f597423c9859d9.bin",
           "sha256": "c5d3bd64f8f2fcf69b00eee56867daf9ca986b2afd5e7f6c1589d2d8a07202d3",
-          "bytes": 332115
+          "bytes": 332115,
+          "encryption": {
+            "format": 1,
+            "sha256": "295b9a4b0800adff21a972038d6d346112249d51eeee29d384f597423c9859d9",
+            "bytes": 282943,
+            "compression": "gzip"
+          }
         },
         {
           "path": "assets/plants/stills/albuca-spiralis/bud.png",
-          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/00a74583233a2116643f7460be8d441c4baddf704c4918a71f2127965027883d.png",
+          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/991931f39657db9580b8dba48f6e098a81849b9597da705f92c94b06b330580b.bin",
           "sha256": "00a74583233a2116643f7460be8d441c4baddf704c4918a71f2127965027883d",
-          "bytes": 575082
+          "bytes": 575082,
+          "encryption": {
+            "format": 1,
+            "sha256": "991931f39657db9580b8dba48f6e098a81849b9597da705f92c94b06b330580b",
+            "bytes": 525638,
+            "compression": "gzip"
+          }
         },
         {
           "path": "assets/plants/stills/albuca-spiralis/bloom.png",
-          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/21197225174a41603c90dc40cf92b84d55c3cc5e281882dc5d4a90aee4300bf0.png",
+          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/d7ab5a7a68ac19ac1f3b1a8ed5ab6c0a9b0a4c993c2bbbc8a3a541a933c6fcdc.bin",
           "sha256": "21197225174a41603c90dc40cf92b84d55c3cc5e281882dc5d4a90aee4300bf0",
-          "bytes": 807542
+          "bytes": 807542,
+          "encryption": {
+            "format": 1,
+            "sha256": "d7ab5a7a68ac19ac1f3b1a8ed5ab6c0a9b0a4c993c2bbbc8a3a541a933c6fcdc",
+            "bytes": 747898,
+            "compression": "gzip"
+          }
         }
       ]
     },
@@ -1819,21 +2107,39 @@
       "files": [
         {
           "path": "assets/plants/stills/lithops-lesliei/seedling.png",
-          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/35d3beded7d7517e60f9e2dc57afcba958630ab719900d25e4fbe477b070ef3c.png",
+          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/7b3d2ba4595445086c381de55105aabc9463ba92f62b1a4aca3a5becd95f3563.bin",
           "sha256": "35d3beded7d7517e60f9e2dc57afcba958630ab719900d25e4fbe477b070ef3c",
-          "bytes": 255992
+          "bytes": 255992,
+          "encryption": {
+            "format": 1,
+            "sha256": "7b3d2ba4595445086c381de55105aabc9463ba92f62b1a4aca3a5becd95f3563",
+            "bytes": 212750,
+            "compression": "gzip"
+          }
         },
         {
           "path": "assets/plants/stills/lithops-lesliei/bud.png",
-          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/8d9924c9fe5f43f5d3da0e547be171737f4ac607626b683505f2db0b8da51eba.png",
+          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/b7d8fc85f021947d15b5aaed91d68a99ce8579fc2108541953b66e9146d08659.bin",
           "sha256": "8d9924c9fe5f43f5d3da0e547be171737f4ac607626b683505f2db0b8da51eba",
-          "bytes": 333440
+          "bytes": 333440,
+          "encryption": {
+            "format": 1,
+            "sha256": "b7d8fc85f021947d15b5aaed91d68a99ce8579fc2108541953b66e9146d08659",
+            "bytes": 291543,
+            "compression": "gzip"
+          }
         },
         {
           "path": "assets/plants/stills/lithops-lesliei/bloom.png",
-          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/0bb05cb8d5b124eb9a15b1880063d1cec2071dcb8f5b69e7b1df117188bbdd5b.png",
+          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/8aba5be91675dd3c13a7126aa8768ee61ece1a88b01f691bd688faa2dc3ad2d5.bin",
           "sha256": "0bb05cb8d5b124eb9a15b1880063d1cec2071dcb8f5b69e7b1df117188bbdd5b",
-          "bytes": 445540
+          "bytes": 445540,
+          "encryption": {
+            "format": 1,
+            "sha256": "8aba5be91675dd3c13a7126aa8768ee61ece1a88b01f691bd688faa2dc3ad2d5",
+            "bytes": 404413,
+            "compression": "gzip"
+          }
         }
       ]
     },
@@ -1921,21 +2227,39 @@
       "files": [
         {
           "path": "assets/plants/stills/mimosa-pudica/seedling.png",
-          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/5931ba4a353c27db041043c1624381d804d0f0b24fb93871a3d169b7fadb7c31.png",
+          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/f1f5deed877123563418e8462473c19dc9fdd79a020d5088c3161bae0747c401.bin",
           "sha256": "5931ba4a353c27db041043c1624381d804d0f0b24fb93871a3d169b7fadb7c31",
-          "bytes": 334171
+          "bytes": 334171,
+          "encryption": {
+            "format": 1,
+            "sha256": "f1f5deed877123563418e8462473c19dc9fdd79a020d5088c3161bae0747c401",
+            "bytes": 287249,
+            "compression": "gzip"
+          }
         },
         {
           "path": "assets/plants/stills/mimosa-pudica/bud.png",
-          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/3f4dc46ee7bbfdc6960756aab9f5663b83167d1430cea527e25f6527f988ce3d.png",
+          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/8ab0baa0d06ded1038f1224de7011410d066ebcbb67d5b80ca3777e4ace52d34.bin",
           "sha256": "3f4dc46ee7bbfdc6960756aab9f5663b83167d1430cea527e25f6527f988ce3d",
-          "bytes": 738528
+          "bytes": 738528,
+          "encryption": {
+            "format": 1,
+            "sha256": "8ab0baa0d06ded1038f1224de7011410d066ebcbb67d5b80ca3777e4ace52d34",
+            "bytes": 686572,
+            "compression": "gzip"
+          }
         },
         {
           "path": "assets/plants/stills/mimosa-pudica/bloom.png",
-          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/fc0968fc179ad3c564fd8b14a815a556d87d30be5eab2790d94d8d9a00c3f297.png",
+          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/dcc11bce63c276bbcffc5ff62b5fe01cd3fb683ace67fd21d3fad2e5010cbd7e.bin",
           "sha256": "fc0968fc179ad3c564fd8b14a815a556d87d30be5eab2790d94d8d9a00c3f297",
-          "bytes": 996099
+          "bytes": 996099,
+          "encryption": {
+            "format": 1,
+            "sha256": "dcc11bce63c276bbcffc5ff62b5fe01cd3fb683ace67fd21d3fad2e5010cbd7e",
+            "bytes": 940039,
+            "compression": "gzip"
+          }
         }
       ]
     },
@@ -2262,9 +2586,15 @@
       "files": [
         {
           "path": "assets/plants/sequences/tomato.png",
-          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/6d5b8219c9f08d0ce32f718c9c9423828379a6c80b8de4b5f42a74b5a4cbf883.png",
+          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/98e9165f21f78ee6f69fb03661fb724b0ef47c28ed94f22d0bed93f6a292d93a.bin",
           "sha256": "6d5b8219c9f08d0ce32f718c9c9423828379a6c80b8de4b5f42a74b5a4cbf883",
-          "bytes": 2192635
+          "bytes": 2192635,
+          "encryption": {
+            "format": 1,
+            "sha256": "98e9165f21f78ee6f69fb03661fb724b0ef47c28ed94f22d0bed93f6a292d93a",
+            "bytes": 2180735,
+            "compression": "gzip"
+          }
         }
       ]
     },
@@ -2716,9 +3046,15 @@
       "files": [
         {
           "path": "assets/plants/sequences/strawberry.png",
-          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/06a2e424a7176aa841e7a9c514c48d535403b4840baf836af15a51dbb823e722.png",
+          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/35cb98b9a64f171ff1db85bef7b69b49c2e443141cc8d6323c7dad5fb501e25a.bin",
           "sha256": "06a2e424a7176aa841e7a9c514c48d535403b4840baf836af15a51dbb823e722",
-          "bytes": 2049222
+          "bytes": 2049222,
+          "encryption": {
+            "format": 1,
+            "sha256": "35cb98b9a64f171ff1db85bef7b69b49c2e443141cc8d6323c7dad5fb501e25a",
+            "bytes": 2036398,
+            "compression": "gzip"
+          }
         }
       ]
     },
@@ -3043,9 +3379,15 @@
       "files": [
         {
           "path": "assets/plants/sequences/chili.png",
-          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/188f07fa8af1ead1635102b80b6dace819de30c05a7e5452f428c35fd2474a04.png",
+          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/f2a754db836da63081fe49cedda43ea61a4d27b7b3ea40ba24073a878d0e4c8b.bin",
           "sha256": "188f07fa8af1ead1635102b80b6dace819de30c05a7e5452f428c35fd2474a04",
-          "bytes": 1845758
+          "bytes": 1845758,
+          "encryption": {
+            "format": 1,
+            "sha256": "f2a754db836da63081fe49cedda43ea61a4d27b7b3ea40ba24073a878d0e4c8b",
+            "bytes": 1832905,
+            "compression": "gzip"
+          }
         }
       ]
     },
@@ -3370,9 +3712,15 @@
       "files": [
         {
           "path": "assets/plants/sequences/wheat.png",
-          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/945ebe006ce6229fa0cc21a46f5a57db240bc3d62fa45092f851624c72a4cbf8.png",
+          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/0d9d71914cb3d90ca01abe08afd76e84cd08a1da5807280242f6e84f345f3419.bin",
           "sha256": "945ebe006ce6229fa0cc21a46f5a57db240bc3d62fa45092f851624c72a4cbf8",
-          "bytes": 1805345
+          "bytes": 1805345,
+          "encryption": {
+            "format": 1,
+            "sha256": "0d9d71914cb3d90ca01abe08afd76e84cd08a1da5807280242f6e84f345f3419",
+            "bytes": 1792338,
+            "compression": "gzip"
+          }
         }
       ]
     },
@@ -3701,9 +4049,15 @@
       "files": [
         {
           "path": "assets/plants/sequences/rice.png",
-          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/bd057e7ea1dfb3102b5c516b16f688dbcba9be7546c7d41e22ad1fec35beac3f.png",
+          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/07f3570a6f7e62671a4914e3bc1d443f3c4cfd29fd12fe71c998c5a7b1d793ab.bin",
           "sha256": "bd057e7ea1dfb3102b5c516b16f688dbcba9be7546c7d41e22ad1fec35beac3f",
-          "bytes": 1736495
+          "bytes": 1736495,
+          "encryption": {
+            "format": 1,
+            "sha256": "07f3570a6f7e62671a4914e3bc1d443f3c4cfd29fd12fe71c998c5a7b1d793ab",
+            "bytes": 1723569,
+            "compression": "gzip"
+          }
         }
       ]
     },
@@ -4339,9 +4693,15 @@
       "files": [
         {
           "path": "assets/plants/sequences/corn.png",
-          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/ad2cbd15643881f09d36e55fcc741945060ca276cbca21fce9857d8cbd857e57.png",
+          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/13f7a042b70357fd6b8a403b27f2081394ebb8b0c1ee86439f2627f258ee8370.bin",
           "sha256": "ad2cbd15643881f09d36e55fcc741945060ca276cbca21fce9857d8cbd857e57",
-          "bytes": 1838473
+          "bytes": 1838473,
+          "encryption": {
+            "format": 1,
+            "sha256": "13f7a042b70357fd6b8a403b27f2081394ebb8b0c1ee86439f2627f258ee8370",
+            "bytes": 1826412,
+            "compression": "gzip"
+          }
         }
       ]
     },
@@ -5181,9 +5541,15 @@
       "files": [
         {
           "path": "assets/plants/sequences/pumpkin.png",
-          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/1c10fa18a047ec9bd2766d3840b708f37ce4748f6528f4485e08c64e66fd2e81.png",
+          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/192d8861f315d2063721d9a721438fe63101773deddafe030d763bacb85be4ed.bin",
           "sha256": "1c10fa18a047ec9bd2766d3840b708f37ce4748f6528f4485e08c64e66fd2e81",
-          "bytes": 1969860
+          "bytes": 1969860,
+          "encryption": {
+            "format": 1,
+            "sha256": "192d8861f315d2063721d9a721438fe63101773deddafe030d763bacb85be4ed",
+            "bytes": 1957801,
+            "compression": "gzip"
+          }
         }
       ]
     },
@@ -5518,9 +5884,15 @@
       "files": [
         {
           "path": "assets/plants/sequences/eggplant.png",
-          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/b5750ebb57c930f3df7fc751b3091ba55d6c3d8d7764898d5a7f4fdbb0b34505.png",
+          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/fc493f1fc6e455b80e13b8d43b87b1ab41c678bddbb0ec840892d3a753d1606e.bin",
           "sha256": "b5750ebb57c930f3df7fc751b3091ba55d6c3d8d7764898d5a7f4fdbb0b34505",
-          "bytes": 2046753
+          "bytes": 2046753,
+          "encryption": {
+            "format": 1,
+            "sha256": "fc493f1fc6e455b80e13b8d43b87b1ab41c678bddbb0ec840892d3a753d1606e",
+            "bytes": 2033954,
+            "compression": "gzip"
+          }
         }
       ]
     },
@@ -5935,9 +6307,15 @@
       "files": [
         {
           "path": "assets/plants/sequences/pea.png",
-          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/69d4c717417be37a9c2da107f9a62880c709b2c1ecb51b84e7ecec49b93a9b8e.png",
+          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/6232b6d490beed7b84547af52ef0bb0260020f24c1764c20d5faff02a3839dc6.bin",
           "sha256": "69d4c717417be37a9c2da107f9a62880c709b2c1ecb51b84e7ecec49b93a9b8e",
-          "bytes": 2158574
+          "bytes": 2158574,
+          "encryption": {
+            "format": 1,
+            "sha256": "6232b6d490beed7b84547af52ef0bb0260020f24c1764c20d5faff02a3839dc6",
+            "bytes": 2146552,
+            "compression": "gzip"
+          }
         }
       ]
     },
@@ -6396,9 +6774,2555 @@
       "files": [
         {
           "path": "assets/plants/sequences/cotton.png",
-          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/0ea14f78b5feab410ca6fb2bab9da3d099bf4b0a8255d969bcc6ba7cac7b6dcf.png",
+          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/ef7e4d3dd5d110762aaef3a71d09a78edf57742f3df6fb4d09d6c68df83d0f46.bin",
           "sha256": "0ea14f78b5feab410ca6fb2bab9da3d099bf4b0a8255d969bcc6ba7cac7b6dcf",
-          "bytes": 2099611
+          "bytes": 2099611,
+          "encryption": {
+            "format": 1,
+            "sha256": "ef7e4d3dd5d110762aaef3a71d09a78edf57742f3df6fb4d09d6c68df83d0f46",
+            "bytes": 2087642,
+            "compression": "gzip"
+          }
+        }
+      ]
+    },
+    {
+      "id": "pineapple",
+      "revision": "8d01413c1b96f50ffbc29e2013997bf7610e164ad8bbbf6328dc72c2159d0b3e",
+      "name": "菠萝",
+      "notes": "新增菠萝：12个成长阶段，从已生根小苗长成金黄果实，App内48天成熟。",
+      "minAppVersion": "1.1.0",
+      "definition": {
+        "species": {
+          "id": "pineapple",
+          "name": "菠萝",
+          "english": "PINEAPPLE",
+          "personality": "温暖鲜明",
+          "icon": "🍍",
+          "category": "crop",
+          "days": 48,
+          "stages": [2, 26],
+          "growthStages": [
+            {
+              "key": "rooting",
+              "label": "定植",
+              "day": 0
+            },
+            {
+              "key": "leaf_unfolding",
+              "label": "舒叶",
+              "day": 2
+            },
+            {
+              "key": "new_heart_leaves",
+              "label": "新叶",
+              "day": 4
+            },
+            {
+              "key": "rosette_spreading",
+              "label": "展丛",
+              "day": 7
+            },
+            {
+              "key": "mature_rosette",
+              "label": "成座",
+              "day": 11
+            },
+            {
+              "key": "central_bud",
+              "label": "现蕾",
+              "day": 16
+            },
+            {
+              "key": "bracts_opening",
+              "label": "红苞",
+              "day": 21
+            },
+            {
+              "key": "flowering",
+              "label": "开花",
+              "day": 26
+            },
+            {
+              "key": "young_fruit",
+              "label": "幼果",
+              "day": 31
+            },
+            {
+              "key": "fruit_swelling",
+              "label": "膨果",
+              "day": 36
+            },
+            {
+              "key": "color_break",
+              "label": "转黄",
+              "day": 42
+            },
+            {
+              "key": "bloom",
+              "label": "成熟",
+              "day": 48
+            }
+          ],
+          "origin": "已生根小苗",
+          "rootDays": 2,
+          "botany": {
+            "genus": "菠萝属",
+            "taxon": "Ananas comosus",
+            "habitat": "热带地区 · 向阳地带",
+            "introductions": [
+              "坚挺的剑形叶围成莲座，花序从叶心长出，红色苞片间会开出紫色小花。",
+              "许多小花的子房共同形成一颗菠萝，果实由中央果轴托住，顶部保留绿色叶冠。",
+              "果实从青绿逐渐转为金黄，表面的小果眼依然清楚，成熟时叶丛仍保持绿色。"
+            ]
+          }
+        },
+        "artwork": {
+          "type": "sequence",
+          "sequence": {
+            "file": "assets/plants/sequences/pineapple.png",
+            "columns": 3,
+            "rows": 4,
+            "frames": [
+              {
+                "key": "rooting",
+                "rect": [0, 100, 341, 270],
+                "root": [185, 165],
+                "soilCutY": 154,
+                "rootPolygons": [
+                  [
+                    [170, 154],
+                    [200, 154],
+                    [194, 166],
+                    [176, 166]
+                  ],
+                  [
+                    [171, 149],
+                    [181, 149],
+                    [183, 153],
+                    [183, 160],
+                    [182, 163],
+                    [177, 163],
+                    [175, 160],
+                    [171, 151]
+                  ],
+                  [
+                    [186, 153],
+                    [188, 150],
+                    [189, 149],
+                    [203, 149],
+                    [203, 152],
+                    [202, 154],
+                    [197, 162],
+                    [195, 165],
+                    [194, 166],
+                    [190, 166],
+                    [188, 165],
+                    [186, 163]
+                  ]
+                ]
+              },
+              {
+                "key": "leaf_unfolding",
+                "rect": [341, 100, 342, 270],
+                "root": [169, 165],
+                "soilCutY": 154,
+                "rootPolygons": [
+                  [
+                    [154, 154],
+                    [184, 154],
+                    [178, 166],
+                    [160, 166]
+                  ],
+                  [
+                    [153, 149],
+                    [163, 149],
+                    [165, 157],
+                    [165, 163],
+                    [163, 164],
+                    [159, 164],
+                    [158, 163],
+                    [153, 151]
+                  ],
+                  [
+                    [171, 153],
+                    [172, 149],
+                    [185, 149],
+                    [185, 151],
+                    [179, 163],
+                    [172, 163],
+                    [171, 161]
+                  ]
+                ]
+              },
+              {
+                "key": "new_heart_leaves",
+                "rect": [683, 100, 341, 270],
+                "root": [159, 165],
+                "soilCutY": 154,
+                "rootPolygons": [
+                  [
+                    [144, 154],
+                    [174, 154],
+                    [168, 166],
+                    [150, 166]
+                  ],
+                  [
+                    [157, 156],
+                    [158, 153],
+                    [160, 149],
+                    [178, 149],
+                    [178, 151],
+                    [177, 153],
+                    [170, 163],
+                    [169, 164],
+                    [163, 164],
+                    [157, 161]
+                  ],
+                  [
+                    [140, 149],
+                    [146, 149],
+                    [147, 150],
+                    [149, 154],
+                    [150, 157],
+                    [150, 160],
+                    [149, 161],
+                    [144, 161],
+                    [140, 152]
+                  ],
+                  [
+                    [149, 149],
+                    [158, 149],
+                    [158, 152],
+                    [157, 155],
+                    [151, 155],
+                    [150, 154],
+                    [149, 151]
+                  ]
+                ]
+              },
+              {
+                "key": "rosette_spreading",
+                "rect": [0, 370, 341, 342],
+                "root": [184, 234],
+                "soilCutY": 221,
+                "rootPolygons": [
+                  [
+                    [169, 221],
+                    [199, 221],
+                    [193, 235],
+                    [175, 235]
+                  ],
+                  [
+                    [153, 216],
+                    [178, 216],
+                    [179, 217],
+                    [179, 219],
+                    [178, 223],
+                    [175, 228],
+                    [169, 228],
+                    [153, 218]
+                  ],
+                  [
+                    [187, 217],
+                    [188, 216],
+                    [209, 216],
+                    [209, 218],
+                    [197, 234],
+                    [190, 234],
+                    [189, 233],
+                    [188, 231],
+                    [187, 219]
+                  ],
+                  [
+                    [120, 219],
+                    [123, 216],
+                    [133, 216],
+                    [133, 218],
+                    [131, 219],
+                    [124, 222],
+                    [120, 222]
+                  ]
+                ]
+              },
+              {
+                "key": "mature_rosette",
+                "rect": [341, 370, 342, 342],
+                "root": [169, 234],
+                "soilCutY": 221,
+                "rootPolygons": [
+                  [
+                    [154, 221],
+                    [184, 221],
+                    [178, 235],
+                    [160, 235]
+                  ],
+                  [
+                    [129, 218],
+                    [131, 217],
+                    [144, 216],
+                    [167, 216],
+                    [168, 219],
+                    [168, 227],
+                    [167, 229],
+                    [163, 233],
+                    [159, 233],
+                    [131, 222],
+                    [129, 221]
+                  ],
+                  [
+                    [77, 233],
+                    [80, 224],
+                    [84, 217],
+                    [86, 216],
+                    [100, 216],
+                    [100, 218],
+                    [84, 236],
+                    [81, 239],
+                    [77, 239]
+                  ],
+                  [
+                    [174, 229],
+                    [175, 223],
+                    [176, 219],
+                    [177, 217],
+                    [178, 216],
+                    [207, 216],
+                    [207, 218],
+                    [181, 233],
+                    [176, 233],
+                    [174, 231]
+                  ],
+                  [
+                    [262, 216],
+                    [281, 216],
+                    [284, 222],
+                    [287, 230],
+                    [288, 233],
+                    [289, 238],
+                    [289, 242],
+                    [284, 242],
+                    [262, 218]
+                  ]
+                ]
+              },
+              {
+                "key": "central_bud",
+                "rect": [683, 370, 341, 342],
+                "root": [159, 234],
+                "soilCutY": 221,
+                "rootPolygons": [
+                  [
+                    [144, 221],
+                    [174, 221],
+                    [168, 235],
+                    [150, 235]
+                  ],
+                  [
+                    [147, 216],
+                    [194, 216],
+                    [194, 218],
+                    [170, 231],
+                    [166, 233],
+                    [162, 233],
+                    [147, 218]
+                  ],
+                  [
+                    [219, 216],
+                    [234, 216],
+                    [241, 223],
+                    [244, 228],
+                    [244, 231],
+                    [239, 231],
+                    [237, 230],
+                    [229, 225],
+                    [220, 219],
+                    [219, 218]
+                  ],
+                  [
+                    [27, 242],
+                    [29, 236],
+                    [35, 224],
+                    [39, 218],
+                    [41, 216],
+                    [61, 216],
+                    [61, 218],
+                    [31, 247],
+                    [27, 247]
+                  ],
+                  [
+                    [121, 216],
+                    [135, 216],
+                    [139, 219],
+                    [143, 225],
+                    [143, 227],
+                    [139, 227],
+                    [121, 218]
+                  ],
+                  [
+                    [134, 216],
+                    [149, 216],
+                    [149, 221],
+                    [148, 223],
+                    [144, 223],
+                    [141, 222],
+                    [137, 220],
+                    [134, 218]
+                  ],
+                  [
+                    [268, 216],
+                    [279, 216],
+                    [280, 217],
+                    [283, 222],
+                    [284, 224],
+                    [287, 233],
+                    [287, 235],
+                    [286, 236],
+                    [282, 236],
+                    [280, 234],
+                    [272, 224],
+                    [268, 218]
+                  ],
+                  [
+                    [141, 228],
+                    [145, 228],
+                    [146, 229],
+                    [146, 231],
+                    [141, 231]
+                  ]
+                ]
+              },
+              {
+                "key": "bracts_opening",
+                "rect": [0, 712, 341, 353],
+                "root": [184, 241],
+                "soilCutY": 226,
+                "rootPolygons": [
+                  [
+                    [169, 226],
+                    [199, 226],
+                    [193, 242],
+                    [175, 242]
+                  ],
+                  [
+                    [129, 225],
+                    [132, 223],
+                    [136, 221],
+                    [178, 221],
+                    [178, 223],
+                    [175, 236],
+                    [169, 236],
+                    [129, 229]
+                  ],
+                  [
+                    [188, 234],
+                    [190, 229],
+                    [196, 221],
+                    [231, 221],
+                    [233, 222],
+                    [234, 223],
+                    [234, 225],
+                    [198, 239],
+                    [190, 239],
+                    [188, 237]
+                  ],
+                  [
+                    [104, 221],
+                    [112, 221],
+                    [112, 224],
+                    [110, 229],
+                    [109, 231],
+                    [108, 232],
+                    [104, 232]
+                  ]
+                ]
+              },
+              {
+                "key": "flowering",
+                "rect": [341, 712, 342, 353],
+                "root": [169, 241],
+                "soilCutY": 226,
+                "rootPolygons": [
+                  [
+                    [154, 226],
+                    [184, 226],
+                    [178, 242],
+                    [160, 242]
+                  ],
+                  [
+                    [131, 224],
+                    [133, 223],
+                    [138, 222],
+                    [146, 221],
+                    [164, 221],
+                    [164, 225],
+                    [163, 239],
+                    [158, 239],
+                    [155, 238],
+                    [131, 227]
+                  ],
+                  [
+                    [175, 233],
+                    [180, 225],
+                    [183, 221],
+                    [225, 221],
+                    [227, 223],
+                    [227, 225],
+                    [183, 239],
+                    [176, 239],
+                    [175, 237]
+                  ],
+                  [
+                    [69, 236],
+                    [70, 233],
+                    [76, 221],
+                    [88, 221],
+                    [88, 223],
+                    [84, 228],
+                    [75, 239],
+                    [73, 241],
+                    [69, 241]
+                  ],
+                  [
+                    [261, 221],
+                    [270, 221],
+                    [272, 225],
+                    [272, 230],
+                    [268, 230],
+                    [261, 223]
+                  ]
+                ]
+              },
+              {
+                "key": "young_fruit",
+                "rect": [683, 712, 341, 353],
+                "root": [159, 241],
+                "soilCutY": 226,
+                "rootPolygons": [
+                  [
+                    [144, 226],
+                    [174, 226],
+                    [168, 242],
+                    [150, 242]
+                  ],
+                  [
+                    [100, 229],
+                    [104, 225],
+                    [106, 224],
+                    [111, 222],
+                    [115, 221],
+                    [139, 221],
+                    [141, 223],
+                    [143, 226],
+                    [148, 234],
+                    [148, 237],
+                    [142, 237],
+                    [100, 232]
+                  ],
+                  [
+                    [163, 233],
+                    [164, 230],
+                    [165, 228],
+                    [169, 221],
+                    [209, 221],
+                    [212, 222],
+                    [214, 223],
+                    [216, 225],
+                    [216, 227],
+                    [170, 239],
+                    [163, 239]
+                  ],
+                  [
+                    [74, 229],
+                    [75, 221],
+                    [86, 221],
+                    [86, 223],
+                    [85, 226],
+                    [80, 238],
+                    [79, 239],
+                    [75, 239],
+                    [74, 232]
+                  ],
+                  [
+                    [4, 226],
+                    [5, 223],
+                    [6, 221],
+                    [13, 221],
+                    [13, 223],
+                    [9, 229],
+                    [4, 229]
+                  ],
+                  [
+                    [254, 221],
+                    [262, 221],
+                    [263, 222],
+                    [264, 224],
+                    [266, 229],
+                    [266, 232],
+                    [262, 232],
+                    [258, 228],
+                    [254, 223]
+                  ]
+                ]
+              },
+              {
+                "key": "fruit_swelling",
+                "rect": [0, 1065, 341, 365],
+                "root": [184, 270],
+                "soilCutY": 256,
+                "rootPolygons": [
+                  [
+                    [169, 256],
+                    [199, 256],
+                    [193, 271],
+                    [175, 271]
+                  ],
+                  [
+                    [187, 257],
+                    [189, 253],
+                    [190, 252],
+                    [192, 251],
+                    [211, 251],
+                    [211, 253],
+                    [210, 254],
+                    [195, 268],
+                    [190, 268],
+                    [188, 267],
+                    [187, 264]
+                  ],
+                  [
+                    [100, 270],
+                    [102, 257],
+                    [104, 251],
+                    [118, 251],
+                    [118, 253],
+                    [117, 255],
+                    [108, 268],
+                    [105, 272],
+                    [100, 272]
+                  ],
+                  [
+                    [258, 251],
+                    [271, 251],
+                    [272, 252],
+                    [276, 258],
+                    [278, 262],
+                    [278, 267],
+                    [274, 267],
+                    [258, 254]
+                  ],
+                  [
+                    [31, 269],
+                    [33, 263],
+                    [36, 256],
+                    [38, 252],
+                    [39, 251],
+                    [51, 251],
+                    [51, 253],
+                    [47, 258],
+                    [36, 271],
+                    [35, 272],
+                    [31, 272]
+                  ],
+                  [
+                    [312, 251],
+                    [322, 251],
+                    [323, 252],
+                    [326, 261],
+                    [326, 267],
+                    [322, 267],
+                    [312, 253]
+                  ],
+                  [
+                    [157, 251],
+                    [165, 251],
+                    [168, 254],
+                    [170, 257],
+                    [170, 260],
+                    [169, 261],
+                    [165, 261],
+                    [161, 258],
+                    [160, 257],
+                    [157, 253]
+                  ]
+                ]
+              },
+              {
+                "key": "color_break",
+                "rect": [341, 1065, 342, 365],
+                "root": [169, 270],
+                "soilCutY": 256,
+                "rootPolygons": [
+                  [
+                    [154, 256],
+                    [184, 256],
+                    [178, 271],
+                    [160, 271]
+                  ],
+                  [
+                    [141, 251],
+                    [173, 251],
+                    [173, 254],
+                    [171, 259],
+                    [169, 262],
+                    [157, 265],
+                    [153, 265],
+                    [141, 253]
+                  ],
+                  [
+                    [295, 251],
+                    [305, 251],
+                    [306, 253],
+                    [308, 259],
+                    [309, 263],
+                    [309, 267],
+                    [305, 267],
+                    [295, 253]
+                  ],
+                  [
+                    [87, 268],
+                    [89, 257],
+                    [90, 252],
+                    [91, 251],
+                    [105, 251],
+                    [105, 253],
+                    [103, 256],
+                    [92, 271],
+                    [88, 271],
+                    [87, 270]
+                  ],
+                  [
+                    [170, 261],
+                    [171, 258],
+                    [172, 256],
+                    [175, 251],
+                    [200, 251],
+                    [200, 253],
+                    [180, 269],
+                    [178, 270],
+                    [173, 270],
+                    [170, 267]
+                  ],
+                  [
+                    [243, 251],
+                    [255, 251],
+                    [259, 255],
+                    [261, 258],
+                    [263, 262],
+                    [263, 266],
+                    [258, 266],
+                    [244, 255],
+                    [243, 253]
+                  ],
+                  [
+                    [15, 266],
+                    [17, 261],
+                    [20, 255],
+                    [22, 252],
+                    [23, 251],
+                    [35, 251],
+                    [35, 253],
+                    [19, 270],
+                    [15, 270]
+                  ]
+                ]
+              },
+              {
+                "key": "bloom",
+                "rect": [683, 1065, 341, 365],
+                "root": [159, 270],
+                "soilCutY": 256,
+                "rootPolygons": [
+                  [
+                    [144, 256],
+                    [174, 256],
+                    [168, 271],
+                    [150, 271]
+                  ],
+                  [
+                    [225, 251],
+                    [239, 251],
+                    [242, 255],
+                    [245, 261],
+                    [246, 264],
+                    [246, 268],
+                    [242, 268],
+                    [225, 254]
+                  ],
+                  [
+                    [126, 251],
+                    [147, 251],
+                    [147, 256],
+                    [141, 262],
+                    [136, 262],
+                    [130, 257],
+                    [126, 253]
+                  ],
+                  [
+                    [160, 260],
+                    [161, 255],
+                    [162, 252],
+                    [163, 251],
+                    [187, 251],
+                    [187, 253],
+                    [173, 267],
+                    [169, 267],
+                    [166, 266],
+                    [161, 264],
+                    [160, 262]
+                  ],
+                  [
+                    [65, 267],
+                    [67, 257],
+                    [68, 253],
+                    [69, 251],
+                    [83, 251],
+                    [83, 253],
+                    [71, 272],
+                    [69, 274],
+                    [65, 274]
+                  ],
+                  [
+                    [4, 267],
+                    [5, 264],
+                    [11, 252],
+                    [12, 251],
+                    [27, 251],
+                    [27, 253],
+                    [9, 271],
+                    [4, 271]
+                  ],
+                  [
+                    [291, 251],
+                    [303, 251],
+                    [306, 257],
+                    [308, 263],
+                    [308, 268],
+                    [304, 268],
+                    [303, 267],
+                    [291, 253]
+                  ],
+                  [
+                    [139, 258],
+                    [143, 258],
+                    [144, 260],
+                    [144, 262],
+                    [139, 262]
+                  ]
+                ]
+              }
+            ]
+          },
+          "facing": {
+            "rooting": "front",
+            "leaf_unfolding": "front",
+            "new_heart_leaves": "front",
+            "rosette_spreading": "front",
+            "mature_rosette": "front",
+            "central_bud": "front",
+            "bracts_opening": "front",
+            "flowering": "front",
+            "young_fruit": "front",
+            "fruit_swelling": "front",
+            "color_break": "front",
+            "bloom": "front"
+          }
+        },
+        "profile": {
+          "heightCm": [60, 120],
+          "habit": "bushy",
+          "spread": 1.15,
+          "variation": 0.1,
+          "sourceUrl": "https://www.nparks.gov.sg/florafaunaweb/flora/1/6/1663",
+          "calibration": "资料株高0.5–1.5米，选取紧凑结果画型的60–120厘米区间；包含中央果实与叶冠，保持基部剑叶莲座。"
+        },
+        "bubbleCopy": {
+          "daily": ["剑叶慢慢舒展开，你也伸一伸肩膀吧。", "停一小会儿，看看屏幕外的光吧。"],
+          "greeting": {
+            "wave": [
+              "剑叶轻轻一摆，招呼送到。",
+              "菠萝抬抬叶尖，看到你啦。",
+              "这一片小叶子，朝你晃了晃。"
+            ],
+            "nod": ["菠萝点个头，收到啦。", "轻轻俯一下，再稳稳站好。", "嗯，叶尖也跟着应了一声。"],
+            "peek": [
+              "从剑叶之间，悄悄看你。",
+              "叶子让开一点，我来看看。",
+              "小菠萝探过来，找到你啦。"
+            ]
+          },
+          "recovering": {
+            "wave": "剑叶有点软，今天轻轻挥。",
+            "nod": "慢慢点个头，让叶子歇一会儿。",
+            "peek": "从垂下的叶边，缓缓看你。"
+          },
+          "ended": "这株菠萝已经枯萎，叶丛和果实的变化仍留在花册里。",
+          "preview": {
+            "seedling": "短剑叶围着叶心展开，中央又长出一片新叶。",
+            "bud": "红色苞片之间，紫色小花一朵朵开放。",
+            "bloom": "中央的菠萝转金黄了，顶上还留着绿色叶冠。"
+          }
+        },
+        "pixel": {
+          "colors": {
+            "P": "#bd8e3e",
+            "p": "#e1b750",
+            "c": "#f2d483"
+          },
+          "plant": [
+            ".........l..........",
+            "......l..lg..l......",
+            ".......lglgll.......",
+            "........lggl........",
+            "........PPPP........",
+            ".......PpcppP.......",
+            "......PpPpPppP......",
+            "......PcpPpPpP......",
+            "......PpPpPcpP......",
+            "......PcpPpPpP......",
+            ".......PppppP.......",
+            "........PPPP........",
+            "..l......gg......l..",
+            "...lg....gg....gl...",
+            ".l..lgl..gg..lgl..l.",
+            "..lgl.lglgglgl.lgl..",
+            "....lgglgggglggl....",
+            "......lggggggl......",
+            ".........gg........."
+          ],
+          "top": 2
+        }
+      },
+      "files": [
+        {
+          "path": "assets/plants/sequences/pineapple.png",
+          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/b05a8f71cec6b46a5447f3844c6b4d9330bf2e7278f1dffd98ae1141bc9c00a0.bin",
+          "sha256": "51d360ce0e53d98edda665867c738367403626a550d190caedf3eea2e3ef58fe",
+          "bytes": 2171994,
+          "encryption": {
+            "format": 1,
+            "sha256": "b05a8f71cec6b46a5447f3844c6b4d9330bf2e7278f1dffd98ae1141bc9c00a0",
+            "bytes": 2159972,
+            "compression": "gzip"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cape-gooseberry",
+      "revision": "b7c1be6ef956a3978c52b11832f37000839aa36b0c5ca470fd72953f91e58fad",
+      "name": "灯笼果",
+      "notes": "新增灯笼果：12个成长阶段，从种子长出浅金纸灯笼，App内40天成熟。",
+      "minAppVersion": "1.1.0",
+      "definition": {
+        "species": {
+          "id": "cape-gooseberry",
+          "name": "灯笼果",
+          "english": "CAPE GOOSEBERRY",
+          "personality": "轻巧明亮",
+          "icon": "🏮",
+          "category": "crop",
+          "days": 40,
+          "stages": [2, 18],
+          "growthStages": [
+            {
+              "key": "emerging",
+              "label": "破土",
+              "day": 0
+            },
+            {
+              "key": "cotyledons",
+              "label": "子叶",
+              "day": 2
+            },
+            {
+              "key": "first_true_leaves",
+              "label": "真叶",
+              "day": 4
+            },
+            {
+              "key": "leafing",
+              "label": "展叶",
+              "day": 7
+            },
+            {
+              "key": "branching",
+              "label": "分枝",
+              "day": 11
+            },
+            {
+              "key": "budding",
+              "label": "花蕾",
+              "day": 15
+            },
+            {
+              "key": "flowering",
+              "label": "开花",
+              "day": 18
+            },
+            {
+              "key": "calyx_enclosing",
+              "label": "包果",
+              "day": 21
+            },
+            {
+              "key": "husk_inflating",
+              "label": "鼓萼",
+              "day": 25
+            },
+            {
+              "key": "green_lanterns",
+              "label": "青灯",
+              "day": 30
+            },
+            {
+              "key": "husk_papery",
+              "label": "纸化",
+              "day": 35
+            },
+            {
+              "key": "bloom",
+              "label": "成熟",
+              "day": 40
+            }
+          ],
+          "origin": "种子",
+          "botany": {
+            "genus": "酸浆属",
+            "taxon": "Physalis peruviana",
+            "habitat": "温暖地区 · 向阳园地",
+            "introductions": [
+              "柔软的卵形叶之间开出浅黄色小花，花心带深褐色斑点，花梗微微下垂。",
+              "花后萼片逐渐膨大，形成有棱脉的绿色小灯笼，把里面的果实完整包住。",
+              "成熟的果萼转为浅黄褐色，质感像一层薄纸，里面藏着橙黄色的浆果。"
+            ]
+          }
+        },
+        "artwork": {
+          "type": "sequence",
+          "sequence": {
+            "file": "assets/plants/sequences/cape-gooseberry.png",
+            "columns": 3,
+            "rows": 4,
+            "frames": [
+              {
+                "key": "emerging",
+                "rect": [20, 100, 320, 235],
+                "root": [165, 165],
+                "soilCutY": 152,
+                "rootPolygons": [
+                  [
+                    [152, 152],
+                    [163, 152],
+                    [161, 165],
+                    [152, 165]
+                  ],
+                  [
+                    [167, 152],
+                    [178, 152],
+                    [177, 165],
+                    [167, 165]
+                  ]
+                ]
+              },
+              {
+                "key": "cotyledons",
+                "rect": [340, 100, 325, 235],
+                "root": [171, 165],
+                "soilCutY": 152,
+                "rootPolygons": [
+                  [
+                    [165, 152],
+                    [176, 152],
+                    [175, 165],
+                    [166, 165]
+                  ]
+                ]
+              },
+              {
+                "key": "first_true_leaves",
+                "rect": [665, 100, 340, 235],
+                "root": [174, 165],
+                "soilCutY": 152,
+                "rootPolygons": [
+                  [
+                    [169, 152],
+                    [180, 152],
+                    [179, 165],
+                    [170, 165]
+                  ]
+                ]
+              },
+              {
+                "key": "leafing",
+                "rect": [20, 350, 320, 325],
+                "root": [165, 254],
+                "soilCutY": 240,
+                "rootPolygons": [
+                  [
+                    [158, 240],
+                    [171, 240],
+                    [171, 256],
+                    [159, 256]
+                  ]
+                ]
+              },
+              {
+                "key": "branching",
+                "rect": [340, 350, 325, 325],
+                "root": [168, 254],
+                "soilCutY": 240,
+                "rootPolygons": [
+                  [
+                    [160, 240],
+                    [175, 240],
+                    [174, 256],
+                    [161, 256]
+                  ]
+                ]
+              },
+              {
+                "key": "budding",
+                "rect": [665, 350, 340, 325],
+                "root": [175, 254],
+                "soilCutY": 240,
+                "rootPolygons": [
+                  [
+                    [168, 240],
+                    [183, 240],
+                    [182, 256],
+                    [169, 256]
+                  ],
+                  [
+                    [91, 240],
+                    [100, 240],
+                    [99, 244],
+                    [97, 248],
+                    [93, 247]
+                  ]
+                ]
+              },
+              {
+                "key": "flowering",
+                "rect": [20, 690, 320, 330],
+                "root": [164, 268],
+                "soilCutY": 253,
+                "rootPolygons": [
+                  [
+                    [156, 253],
+                    [171, 253],
+                    [170, 270],
+                    [157, 270]
+                  ],
+                  [
+                    [81, 253],
+                    [95, 253],
+                    [92, 258],
+                    [89, 265],
+                    [84, 265]
+                  ]
+                ]
+              },
+              {
+                "key": "calyx_enclosing",
+                "rect": [340, 690, 325, 330],
+                "root": [169, 269],
+                "soilCutY": 253,
+                "rootPolygons": [
+                  [
+                    [161, 253],
+                    [176, 253],
+                    [175, 270],
+                    [162, 270]
+                  ],
+                  [
+                    [76, 253],
+                    [83, 253],
+                    [82, 258],
+                    [78, 259]
+                  ]
+                ]
+              },
+              {
+                "key": "husk_inflating",
+                "rect": [665, 690, 340, 330],
+                "root": [176, 269],
+                "soilCutY": 253,
+                "rootPolygons": [
+                  [
+                    [168, 253],
+                    [184, 253],
+                    [183, 270],
+                    [169, 270]
+                  ],
+                  [
+                    [83, 253],
+                    [96, 253],
+                    [93, 258],
+                    [90, 265],
+                    [85, 265]
+                  ]
+                ]
+              },
+              {
+                "key": "green_lanterns",
+                "rect": [20, 1040, 320, 360],
+                "root": [164, 296],
+                "soilCutY": 278,
+                "rootPolygons": [
+                  [
+                    [155, 278],
+                    [172, 278],
+                    [171, 298],
+                    [156, 298]
+                  ],
+                  [
+                    [68, 278],
+                    [80, 278],
+                    [77, 283],
+                    [74, 288],
+                    [70, 287]
+                  ]
+                ]
+              },
+              {
+                "key": "husk_papery",
+                "rect": [340, 1040, 325, 360],
+                "root": [171, 297],
+                "soilCutY": 278,
+                "rootPolygons": [
+                  [
+                    [163, 278],
+                    [179, 278],
+                    [178, 299],
+                    [164, 299]
+                  ],
+                  [
+                    [68, 278],
+                    [79, 278],
+                    [77, 282],
+                    [74, 288],
+                    [69, 287]
+                  ]
+                ]
+              },
+              {
+                "key": "bloom",
+                "rect": [665, 1040, 340, 360],
+                "root": [177, 296],
+                "soilCutY": 278,
+                "rootPolygons": [
+                  [
+                    [169, 278],
+                    [186, 278],
+                    [185, 298],
+                    [170, 298]
+                  ],
+                  [
+                    [78, 278],
+                    [90, 278],
+                    [86, 284],
+                    [84, 288],
+                    [79, 287]
+                  ]
+                ]
+              }
+            ]
+          },
+          "facing": {
+            "emerging": "front",
+            "cotyledons": "front",
+            "first_true_leaves": "front",
+            "leafing": "front",
+            "branching": "front",
+            "budding": "front",
+            "flowering": "front",
+            "calyx_enclosing": "front",
+            "husk_inflating": "front",
+            "green_lanterns": "front",
+            "husk_papery": "front",
+            "bloom": "front"
+          }
+        },
+        "profile": {
+          "heightCm": [100, 150],
+          "habit": "bushy",
+          "spread": 0.9,
+          "variation": 0.12,
+          "sourceUrl": "https://www.rhs.org.uk/plants/87740/physalis-peruviana-f/details",
+          "calibration": "灯笼果资料株高1–1.5米；按枝条顶端定高，纸质果萼保留原有下垂位置。"
+        },
+        "bubbleCopy": {
+          "daily": ["小枝留着空隙，你的肩膀也放松一点吧。", "眼睛休息一下，看看远处再回来吧。"],
+          "greeting": {
+            "wave": [
+              "灯笼果挥挥叶子，见到你啦。",
+              "这片软叶子，给你捎个招呼。",
+              "枝梢轻轻一动，是我在应你。"
+            ],
+            "nod": ["灯笼果点个头，听见啦。", "轻轻弯一下枝梢，再站好。", "嗯，这一声我收到了。"],
+            "peek": [
+              "从这片叶子旁边，露个面。",
+              "枝叶间留了空位，正好看看你。",
+              "小灯笼果探过来啦。"
+            ]
+          },
+          "recovering": {
+            "wave": "叶片有点垂，今天慢慢挥。",
+            "nod": "枝梢先歇一会儿，轻轻应你。",
+            "peek": "灯笼果从垂下的叶边，慢慢看你。"
+          },
+          "ended": "这株灯笼果已经枯萎，枝叶和纸壳的样子仍留在花册里。",
+          "preview": {
+            "seedling": "小苗展开子叶，柔软的真叶接着长出来。",
+            "bud": "浅黄色小花开了，花心有一圈深褐色。",
+            "bloom": "绿色果萼变成浅金纸灯笼，把果实藏在里面。"
+          }
+        },
+        "pixel": {
+          "colors": {
+            "P": "#bb965e",
+            "p": "#ddbf84",
+            "c": "#f1ddb0"
+          },
+          "plant": [
+            ".........ll.........",
+            "....ll...gl...ll....",
+            ".....lgl.gg.lgl.....",
+            "....gg..gggg..gg....",
+            "...PpP...gg...PpP...",
+            "..PpcpP..gg..PpcpP..",
+            "..PpcpP..gg..PpcpP..",
+            "...PpP...gg...PpP...",
+            "....P....gg....P....",
+            "...lll...gg...lll...",
+            "....lggl.gg.lggl....",
+            "......ggggggg.......",
+            "....PpP..gg..PpP....",
+            "...PpcpP.gg.PpcpP...",
+            "...PpcpP.gg.PpcpP...",
+            "....PpP..gg..PpP....",
+            ".....P...gg...P.....",
+            ".........gg........."
+          ],
+          "top": 3
+        }
+      },
+      "files": [
+        {
+          "path": "assets/plants/sequences/cape-gooseberry.png",
+          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/ba50b4642224597b5fd79e33f9f4305dd3e1d135fb4ec0e9a4c7d574fdb82add.bin",
+          "sha256": "dc47179a5ec4781eb3a16c18036aa267914a89866a3c075e9dd3833e05c26de6",
+          "bytes": 1947932,
+          "encryption": {
+            "format": 1,
+            "sha256": "ba50b4642224597b5fd79e33f9f4305dd3e1d135fb4ec0e9a4c7d574fdb82add",
+            "bytes": 1935103,
+            "compression": "gzip"
+          }
+        }
+      ]
+    },
+    {
+      "id": "blueberry",
+      "revision": "5fa6d47e39807d8f87fd7dd48e9b7bad0e6a5720fb09b44b5029746f23258e44",
+      "name": "蓝莓",
+      "notes": "新增蓝莓：12个成长阶段，从已生根小苗长出雾蓝果簇，App内36天成熟。",
+      "minAppVersion": "1.1.0",
+      "definition": {
+        "species": {
+          "id": "blueberry",
+          "name": "蓝莓",
+          "english": "BLUEBERRY",
+          "personality": "清甜安静",
+          "icon": "🫐",
+          "category": "crop",
+          "days": 36,
+          "stages": [2, 16],
+          "growthStages": [
+            {
+              "key": "rooting",
+              "label": "定植",
+              "day": 0
+            },
+            {
+              "key": "leaf_buds",
+              "label": "萌叶",
+              "day": 2
+            },
+            {
+              "key": "leaf_unfolding",
+              "label": "展叶",
+              "day": 4
+            },
+            {
+              "key": "branching",
+              "label": "分枝",
+              "day": 7
+            },
+            {
+              "key": "bush_framework",
+              "label": "成丛",
+              "day": 10
+            },
+            {
+              "key": "flower_buds",
+              "label": "花蕾",
+              "day": 13
+            },
+            {
+              "key": "flowering",
+              "label": "开花",
+              "day": 16
+            },
+            {
+              "key": "fruit_set",
+              "label": "坐果",
+              "day": 20
+            },
+            {
+              "key": "fruit_swelling",
+              "label": "膨果",
+              "day": 24
+            },
+            {
+              "key": "pink_purple",
+              "label": "泛紫",
+              "day": 28
+            },
+            {
+              "key": "blue_break",
+              "label": "转蓝",
+              "day": 32
+            },
+            {
+              "key": "bloom",
+              "label": "成熟",
+              "day": 36
+            }
+          ],
+          "origin": "已生根小苗",
+          "rootDays": 2,
+          "botany": {
+            "genus": "越橘属",
+            "taxon": "Vaccinium ‘Tophat’",
+            "habitat": "温带地区 · 酸性土壤",
+            "introductions": [
+              "Tophat是一种紧凑蓝莓，细枝上长着小椭圆叶，适合在有限的空间里生长。",
+              "白色小花像下垂的铃铛，花谢后结成一小簇青果，果端保留星形萼痕。",
+              "果实会从青绿经过粉紫转为蓝色，成熟表面覆盖柔和果粉，呈现雾蓝的质感。"
+            ]
+          }
+        },
+        "artwork": {
+          "type": "sequence",
+          "sequence": {
+            "file": "assets/plants/sequences/blueberry.png",
+            "columns": 3,
+            "rows": 4,
+            "frames": [
+              {
+                "key": "rooting",
+                "rect": [20, 100, 320, 235],
+                "root": [161, 175],
+                "soilCutY": 165,
+                "rootPolygons": [
+                  [
+                    [157, 165],
+                    [165, 165],
+                    [165, 176],
+                    [158, 176]
+                  ]
+                ]
+              },
+              {
+                "key": "leaf_buds",
+                "rect": [340, 100, 325, 235],
+                "root": [162, 175],
+                "soilCutY": 165,
+                "rootPolygons": [
+                  [
+                    [157, 165],
+                    [166, 165],
+                    [166, 176],
+                    [158, 176]
+                  ]
+                ]
+              },
+              {
+                "key": "leaf_unfolding",
+                "rect": [665, 100, 340, 235],
+                "root": [163, 175],
+                "soilCutY": 165,
+                "rootPolygons": [
+                  [
+                    [158, 165],
+                    [167, 165],
+                    [167, 176],
+                    [159, 176]
+                  ]
+                ]
+              },
+              {
+                "key": "branching",
+                "rect": [20, 350, 320, 325],
+                "root": [158, 260],
+                "soilCutY": 248,
+                "rootPolygons": [
+                  [
+                    [145, 248],
+                    [156, 248],
+                    [160, 261],
+                    [153, 263]
+                  ],
+                  [
+                    [156, 248],
+                    [165, 248],
+                    [163, 262],
+                    [156, 262]
+                  ]
+                ]
+              },
+              {
+                "key": "bush_framework",
+                "rect": [340, 350, 325, 325],
+                "root": [162, 262],
+                "soilCutY": 249,
+                "rootPolygons": [
+                  [
+                    [146, 249],
+                    [157, 249],
+                    [163, 263],
+                    [155, 264]
+                  ],
+                  [
+                    [165, 249],
+                    [176, 249],
+                    [168, 264],
+                    [159, 263]
+                  ]
+                ]
+              },
+              {
+                "key": "flower_buds",
+                "rect": [665, 350, 340, 325],
+                "root": [166, 262],
+                "soilCutY": 249,
+                "rootPolygons": [
+                  [
+                    [152, 249],
+                    [163, 249],
+                    [170, 263],
+                    [162, 264]
+                  ],
+                  [
+                    [170, 249],
+                    [180, 249],
+                    [172, 264],
+                    [164, 263]
+                  ]
+                ]
+              },
+              {
+                "key": "flowering",
+                "rect": [20, 690, 320, 330],
+                "root": [159, 269],
+                "soilCutY": 255,
+                "rootPolygons": [
+                  [
+                    [146, 255],
+                    [157, 255],
+                    [163, 271],
+                    [155, 271]
+                  ],
+                  [
+                    [162, 255],
+                    [173, 255],
+                    [165, 271],
+                    [157, 270]
+                  ]
+                ]
+              },
+              {
+                "key": "fruit_set",
+                "rect": [340, 690, 325, 330],
+                "root": [164, 270],
+                "soilCutY": 255,
+                "rootPolygons": [
+                  [
+                    [150, 255],
+                    [161, 255],
+                    [168, 272],
+                    [160, 272]
+                  ],
+                  [
+                    [166, 255],
+                    [177, 255],
+                    [169, 272],
+                    [161, 271]
+                  ]
+                ]
+              },
+              {
+                "key": "fruit_swelling",
+                "rect": [665, 690, 340, 330],
+                "root": [166, 270],
+                "soilCutY": 255,
+                "rootPolygons": [
+                  [
+                    [151, 255],
+                    [162, 255],
+                    [170, 272],
+                    [162, 272]
+                  ],
+                  [
+                    [169, 255],
+                    [179, 255],
+                    [172, 272],
+                    [164, 271]
+                  ]
+                ]
+              },
+              {
+                "key": "pink_purple",
+                "rect": [20, 1040, 320, 360],
+                "root": [165, 282],
+                "soilCutY": 266,
+                "rootPolygons": [
+                  [
+                    [151, 266],
+                    [162, 266],
+                    [169, 283],
+                    [161, 283]
+                  ],
+                  [
+                    [167, 266],
+                    [177, 266],
+                    [170, 283],
+                    [162, 282]
+                  ]
+                ]
+              },
+              {
+                "key": "blue_break",
+                "rect": [340, 1040, 325, 360],
+                "root": [168, 283],
+                "soilCutY": 267,
+                "rootPolygons": [
+                  [
+                    [154, 267],
+                    [165, 267],
+                    [172, 284],
+                    [164, 284]
+                  ],
+                  [
+                    [170, 267],
+                    [180, 267],
+                    [173, 284],
+                    [165, 283]
+                  ]
+                ]
+              },
+              {
+                "key": "bloom",
+                "rect": [665, 1040, 340, 360],
+                "root": [168, 282],
+                "soilCutY": 266,
+                "rootPolygons": [
+                  [
+                    [155, 266],
+                    [167, 266],
+                    [172, 284],
+                    [164, 284]
+                  ],
+                  [
+                    [171, 266],
+                    [182, 266],
+                    [175, 284],
+                    [167, 283]
+                  ]
+                ]
+              }
+            ]
+          },
+          "facing": {
+            "rooting": "front",
+            "leaf_buds": "front",
+            "leaf_unfolding": "front",
+            "branching": "front",
+            "bush_framework": "front",
+            "flower_buds": "front",
+            "flowering": "front",
+            "fruit_set": "front",
+            "fruit_swelling": "front",
+            "pink_purple": "front",
+            "blue_break": "front",
+            "bloom": "front"
+          }
+        },
+        "profile": {
+          "heightCm": [50, 100],
+          "habit": "bushy",
+          "spread": 1.05,
+          "variation": 0.11,
+          "sourceUrl": "https://www.rhs.org.uk/plants/231108/vaccinium-tophat-f/details",
+          "calibration": "Tophat紧凑栽培品种株高0.5–1米；保持细枝、小叶与疏朗果簇，不采用高丛蓝莓的最大株高。"
+        },
+        "bubbleCopy": {
+          "daily": ["小枝轻轻舒展，你也放松一下手腕吧。", "给眼睛一点空闲，望望远处吧。"],
+          "greeting": {
+            "wave": [
+              "蓝莓叶轻轻一摆，嗨。",
+              "这一根细枝，向你招招手。",
+              "小叶片动了动，看到你啦。"
+            ],
+            "nod": ["蓝莓点点头，收到啦。", "细枝弯一小下，再慢慢站好。", "嗯，我在这里听着。"],
+            "peek": [
+              "从小椭圆叶旁边，悄悄看你。",
+              "细枝让开一点，找到你啦。",
+              "小蓝莓探过来，打个照面。"
+            ]
+          },
+          "recovering": {
+            "wave": "蓝莓叶有点软，还能轻轻挥。",
+            "nod": "细枝慢慢点头，今天少使点力。",
+            "peek": "从垂下的叶片旁，缓缓望过来。"
+          },
+          "ended": "这株蓝莓已经枯萎，细枝和果实转色的记录仍留着。",
+          "preview": {
+            "seedling": "细枝上萌出浅绿新叶，小椭圆叶依次展开。",
+            "bud": "乳白色小铃花，轻轻垂在枝梢。",
+            "bloom": "果实转成雾蓝色，果端的小星星还看得见。"
+          }
+        },
+        "pixel": {
+          "colors": {
+            "P": "#53638d",
+            "p": "#8199bc",
+            "c": "#bacbd9",
+            "t": "#97795b"
+          },
+          "plant": [
+            ".........ll.........",
+            "...ll....gl....ll...",
+            "..lggl...t....lggl..",
+            "...tt..lltl..tt.....",
+            "..PpPp..gtg..PpPp...",
+            "..pcpc...t...pcpc...",
+            "...PP....t....PP....",
+            "....t.ll.t.ll.t.....",
+            "...lltlgtttgtll.....",
+            "..lgl..ttttt..lgl...",
+            "...PpPp..t..PpPp....",
+            "...pcpc..t..pcpc....",
+            "....PP..ttt..PP.....",
+            ".......tt.tt........",
+            ".........tt........."
+          ],
+          "top": 6
+        }
+      },
+      "files": [
+        {
+          "path": "assets/plants/sequences/blueberry.png",
+          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/5854dcd94615b27e2b7e0744a00b2b91e6f18c3b32f5032b990af5ed8ccfad41.bin",
+          "sha256": "30589712b24e514191f89bfd83eb3a68cc4c1d37cb9636594d47a190ca1db424",
+          "bytes": 1903812,
+          "encryption": {
+            "format": 1,
+            "sha256": "5854dcd94615b27e2b7e0744a00b2b91e6f18c3b32f5032b990af5ed8ccfad41",
+            "bytes": 1890840,
+            "compression": "gzip"
+          }
+        }
+      ]
+    },
+    {
+      "id": "red-okra",
+      "revision": "3d63c241ce5d40bc0b2f752bc9888c03afc33a4af00844af86054396b87e8293",
+      "name": "红秋葵",
+      "notes": "新增红秋葵：12个成长阶段，从种子长成酒红嫩荚，App内34天成熟。",
+      "minAppVersion": "1.1.0",
+      "definition": {
+        "species": {
+          "id": "red-okra",
+          "name": "红秋葵",
+          "english": "RED OKRA",
+          "personality": "挺拔热烈",
+          "icon": "🌿",
+          "category": "crop",
+          "days": 34,
+          "stages": [2, 15],
+          "growthStages": [
+            {
+              "key": "emerging",
+              "label": "破土",
+              "day": 0
+            },
+            {
+              "key": "cotyledons",
+              "label": "子叶",
+              "day": 2
+            },
+            {
+              "key": "first_true_leaves",
+              "label": "真叶",
+              "day": 4
+            },
+            {
+              "key": "lobed_leaves",
+              "label": "裂叶",
+              "day": 6
+            },
+            {
+              "key": "stem_extension",
+              "label": "长茎",
+              "day": 9
+            },
+            {
+              "key": "budding",
+              "label": "现蕾",
+              "day": 12
+            },
+            {
+              "key": "flowering",
+              "label": "开花",
+              "day": 15
+            },
+            {
+              "key": "pod_set",
+              "label": "幼荚",
+              "day": 18
+            },
+            {
+              "key": "pod_lengthening",
+              "label": "长荚",
+              "day": 22
+            },
+            {
+              "key": "pod_ridges",
+              "label": "显棱",
+              "day": 26
+            },
+            {
+              "key": "multiple_pods",
+              "label": "多荚",
+              "day": 30
+            },
+            {
+              "key": "bloom",
+              "label": "成熟",
+              "day": 34
+            }
+          ],
+          "origin": "种子",
+          "botany": {
+            "genus": "秋葵属",
+            "taxon": "Abelmoschus esculentus ‘Burgundy’",
+            "habitat": "温暖地区 · 向阳菜园",
+            "introductions": [
+              "酒红色主茎上长着掌状裂叶，叶腋开出淡奶黄色花，花心呈深酒红色。",
+              "花后长出尖锥形红荚，果荚斜向上生长，表面的纵向棱线逐渐清楚。",
+              "鲜嫩的红荚与绿叶相互衬托；若继续留种，果荚才会变硬、干燥并开裂。"
+            ]
+          }
+        },
+        "artwork": {
+          "type": "sequence",
+          "sequence": {
+            "file": "assets/plants/sequences/red-okra.png",
+            "columns": 3,
+            "rows": 4,
+            "frames": [
+              {
+                "key": "emerging",
+                "rect": [20, 100, 325, 250],
+                "root": [168, 163],
+                "soilCutY": 152,
+                "rootPolygons": [
+                  [
+                    [158, 152],
+                    [169, 152],
+                    [167, 154],
+                    [165, 157],
+                    [164, 160],
+                    [162, 163],
+                    [156, 163],
+                    [156, 158],
+                    [157, 154]
+                  ],
+                  [
+                    [169, 152],
+                    [180, 152],
+                    [181, 157],
+                    [180, 161],
+                    [178, 163],
+                    [173, 163],
+                    [173, 158],
+                    [171, 155]
+                  ]
+                ]
+              },
+              {
+                "key": "cotyledons",
+                "rect": [345, 100, 330, 250],
+                "root": [163.5, 162],
+                "soilCutY": 154,
+                "rootPolygons": [
+                  [
+                    [160, 154],
+                    [168, 154],
+                    [167, 159],
+                    [166, 162],
+                    [161, 162],
+                    [160, 159]
+                  ]
+                ]
+              },
+              {
+                "key": "first_true_leaves",
+                "rect": [675, 100, 330, 250],
+                "root": [162.5, 162],
+                "soilCutY": 154,
+                "rootPolygons": [
+                  [
+                    [159, 154],
+                    [167, 154],
+                    [166, 159],
+                    [165, 162],
+                    [160, 162],
+                    [159, 159]
+                  ]
+                ]
+              },
+              {
+                "key": "lobed_leaves",
+                "rect": [20, 350, 325, 350],
+                "root": [166, 253],
+                "soilCutY": 243,
+                "rootPolygons": [
+                  [
+                    [162, 243],
+                    [171, 243],
+                    [170, 250],
+                    [169, 253],
+                    [163, 253],
+                    [162, 250]
+                  ]
+                ]
+              },
+              {
+                "key": "stem_extension",
+                "rect": [345, 350, 330, 350],
+                "root": [165, 252],
+                "soilCutY": 243,
+                "rootPolygons": [
+                  [
+                    [161, 243],
+                    [170, 243],
+                    [169, 249],
+                    [168, 252],
+                    [162, 252],
+                    [161, 249]
+                  ]
+                ]
+              },
+              {
+                "key": "budding",
+                "rect": [675, 350, 330, 350],
+                "root": [162.5, 252],
+                "soilCutY": 243,
+                "rootPolygons": [
+                  [
+                    [158, 243],
+                    [168, 243],
+                    [167, 249],
+                    [166, 252],
+                    [159, 252],
+                    [158, 249]
+                  ]
+                ]
+              },
+              {
+                "key": "flowering",
+                "rect": [20, 700, 325, 350],
+                "root": [165, 255],
+                "soilCutY": 245,
+                "rootPolygons": [
+                  [
+                    [160, 245],
+                    [171, 245],
+                    [170, 252],
+                    [169, 255],
+                    [161, 255],
+                    [160, 252]
+                  ]
+                ]
+              },
+              {
+                "key": "pod_set",
+                "rect": [345, 700, 330, 350],
+                "root": [166.5, 254],
+                "soilCutY": 245,
+                "rootPolygons": [
+                  [
+                    [162, 245],
+                    [172, 245],
+                    [171, 251],
+                    [170, 254],
+                    [163, 254],
+                    [162, 251]
+                  ]
+                ]
+              },
+              {
+                "key": "pod_lengthening",
+                "rect": [675, 700, 330, 350],
+                "root": [165, 255],
+                "soilCutY": 245,
+                "rootPolygons": [
+                  [
+                    [160, 245],
+                    [171, 245],
+                    [170, 252],
+                    [169, 255],
+                    [161, 255],
+                    [160, 252]
+                  ]
+                ]
+              },
+              {
+                "key": "pod_ridges",
+                "rect": [20, 1050, 325, 370],
+                "root": [165, 281],
+                "soilCutY": 270,
+                "rootPolygons": [
+                  [
+                    [160, 270],
+                    [171, 270],
+                    [170, 278],
+                    [169, 281],
+                    [161, 281],
+                    [160, 278]
+                  ]
+                ]
+              },
+              {
+                "key": "multiple_pods",
+                "rect": [345, 1050, 330, 370],
+                "root": [167, 280],
+                "soilCutY": 271,
+                "rootPolygons": [
+                  [
+                    [162, 271],
+                    [173, 271],
+                    [172, 277],
+                    [171, 280],
+                    [163, 280],
+                    [162, 277]
+                  ]
+                ]
+              },
+              {
+                "key": "bloom",
+                "rect": [675, 1050, 330, 370],
+                "root": [169.5, 281],
+                "soilCutY": 271,
+                "rootPolygons": [
+                  [
+                    [164, 271],
+                    [176, 271],
+                    [175, 278],
+                    [174, 281],
+                    [165, 281],
+                    [164, 278]
+                  ]
+                ]
+              }
+            ]
+          },
+          "facing": {
+            "emerging": "front",
+            "cotyledons": "front",
+            "first_true_leaves": "front",
+            "lobed_leaves": "front",
+            "stem_extension": "front",
+            "budding": "front",
+            "flowering": "front",
+            "pod_set": "front",
+            "pod_lengthening": "front",
+            "pod_ridges": "front",
+            "multiple_pods": "front",
+            "bloom": "front"
+          }
+        },
+        "profile": {
+          "heightCm": [90, 150],
+          "habit": "upright",
+          "spread": 0.8,
+          "variation": 0.12,
+          "sourceUrl": "https://plants.ces.ncsu.edu/plants/abelmoschus-esculentus/",
+          "calibration": "秋葵资料株高3–5英尺，取约90–150厘米；红荚画型主轴直立，果荚从叶腋向上生长。"
+        },
+        "bubbleCopy": {
+          "daily": ["掌状叶展开了，你也伸伸手指吧。", "坐了这么久，起身活动一下吧。"],
+          "greeting": {
+            "wave": [
+              "秋葵举起一片叶子，招呼你。",
+              "叶角轻轻一摆，见到你啦。",
+              "小秋葵挥挥手，这边这边。"
+            ],
+            "nod": ["秋葵站稳了，再点个头。", "嗯，红色枝梢也听见了。", "轻轻应一声，再把腰挺直。"],
+            "peek": [
+              "从掌状叶旁边，看看谁来了。",
+              "叶片让开一点，我来瞧瞧。",
+              "小秋葵侧过来，找到你啦。"
+            ]
+          },
+          "recovering": {
+            "wave": "掌状叶先垂一会儿，慢慢招手。",
+            "nod": "今天秋葵有点软，轻轻应你。",
+            "peek": "从低下的叶角边，慢慢看过来。"
+          },
+          "ended": "这株红秋葵已经枯萎，叶片、小花和红荚的样子仍留着。",
+          "preview": {
+            "seedling": "子叶展开后，带浅裂口的真叶慢慢长出来。",
+            "bud": "奶黄色花瓣展开了，花心是深深的酒红色。",
+            "bloom": "红荚斜着朝上长，细细的棱线越来越清楚。"
+          }
+        },
+        "pixel": {
+          "colors": {
+            "P": "#914d5f",
+            "p": "#bd6b79",
+            "c": "#dda0a5",
+            "t": "#965e5b"
+          },
+          "plant": [
+            ".........lg.........",
+            ".......lltl.........",
+            "...l.l...tt...l.l...",
+            "..llgll..tt..llgll..",
+            "....lggl.tt.lggl....",
+            "........tttt........",
+            ".....P...tt...P.....",
+            ".....pc..tt..cp.....",
+            ".....Ppc.tt.cpP.....",
+            "......Ppcgtgcp......",
+            ".......PpttpP.......",
+            "..l.l...gttg...l.l..",
+            ".llgll...tt...llgll.",
+            "...lggl..tt..lggl...",
+            ".......tttttt.......",
+            "......P..tt.........",
+            "......pc.tt.........",
+            ".......Pptt.........",
+            ".........tt........."
+          ],
+          "top": 2
+        }
+      },
+      "files": [
+        {
+          "path": "assets/plants/sequences/red-okra.png",
+          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/885e3298ba1ee4bdc92ff1a7fdae949885140f2f51ead07ef463322c1bc92f20.bin",
+          "sha256": "cccddf2f2273fa564749969616a2479288bea1ac6885f25989bc807f866306df",
+          "bytes": 1861380,
+          "encryption": {
+            "format": 1,
+            "sha256": "885e3298ba1ee4bdc92ff1a7fdae949885140f2f51ead07ef463322c1bc92f20",
+            "bytes": 1849297,
+            "compression": "gzip"
+          }
+        }
+      ]
+    },
+    {
+      "id": "coffee",
+      "revision": "836c7fa90cd89e414239d44edcfa10ff1f2cd1afda2d36f847f2726a5d98613b",
+      "name": "咖啡",
+      "notes": "新增咖啡：12个成长阶段，从已生根小苗长出朱红咖啡樱桃，App内46天成熟。",
+      "minAppVersion": "1.1.0",
+      "definition": {
+        "species": {
+          "id": "coffee",
+          "name": "咖啡",
+          "english": "COFFEE",
+          "personality": "醇厚从容",
+          "icon": "☕",
+          "category": "crop",
+          "days": 46,
+          "stages": [2, 24],
+          "growthStages": [
+            {
+              "key": "rooting",
+              "label": "定植",
+              "day": 0
+            },
+            {
+              "key": "leaf_unfolding",
+              "label": "舒叶",
+              "day": 2
+            },
+            {
+              "key": "new_leaf_pair",
+              "label": "新叶",
+              "day": 4
+            },
+            {
+              "key": "stem_extension",
+              "label": "长茎",
+              "day": 7
+            },
+            {
+              "key": "lateral_branches",
+              "label": "分枝",
+              "day": 11
+            },
+            {
+              "key": "crown_framework",
+              "label": "成冠",
+              "day": 15
+            },
+            {
+              "key": "flower_buds",
+              "label": "花蕾",
+              "day": 19
+            },
+            {
+              "key": "flowering",
+              "label": "开花",
+              "day": 24
+            },
+            {
+              "key": "fruit_set",
+              "label": "青果",
+              "day": 29
+            },
+            {
+              "key": "fruit_swelling",
+              "label": "膨果",
+              "day": 34
+            },
+            {
+              "key": "red_break",
+              "label": "转红",
+              "day": 40
+            },
+            {
+              "key": "bloom",
+              "label": "成熟",
+              "day": 46
+            }
+          ],
+          "origin": "已生根小苗",
+          "rootDays": 2,
+          "botany": {
+            "genus": "咖啡属",
+            "taxon": "Coffea arabica",
+            "habitat": "热带地区 · 温暖半阴处",
+            "introductions": [
+              "椭圆叶成对生长，深绿叶面带有光泽，微微起伏的叶缘让枝叶显得柔和。",
+              "小白花成簇开在叶腋，花后同一处结出椭圆青果，果梗很短，贴近枝条。",
+              "成熟果实逐渐转红，常被称作咖啡樱桃；咖啡豆其实是藏在果肉里面的种子。"
+            ]
+          }
+        },
+        "artwork": {
+          "type": "sequence",
+          "sequence": {
+            "file": "assets/plants/sequences/coffee.png",
+            "columns": 3,
+            "rows": 4,
+            "frames": [
+              {
+                "key": "rooting",
+                "rect": [20, 100, 325, 250],
+                "root": [163.5, 163],
+                "soilCutY": 155,
+                "rootPolygons": [
+                  [
+                    [161, 155],
+                    [167, 155],
+                    [166, 160],
+                    [165, 163],
+                    [162, 163],
+                    [161, 160]
+                  ]
+                ]
+              },
+              {
+                "key": "leaf_unfolding",
+                "rect": [345, 100, 330, 250],
+                "root": [165.5, 162],
+                "soilCutY": 153,
+                "rootPolygons": [
+                  [
+                    [162, 153],
+                    [170, 153],
+                    [169, 159],
+                    [168, 162],
+                    [163, 162],
+                    [162, 159]
+                  ]
+                ]
+              },
+              {
+                "key": "new_leaf_pair",
+                "rect": [675, 100, 330, 250],
+                "root": [161.5, 162],
+                "soilCutY": 153,
+                "rootPolygons": [
+                  [
+                    [158, 153],
+                    [166, 153],
+                    [165, 159],
+                    [164, 162],
+                    [159, 162],
+                    [158, 159]
+                  ]
+                ]
+              },
+              {
+                "key": "stem_extension",
+                "rect": [20, 350, 325, 350],
+                "root": [163.5, 252],
+                "soilCutY": 241,
+                "rootPolygons": [
+                  [
+                    [160, 241],
+                    [168, 241],
+                    [167, 249],
+                    [166, 252],
+                    [161, 252],
+                    [160, 249]
+                  ]
+                ]
+              },
+              {
+                "key": "lateral_branches",
+                "rect": [345, 350, 330, 350],
+                "root": [164.5, 252],
+                "soilCutY": 242,
+                "rootPolygons": [
+                  [
+                    [160, 242],
+                    [170, 242],
+                    [169, 249],
+                    [168, 252],
+                    [161, 252],
+                    [160, 249]
+                  ]
+                ]
+              },
+              {
+                "key": "crown_framework",
+                "rect": [675, 350, 330, 350],
+                "root": [164, 252],
+                "soilCutY": 242,
+                "rootPolygons": [
+                  [
+                    [159, 242],
+                    [170, 242],
+                    [169, 249],
+                    [168, 252],
+                    [160, 252],
+                    [159, 249]
+                  ]
+                ]
+              },
+              {
+                "key": "flower_buds",
+                "rect": [20, 700, 325, 350],
+                "root": [164, 256],
+                "soilCutY": 244,
+                "rootPolygons": [
+                  [
+                    [159, 244],
+                    [170, 244],
+                    [169, 253],
+                    [168, 256],
+                    [160, 256],
+                    [159, 253]
+                  ]
+                ]
+              },
+              {
+                "key": "flowering",
+                "rect": [345, 700, 330, 350],
+                "root": [164.5, 255],
+                "soilCutY": 244,
+                "rootPolygons": [
+                  [
+                    [160, 244],
+                    [170, 244],
+                    [169, 252],
+                    [168, 255],
+                    [161, 255],
+                    [160, 252]
+                  ]
+                ]
+              },
+              {
+                "key": "fruit_set",
+                "rect": [675, 700, 330, 350],
+                "root": [164, 255],
+                "soilCutY": 244,
+                "rootPolygons": [
+                  [
+                    [159, 244],
+                    [170, 244],
+                    [169, 252],
+                    [168, 255],
+                    [160, 255],
+                    [159, 252]
+                  ]
+                ]
+              },
+              {
+                "key": "fruit_swelling",
+                "rect": [20, 1050, 325, 370],
+                "root": [164, 281],
+                "soilCutY": 269,
+                "rootPolygons": [
+                  [
+                    [159, 269],
+                    [170, 269],
+                    [169, 278],
+                    [168, 281],
+                    [160, 281],
+                    [159, 278]
+                  ]
+                ]
+              },
+              {
+                "key": "red_break",
+                "rect": [345, 1050, 330, 370],
+                "root": [165.5, 281],
+                "soilCutY": 269,
+                "rootPolygons": [
+                  [
+                    [160, 269],
+                    [172, 269],
+                    [171, 278],
+                    [170, 281],
+                    [161, 281],
+                    [160, 278]
+                  ]
+                ]
+              },
+              {
+                "key": "bloom",
+                "rect": [675, 1050, 330, 370],
+                "root": [163.5, 280],
+                "soilCutY": 269,
+                "rootPolygons": [
+                  [
+                    [158, 269],
+                    [170, 269],
+                    [169, 277],
+                    [168, 280],
+                    [159, 280],
+                    [158, 277]
+                  ]
+                ]
+              }
+            ]
+          },
+          "facing": {
+            "rooting": "front",
+            "leaf_unfolding": "front",
+            "new_leaf_pair": "front",
+            "stem_extension": "front",
+            "lateral_branches": "front",
+            "crown_framework": "front",
+            "flower_buds": "front",
+            "flowering": "front",
+            "fruit_set": "front",
+            "fruit_swelling": "front",
+            "red_break": "front",
+            "bloom": "front"
+          }
+        },
+        "profile": {
+          "heightCm": [120, 180],
+          "habit": "bushy",
+          "spread": 0.8,
+          "variation": 0.12,
+          "sourceUrl": "https://plants.ces.ncsu.edu/plants/coffea-arabica/",
+          "calibration": "参考室内咖啡常维持4–6英尺的栽培高度，取约120–180厘米；保留分层对生叶与叶腋红果，不使用野生乔木极值。"
+        },
+        "bubbleCopy": {
+          "daily": ["成对的叶子展开，你也松松肩膀吧。", "先让眼睛休息片刻，再继续手边的事吧。"],
+          "greeting": {
+            "wave": [
+              "咖啡叶轻轻一挥，看到你啦。",
+              "这对小叶子，给你送个招呼。",
+              "叶边动了一下，我在这里。"
+            ],
+            "nod": ["咖啡点个头，慢慢回应你。", "嗯，枝梢轻轻俯了一下。", "站稳了，再应你一声。"],
+            "peek": [
+              "从这对绿叶之间，悄悄看你。",
+              "枝叶让出一点空隙，找到你啦。",
+              "小咖啡探过来，打个照面。"
+            ]
+          },
+          "recovering": {
+            "wave": "咖啡叶有点软，今天小小地挥。",
+            "nod": "慢慢点头，让枝叶缓一缓。",
+            "peek": "从垂下的叶边，轻轻看过来。"
+          },
+          "ended": "这株咖啡已经枯萎，绿叶与红果的变化仍留在花册里。",
+          "preview": {
+            "seedling": "一对新叶从中央展开，下面的叶子变得更深绿。",
+            "bud": "叶腋的小白花展开，像几颗小星星。",
+            "bloom": "叶腋的咖啡樱桃转红了，种子还藏在果肉里。"
+          }
+        },
+        "pixel": {
+          "colors": {
+            "P": "#ad4e44",
+            "p": "#d7775b",
+            "c": "#efa080",
+            "t": "#8c7851",
+            "g": "#637a4c",
+            "l": "#93a96d"
+          },
+          "plant": [
+            "......ll..ll........",
+            ".....llgttgll.......",
+            ".......lttl.........",
+            ".........tt.........",
+            "..llll...tt...llll..",
+            ".llggll..tt..llggll.",
+            "...lgglttttttlggl...",
+            "......Pp.tt.pP......",
+            "......pcPttPcp......",
+            ".......P.tt.P.......",
+            "..llll...tt...llll..",
+            ".llggll..tt..llggll.",
+            "...lgglttttttlggl...",
+            "......Pp.tt.pP......",
+            "......pcPttPcp......",
+            ".......P.tt.P.......",
+            ".........tt.........",
+            ".........tt........."
+          ],
+          "top": 3
+        }
+      },
+      "files": [
+        {
+          "path": "assets/plants/sequences/coffee.png",
+          "url": "https://raw.githubusercontent.com/zoezhu/little-garden/plant-library/files/dbfca332b82daa26c367f9f1658d24e7427041901c8730807d932f0b5b031bc8.bin",
+          "sha256": "27066843f46f0d83571c0d813fb9223ba9777ed240535fa4a40837a17535bd35",
+          "bytes": 1981051,
+          "encryption": {
+            "format": 1,
+            "sha256": "dbfca332b82daa26c367f9f1658d24e7427041901c8730807d932f0b5b031bc8",
+            "bytes": 1969006,
+            "compression": "gzip"
+          }
         }
       ]
     }

@@ -26,13 +26,19 @@ const expectedDays = {
   eggplant: [0, 2, 4, 7, 11, 15, 18, 21, 25, 30, 35, 40],
   pea: [0, 2, 4, 6, 9, 12, 14, 17, 20, 23, 26, 30],
   cotton: [0, 2, 4, 7, 11, 15, 19, 22, 24, 30, 38, 45],
+  pineapple: [0, 2, 4, 7, 11, 16, 21, 26, 31, 36, 42, 48],
+  'cape-gooseberry': [0, 2, 4, 7, 11, 15, 18, 21, 25, 30, 35, 40],
+  blueberry: [0, 2, 4, 7, 10, 13, 16, 20, 24, 28, 32, 36],
+  'red-okra': [0, 2, 4, 6, 9, 12, 15, 18, 22, 26, 30, 34],
+  coffee: [0, 2, 4, 7, 11, 15, 19, 24, 29, 34, 40, 46],
 };
 const crops = speciesList.filter((entry) => entry.category === 'crop');
+const rootedCrops = new Set(['pineapple', 'blueberry', 'coffee']);
 const empty = () => normalizeGarden({}, DEFAULT_SETTINGS);
 const terminalLabel = (kind) => (kind === 'cotton' ? '吐絮' : '成熟');
 
-test('the catalogue adds exactly ten complete crops beside the existing twenty flowers', () => {
-  assert.equal(speciesList.length, 30);
+test('the catalogue has fifteen complete crops beside the existing twenty flowers', () => {
+  assert.equal(speciesList.length, 35);
   assert.equal(new Set(speciesList.map((entry) => entry.id)).size, speciesList.length);
   assert.deepEqual(crops.map((entry) => entry.id).sort(), Object.keys(expectedDays).sort());
   for (const kind of crops) {
@@ -45,7 +51,7 @@ test('the catalogue adds exactly ten complete crops beside the existing twenty f
     assert.equal(kind.growthStages.at(-1).key, 'bloom');
     assert.equal(kind.growthStages.at(-1).label, terminalLabel(kind.id));
     assert.equal(kind.days, expectedDays[kind.id].at(-1));
-    assert.equal(kind.origin, '种子');
+    assert.equal(kind.origin, rootedCrops.has(kind.id) ? '已生根小苗' : '种子');
     assert.ok(kind.stages[0] > 0 && kind.stages[0] < kind.stages[1]);
     assert.ok(kind.stages[1] < kind.days);
     for (const [index, step] of kind.growthStages.entries()) {
@@ -56,6 +62,24 @@ test('the catalogue adds exactly ten complete crops beside the existing twenty f
       assert.ok(typeof kind[field] === 'string' && kind[field].trim());
     for (const field of ['genus', 'taxon', 'habitat']) assert.ok(kind.botany[field].trim());
     assert.equal(kind.botany.introductions.length, 3);
+  }
+});
+
+test('rooted crops begin at establishment without seed-emergence milestones', () => {
+  for (const kind of rootedCrops) {
+    const plant = create(kind, '', started);
+    const plan = stagePlan(kind);
+    assert.equal(stage(plant), '定植');
+    assert.equal(flowerFacing(plant).visualStage, 'rooting');
+    assert.equal(plan[0].growth, 0);
+    assert.equal(
+      plan.some((step) => ['emerging', 'sprouting', 'cotyledons'].includes(step.key)),
+      false,
+    );
+    advance(plant, started + 2 * DAY - 1, true);
+    assert.equal(stage(plant), '定植');
+    advance(plant, started + 2 * DAY, true);
+    assert.equal(stage(plant), plan[1].label);
   }
 });
 

@@ -381,6 +381,10 @@ test('every species has documented calibration and shared mapping preserves phys
   assert.ok(heightBase('tulip') > heightBase('daisy'));
   assert.ok(heightBase('daisy') > heightBase('lithops-lesliei'));
   assert.ok(heightBase('rheum-nobile') > heightBase('saussurea-laniceps'));
+  assert.ok(heightBase('coffee') > heightBase('blueberry'));
+  assert.ok(heightBase('cape-gooseberry') > heightBase('pineapple'));
+  assert.ok(heightBase('red-okra') > heightBase('blueberry'));
+  assert.ok(heightBase('corn') > heightBase('coffee'));
 });
 
 test('group references reject ids that would be repaired or made ambiguous during migration', () => {

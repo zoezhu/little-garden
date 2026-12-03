@@ -9,6 +9,8 @@ const { normalizeGarden } = require('../../src/domain/garden.cjs');
 const { mergeClusters } = require('../../src/domain/co-planting.cjs');
 const { create, DAY } = require('../../src/domain/lifecycle.cjs');
 const { DEFAULT_SETTINGS } = require('../../src/domain/preferences.cjs');
+const catalog = require('../../src/data/species.json');
+const crops = catalog.filter((kind) => kind.category === 'crop');
 
 const root = path.join(__dirname, '../..'),
   output = qaDirectory(root, 'crop-rendering'),
@@ -89,7 +91,7 @@ app.whenReady().then(async () => {
         }
         images[kind.id]=board.toDataURL('image/png').split(',')[1];reports.push({kind:kind.id,stages});
       }
-      const pots=document.createElement('canvas');pots.width=1500;pots.height=700;
+      const pots=document.createElement('canvas');pots.width=1500;pots.height=Math.ceil(crops.length/5)*350;
       const pc=pots.getContext('2d');pc.fillStyle='#f6f4eb';pc.fillRect(0,0,pots.width,pots.height);
       crops.forEach((kind,i)=>{
         const c=document.createElement('canvas');c.width=280;c.height=300;
@@ -118,7 +120,11 @@ app.whenReady().then(async () => {
       images['corn-pots']=cornPots.toDataURL('image/png').split(',')[1];
       return {reports,images,buriedRoots,animationBefore,animationAfter:painter.plantMeshAvailable('sunflower')};
     })()`);
-    assert.equal(result.reports.length, 10);
+    assert.deepEqual(
+      result.reports.map(({ kind }) => kind),
+      crops.map(({ id }) => id),
+      'every selectable crop renders all its authored stages',
+    );
     for (const check of result.buriedRoots)
       assert.ok(
         check.maxDifference <= 8,
@@ -145,9 +151,16 @@ app.whenReady().then(async () => {
         );
       }
     }
+    const mixedCases = [
+      { name: 'existing', kinds: ['sunflower', 'corn', 'pumpkin'] },
+      { name: 'low-crops', kinds: ['sunflower', 'pineapple', 'blueberry'] },
+      { name: 'tall-crops', kinds: ['sunflower', 'cape-gooseberry', 'red-okra', 'coffee'] },
+    ].flatMap(({ name, kinds }) =>
+      ['soil', 'cream'].map((pot) => ({ name, group: cluster(kinds, pot) })),
+    );
     const mixed = await win.webContents.executeJavaScript(`(()=>{
-      const cases=${JSON.stringify(['soil', 'cream'].map((pot) => cluster(['sunflower', 'corn', 'pumpkin'], pot)))}, reports=[], images={};
-      for(const group of cases){
+      const cases=${JSON.stringify(mixedCases)}, reports=[], images={};
+      for(const {name,group} of cases){
         const canvas=document.createElement('canvas');canvas.width=1100;canvas.height=620;
         const scene=shared.paintCluster(canvas,group),first=canvas.toDataURL();shared.paintCluster(canvas,group);
         const hits=scene.members.map(member=>{
@@ -156,10 +169,10 @@ app.whenReady().then(async () => {
               if(shared.clusterHit(scene,x,y)===member.id){found=true;break;}
           return {id:member.id,found};
         });
-        reports.push({pot:group.settings.pot,hits,stable:first===canvas.toDataURL(),rootBounds:scene.rootBounds});
+        reports.push({name,pot:group.settings.pot,hits,stable:first===canvas.toDataURL(),rootBounds:scene.rootBounds});
         const review=document.createElement('canvas');review.width=canvas.width;review.height=canvas.height;
         const ctx=review.getContext('2d');ctx.fillStyle='#f6f4eb';ctx.fillRect(0,0,review.width,review.height);
-        ctx.drawImage(canvas,0,0);images['mixed-'+group.settings.pot]=review.toDataURL('image/png').split(',')[1];
+        ctx.drawImage(canvas,0,0);images['mixed-'+name+'-'+group.settings.pot]=review.toDataURL('image/png').split(',')[1];
       }return {reports,images};
     })()`);
     for (const item of mixed.reports) {
@@ -185,7 +198,7 @@ app.whenReady().then(async () => {
       organicPreview.setView('overview');organicPreview.play();
       return {species:report, total:document.querySelectorAll('.plant-card').length, overviewVisible:!document.querySelector('#gallery').hidden};
     })()`);
-    assert.equal(preview.species.length, 30);
+    assert.equal(preview.species.length, catalog.length);
     for (const item of preview.species) {
       assert.ok(item.labels);
       if (result.reports.some(({ kind }) => kind === item.kind)) {
@@ -197,7 +210,10 @@ app.whenReady().then(async () => {
         );
       } else assert.equal(item.stages, 3);
     }
-    assert.equal(preview.total, 180);
+    assert.equal(
+      preview.total,
+      catalog.reduce((count, kind) => count + (kind.growthStages?.length || 3), 0),
+    );
     assert.equal(preview.overviewVisible, true, 'overview includes both flowers and crops');
     assert.deepEqual(errors, []);
     fs.writeFileSync(

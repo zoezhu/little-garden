@@ -201,7 +201,8 @@ app.whenReady().then(async () => {
     app.exit(1);
   }, 180000);
   try {
-    assert.equal(catalog.length, 30);
+    assert.ok(catalog.length > 0);
+    assert.equal(new Set(catalog.map((kind) => kind.id)).size, catalog.length);
     for (const kind of catalog) {
       for (const field of ['genus', 'taxon', 'habitat']) assert.ok(kind.botany[field]?.trim());
       assert.ok(kind.origin?.trim(), kind.id + ' planting origin');

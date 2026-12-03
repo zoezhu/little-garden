@@ -1,0 +1,146 @@
+{
+  "pineapple": {
+    "colors": {
+      "P": "#bd8e3e",
+      "p": "#e1b750",
+      "c": "#f2d483"
+    },
+    "plant": [
+      ".........l..........",
+      "......l..lg..l......",
+      ".......lglgll.......",
+      "........lggl........",
+      "........PPPP........",
+      ".......PpcppP.......",
+      "......PpPpPppP......",
+      "......PcpPpPpP......",
+      "......PpPpPcpP......",
+      "......PcpPpPpP......",
+      ".......PppppP.......",
+      "........PPPP........",
+      "..l......gg......l..",
+      "...lg....gg....gl...",
+      ".l..lgl..gg..lgl..l.",
+      "..lgl.lglgglgl.lgl..",
+      "....lgglgggglggl....",
+      "......lggggggl......",
+      ".........gg........."
+    ],
+    "top": 2
+  },
+  "cape-gooseberry": {
+    "colors": {
+      "P": "#bb965e",
+      "p": "#ddbf84",
+      "c": "#f1ddb0"
+    },
+    "plant": [
+      ".........ll.........",
+      "....ll...gl...ll....",
+      ".....lgl.gg.lgl.....",
+      "....gg..gggg..gg....",
+      "...PpP...gg...PpP...",
+      "..PpcpP..gg..PpcpP..",
+      "..PpcpP..gg..PpcpP..",
+      "...PpP...gg...PpP...",
+      "....P....gg....P....",
+      "...lll...gg...lll...",
+      "....lggl.gg.lggl....",
+      "......ggggggg.......",
+      "....PpP..gg..PpP....",
+      "...PpcpP.gg.PpcpP...",
+      "...PpcpP.gg.PpcpP...",
+      "....PpP..gg..PpP....",
+      ".....P...gg...P.....",
+      ".........gg........."
+    ],
+    "top": 3
+  },
+  "blueberry": {
+    "colors": {
+      "P": "#53638d",
+      "p": "#8199bc",
+      "c": "#bacbd9",
+      "t": "#97795b"
+    },
+    "plant": [
+      ".........ll.........",
+      "...ll....gl....ll...",
+      "..lggl...t....lggl..",
+      "...tt..lltl..tt.....",
+      "..PpPp..gtg..PpPp...",
+      "..pcpc...t...pcpc...",
+      "...PP....t....PP....",
+      "....t.ll.t.ll.t.....",
+      "...lltlgtttgtll.....",
+      "..lgl..ttttt..lgl...",
+      "...PpPp..t..PpPp....",
+      "...pcpc..t..pcpc....",
+      "....PP..ttt..PP.....",
+      ".......tt.tt........",
+      ".........tt........."
+    ],
+    "top": 6
+  },
+  "red-okra": {
+    "colors": {
+      "P": "#914d5f",
+      "p": "#bd6b79",
+      "c": "#dda0a5",
+      "t": "#965e5b"
+    },
+    "plant": [
+      ".........lg.........",
+      ".......lltl.........",
+      "...l.l...tt...l.l...",
+      "..llgll..tt..llgll..",
+      "....lggl.tt.lggl....",
+      "........tttt........",
+      ".....P...tt...P.....",
+      ".....pc..tt..cp.....",
+      ".....Ppc.tt.cpP.....",
+      "......Ppcgtgcp......",
+      ".......PpttpP.......",
+      "..l.l...gttg...l.l..",
+      ".llgll...tt...llgll.",
+      "...lggl..tt..lggl...",
+      ".......tttttt.......",
+      "......P..tt.........",
+      "......pc.tt.........",
+      ".......Pptt.........",
+      ".........tt........."
+    ],
+    "top": 2
+  },
+  "coffee": {
+    "colors": {
+      "P": "#ad4e44",
+      "p": "#d7775b",
+      "c": "#efa080",
+      "t": "#8c7851",
+      "g": "#637a4c",
+      "l": "#93a96d"
+    },
+    "plant": [
+      "......ll..ll........",
+      ".....llgttgll.......",
+      ".......lttl.........",
+      ".........tt.........",
+      "..llll...tt...llll..",
+      ".llggll..tt..llggll.",
+      "...lgglttttttlggl...",
+      "......Pp.tt.pP......",
+      "......pcPttPcp......",
+      ".......P.tt.P.......",
+      "..llll...tt...llll..",
+      ".llggll..tt..llggll.",
+      "...lgglttttttlggl...",
+      "......Pp.tt.pP......",
+      "......pcPttPcp......",
+      ".......P.tt.P.......",
+      ".........tt.........",
+      ".........tt........."
+    ],
+    "top": 3
+  }
+}

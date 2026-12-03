@@ -54,3 +54,39 @@ test('alpine silhouettes retain a low cushion, compact snow rosette and tall bra
   assert.ok(top['saussurea-laniceps'] > top['rheum-nobile'], 'snow rosette is shorter than tower');
   assert.ok(top['androsace-tapete'] > top['saussurea-laniceps'], 'cushion has no tall flower stem');
 });
+
+test('installed pixel updates override bundled crop and legacy flower previews', async () => {
+  const { paintPixelFlower } = await moduleReady;
+  const { plantCatalog } = await import('../../src/data/plant-library.js');
+  for (const kind of ['blueberry', 'sunflower']) {
+    const before = paint(kind);
+    paintPixelFlower(before.canvas, kind);
+    const original = plantCatalog.pixels[kind];
+    try {
+      plantCatalog.pixels[kind] = {
+        colors: { X: '#345678' },
+        plant: ['X'],
+        top: 1,
+      };
+      const updated = paint(kind);
+      paintPixelFlower(updated.canvas, kind);
+      assert.equal(updated.pixels.get('66,6'), '#345678');
+      assert.notDeepEqual(updated.pixels, before.pixels);
+    } finally {
+      if (original) plantCatalog.pixels[kind] = original;
+      else delete plantCatalog.pixels[kind];
+    }
+    const restored = paint(kind);
+    paintPixelFlower(restored.canvas, kind);
+    assert.deepEqual(restored.pixels, before.pixels);
+  }
+});
+
+test('unknown plants retain the existing sunflower fallback', async () => {
+  const { paintPixelFlower } = await moduleReady;
+  const fallback = paint('missing'),
+    sunflower = paint('sunflower');
+  paintPixelFlower(fallback.canvas, 'missing');
+  paintPixelFlower(sunflower.canvas, 'sunflower');
+  assert.deepEqual(fallback.pixels, sunflower.pixels);
+});
