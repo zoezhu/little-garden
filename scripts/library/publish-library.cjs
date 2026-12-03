@@ -105,6 +105,10 @@ function main(args = process.argv.slice(2)) {
     return;
   }
   if (build.manifest.format !== 2) throw Error('Only encrypted plant libraries can be published');
+  const licenseFile = path.join(root, 'LICENSE');
+  if (!fs.lstatSync(licenseFile).isFile())
+    throw Error('Plant library LICENSE must be a regular file');
+  const license = fs.readFileSync(licenseFile);
   const repository = git(root, ['remote', 'get-url', '--push', 'origin']);
   const branch = 'plant-library';
   const checkout = fs.mkdtempSync(path.join(os.tmpdir(), 'little-garden-library-publish-'));
@@ -143,11 +147,12 @@ function main(args = process.argv.slice(2)) {
     if (fs.existsSync(historical)) throw Error('This plant-library version is already published');
     fs.writeFileSync(historical, build.envelope, { flag: 'wx' });
     fs.writeFileSync(path.join(checkout, 'manifest.json'), build.envelope);
+    fs.writeFileSync(path.join(checkout, 'LICENSE'), license);
     fs.writeFileSync(
       path.join(checkout, 'README.md'),
-      '# 一小株植物库\n\n此分支提供独立于 App 安装包的植物内容。更新由应用检查，经用户确认后下载，下次启动生效。\n\nmanifest.json 是带 Ed25519 签名的当前清单；files/ 按密文 SHA-256 存放 AES-256-GCM 加密素材；versions/ 保留发布过的清单。图片只在应用内存中解密。此分支仅发布加密素材，不提交原图或素材密钥。\n',
+      '# 一小株植物库\n\n此分支提供独立于 App 安装包的植物内容。更新由应用检查，经用户确认后下载，下次启动生效。\n\nmanifest.json 是带 Ed25519 签名的当前清单；files/ 按密文 SHA-256 存放 AES-256-GCM 加密素材；versions/ 保留发布过的清单。图片只在应用内存中解密。此分支仅发布加密素材，不提交原图或素材密钥。\n\n## 版权与使用\n\n代码、应用和植物素材仅限非商业用途，允许个人非商业使用，禁止售卖、商业产品集成、广告变现及素材商用。完整条款见 [LICENSE](LICENSE)，第三方组件仍适用各自许可证。\n',
     );
-    git(checkout, ['add', 'manifest.json', 'README.md', 'files', 'versions']);
+    git(checkout, ['add', 'manifest.json', 'README.md', 'LICENSE', 'files', 'versions']);
     const message = path.join(checkout, '.git', 'library-message');
     fs.writeFileSync(message, `content: 发布植物库 ${build.manifest.version}\n`);
     git(checkout, ['commit', '-F', message]);

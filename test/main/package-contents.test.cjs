@@ -26,6 +26,7 @@ function fixture(t) {
     root = path.join(directory, 'project');
   t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
   write(root, 'package.json', JSON.stringify({ version: '1.0.2' }));
+  write(root, 'LICENSE', 'Noncommercial fixture license.\n');
   write(root, 'src/main/app.cjs', 'module.exports = "test fixture";');
   write(root, 'src/main/native/visibility.ps1', 'Write-Output "native fixture"');
   write(root, artworkFile, JSON.stringify(readArtwork()));
@@ -40,7 +41,7 @@ test('package contents inspect every required asset and actual unpacked native b
   const report = inspectPackage({ projectRoot: root, archive });
   assert.equal(report.passed, true);
   assert.equal(report.totals.assetFiles, runtimeAssets().length);
-  assert.equal(report.totals.sourceFiles, 3);
+  assert.equal(report.totals.sourceFiles, 4);
   assert.ok(report.totals.assetBytes > 0);
   assert.equal(report.totals.archiveBytes, fs.statSync(archive).size);
   const native = report.sourceFiles.find((file) => file.path.endsWith('.ps1'));
@@ -62,6 +63,7 @@ async function protectedFixture(t) {
   const { assets } = protectAssets(packed, readArtwork(root));
   write(packed, 'src/main/app.cjs', 'module.exports="test fixture";');
   const sources = [
+    'LICENSE',
     artworkFile,
     protectionFile,
     'src/main/app.cjs',
@@ -100,6 +102,29 @@ test('protected packages verify transformed code and every decrypted artwork aga
   assert.ok(report.totals.packagedAssetBytes > report.totals.assetBytes);
   for (const file of runtimeAssets(readArtwork(root)))
     assert.deepEqual(readAsset(archive, file), fs.readFileSync(path.join(root, file)));
+});
+
+test('protected packages reject a missing or rewritten license even with matching receipt hashes', async (t) => {
+  for (const scenario of ['missing-license', 'rewritten-license']) {
+    const { root, packed, archive, receipt, saveReceipt, pack } = await protectedFixture(t);
+    if (scenario === 'missing-license') fs.rmSync(path.join(packed, 'LICENSE'));
+    else {
+      const changed = Buffer.from('Different permission terms.\n'),
+        entry = receipt.sourceFiles.find((file) => file.path === 'LICENSE');
+      write(packed, 'LICENSE', changed);
+      entry.sha256 = sha(changed);
+      entry.bytes = changed.length;
+      saveReceipt();
+    }
+    await pack();
+    assert.throws(
+      () => inspectPackage({ projectRoot: root, archive }),
+      scenario === 'missing-license'
+        ? /Source files mismatch: missing \[LICENSE\]/
+        : /License content mismatch: LICENSE/,
+      scenario,
+    );
+  }
 });
 
 test('protected package audit rejects missing receipts, changed sources and changed build output', async (t) => {

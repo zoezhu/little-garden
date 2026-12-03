@@ -96,7 +96,9 @@ function transformJavaScript(source, file) {
 function stageRelease(projectRoot) {
   const root = path.resolve(projectRoot);
   const paths = protectionPaths(root);
-  const files = sourceFiles(root);
+  const license = path.join(root, 'LICENSE');
+  if (!fs.lstatSync(license).isFile()) throw Error('Release LICENSE must be a regular file');
+  const files = ['LICENSE', ...sourceFiles(root)];
   if (!files.includes(protectionModule))
     throw Error(`Missing runtime asset loader: ${protectionModule}`);
   const artwork = readArtwork(root);
@@ -170,7 +172,7 @@ function stageRelease(projectRoot) {
 
     const manifest = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
     const runtimeManifest = Object.fromEntries(
-      ['name', 'version', 'type', 'description', 'author', 'main']
+      ['name', 'version', 'type', 'description', 'author', 'license', 'main']
         .filter((field) => manifest[field] !== undefined)
         .map((field) => [field, manifest[field]]),
     );

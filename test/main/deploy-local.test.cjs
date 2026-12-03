@@ -450,13 +450,14 @@ test('deployment uses the shared complete asset check before any native signing 
   };
   write(root, artworkFile, JSON.stringify(artwork));
   write(root, 'src/main/app.cjs', 'test fixture');
+  write(root, 'LICENSE', 'Noncommercial fixture license.\n');
   for (const file of runtimeAssets(artwork)) write(root, file, 'fixture: ' + file);
   const oldBundle = await artworkBundle(root, 'legacy', { version: '1.0.1', legacy: true });
   fs.mkdirSync(path.dirname(config.active), { recursive: true });
   fs.renameSync(oldBundle, config.active);
   const packed = path.join(root, 'incoming-source');
   fs.mkdirSync(packed);
-  for (const entry of ['src', 'assets', 'package.json'])
+  for (const entry of ['src', 'assets', 'package.json', 'LICENSE'])
     fs.cpSync(path.join(root, entry), path.join(packed, entry), { recursive: true });
   fs.rmSync(path.join(packed, artwork.overviewVideo));
   const archive = path.join(config.incoming, 'Contents/Resources/app.asar');

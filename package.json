@@ -4,6 +4,7 @@
   "type": "module",
   "description": "在桌面上慢慢生长的小花",
   "author": "Bloom",
+  "license": "SEE LICENSE IN LICENSE",
   "main": "src/main/index.cjs",
   "scripts": {
     "start": "electron .",
@@ -29,6 +30,7 @@
   "build": {
     "appId": "local.bloom.companion",
     "productName": "一小株",
+    "copyright": "Copyright © 2026 zoezhu 及本项目的其他权利人",
     "npmRebuild": false,
     "afterPack": "./scripts/build/clean-package.cjs",
     "asarUnpack": [
@@ -41,7 +43,18 @@
       "src/**/*",
       "assets/icons/*.png",
       "assets/protected/*.bin",
+      "LICENSE",
       "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "node_modules/electron/dist/LICENSE",
+        "to": "licenses/Electron-LICENSE.txt"
+      },
+      {
+        "from": "node_modules/electron/dist/LICENSES.chromium.html",
+        "to": "licenses/Chromium-LICENSES.html"
+      }
     ],
     "electronFuses": {
       "runAsNode": false,

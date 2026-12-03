@@ -43,12 +43,14 @@ function fixture(t) {
       name: 'little-garden',
       version: '1.0.0',
       type: 'module',
+      license: 'SEE LICENSE IN LICENSE',
       main: 'src/main/app.cjs',
       scripts: { test: 'not shipped' },
       devDependencies: { test: 'not shipped' },
       build: { files: ['not shipped'] },
     }),
   );
+  write(root, 'LICENSE', 'Noncommercial fixture license.\n');
   const artwork = {
     icons: { app: 'assets/icons/app.png', tray: 'assets/icons/tray.png' },
     overviewVideo: 'assets/previews/plant-overview.mp4',
@@ -172,6 +174,7 @@ test('release staging contains encrypted assets and transformed modules while or
     name: 'little-garden',
     version: '1.0.0',
     type: 'module',
+    license: 'SEE LICENSE IN LICENSE',
     main: 'src/main/app.cjs',
   });
   assert.ok(!fs.readdirSync(stageRoot, { recursive: true }).some((file) => file.endsWith('.map')));

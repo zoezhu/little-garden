@@ -1,11 +1,24 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-// A local electronDist can retain Electron's example app. Remove that one
-// archive after our app has been packed and before electron-builder signs it.
+// Check third-party notices and remove Electron's example app before signing.
 module.exports = function cleanPackage({ appOutDir, packager }) {
   const resources = packager.getResourcesDir(appOutDir),
     starter = path.join(resources, 'default_app.asar');
+  for (const [original, packaged] of [
+    ['LICENSE', 'Electron-LICENSE.txt'],
+    ['LICENSES.chromium.html', 'Chromium-LICENSES.html'],
+  ]) {
+    const source = path.join(packager.projectDir, 'node_modules/electron/dist', original),
+      destination = path.join(resources, 'licenses', packaged);
+    for (const file of [source, destination])
+      if (!fs.lstatSync(file).isFile())
+        throw Error(`Expected a regular third-party license: ${file}`);
+    if (!fs.readFileSync(source).equals(fs.readFileSync(destination)))
+      throw Error(
+        `Packaged third-party license differs from the Electron distribution: ${packaged}`,
+      );
+  }
   let starterInfo;
   try {
     starterInfo = fs.lstatSync(starter);

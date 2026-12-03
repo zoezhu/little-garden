@@ -86,7 +86,9 @@ function inspectProtected({
   exactFiles(
     'Source files',
     sources,
-    files.filter((file) => file.path.startsWith('src/')).map((file) => file.path),
+    files
+      .filter((file) => file.path === 'LICENSE' || file.path.startsWith('src/'))
+      .map((file) => file.path),
   );
   exactFiles(
     'Runtime assets',
@@ -104,9 +106,12 @@ function inspectProtected({
     return fs.readFileSync(local);
   };
   const sourceChecks = receipt.sourceFiles.map((file) => {
-    if (sha256(localBytes(file.path)) !== file.inputSha256)
+    const original = localBytes(file.path);
+    if (sha256(original) !== file.inputSha256)
       throw Error(`Source changed after protected build: ${file.path}`);
     const bytes = readArchiveFile(archive, file.path);
+    if (file.path === 'LICENSE' && !bytes.equals(original))
+      throw Error('License content mismatch: LICENSE');
     if (sha256(bytes) !== file.sha256 || bytes.length !== file.bytes)
       throw Error(`Protected source content mismatch: ${file.path}`);
     return {
@@ -179,7 +184,7 @@ function inspectPackage({ projectRoot = root, archive, expectedVersion } = {}) {
   const paths = pathsForVersion(projectRoot, version);
   archive ??= path.join(paths.buildRoot, 'mac-arm64/一小株.app/Contents/Resources/app.asar');
   const files = archiveEntries(archive),
-    sources = sourceFiles(projectRoot),
+    sources = ['LICENSE', ...sourceFiles(projectRoot)],
     assets = runtimeAssets(readArtwork(projectRoot));
   const receiptFile = path.join(paths.buildRoot, 'protection-manifest.json'),
     protection = readProtection(archive),
@@ -207,7 +212,9 @@ function inspectPackage({ projectRoot = root, archive, expectedVersion } = {}) {
     exactFiles(
       'Source files',
       sources,
-      files.filter((file) => file.path.startsWith('src/')).map((file) => file.path),
+      files
+        .filter((file) => file.path === 'LICENSE' || file.path.startsWith('src/'))
+        .map((file) => file.path),
     );
     exactFiles(
       'Runtime assets',

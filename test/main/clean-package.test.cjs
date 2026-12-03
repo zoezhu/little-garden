@@ -13,13 +13,31 @@ function fixture(t, platform = 'darwin') {
         : path.join(appOutDir, 'resources');
   t.after(() => fs.rmSync(appOutDir, { recursive: true, force: true }));
   fs.mkdirSync(resources, { recursive: true });
+  const distribution = path.join(appOutDir, 'node_modules/electron/dist'),
+    licenses = path.join(resources, 'licenses');
+  fs.mkdirSync(distribution, { recursive: true });
+  fs.mkdirSync(licenses);
+  for (const [original, packaged, text] of [
+    ['LICENSE', 'Electron-LICENSE.txt', 'Original Electron copyright and permission notice'],
+    [
+      'LICENSES.chromium.html',
+      'Chromium-LICENSES.html',
+      '<html>Chromium third-party notices</html>',
+    ],
+  ]) {
+    fs.writeFileSync(path.join(distribution, original), text);
+    fs.writeFileSync(path.join(licenses, packaged), text);
+  }
   return {
     resources,
+    distribution,
+    licenses,
     application: path.join(resources, 'app.asar'),
     starter: path.join(resources, 'default_app.asar'),
     context: {
       appOutDir,
       packager: {
+        projectDir: appOutDir,
         getResourcesDir(directory) {
           assert.equal(directory, appOutDir);
           return resources;
@@ -48,7 +66,7 @@ test('an already clean package is unchanged', (t) => {
   fs.writeFileSync(f.application, 'real application');
   cleanPackage(f.context);
   cleanPackage(f.context);
-  assert.deepEqual(fs.readdirSync(f.resources), ['app.asar']);
+  assert.deepEqual(fs.readdirSync(f.resources).sort(), ['app.asar', 'licenses']);
   assert.equal(fs.readFileSync(f.application, 'utf8'), 'real application');
 });
 
@@ -69,4 +87,35 @@ test('cleanup never recursively removes a directory named like the starter archi
   fs.writeFileSync(path.join(f.starter, 'keep.txt'), 'keep');
   assert.throws(() => cleanPackage(f.context), /regular Electron starter archive/);
   assert.equal(fs.readFileSync(path.join(f.starter, 'keep.txt'), 'utf8'), 'keep');
+});
+
+test('packaging preserves complete Electron and Chromium notices on macOS and Windows', (t) => {
+  for (const platform of ['darwin', 'win32']) {
+    const f = fixture(t, platform);
+    fs.writeFileSync(f.application, 'real application');
+    cleanPackage(f.context);
+    for (const [original, packaged] of [
+      ['LICENSE', 'Electron-LICENSE.txt'],
+      ['LICENSES.chromium.html', 'Chromium-LICENSES.html'],
+    ])
+      assert.deepEqual(
+        fs.readFileSync(path.join(f.licenses, packaged)),
+        fs.readFileSync(path.join(f.distribution, original)),
+      );
+  }
+});
+
+test('packaging rejects missing or altered third-party notices even without a starter app', (t) => {
+  for (const filename of ['Electron-LICENSE.txt', 'Chromium-LICENSES.html']) {
+    const f = fixture(t),
+      notice = path.join(f.licenses, filename);
+    fs.writeFileSync(f.application, 'real application');
+    fs.unlinkSync(notice);
+    assert.throws(() => cleanPackage(f.context), { code: 'ENOENT' });
+    fs.writeFileSync(notice, 'A partial or replaced notice');
+    assert.throws(() => cleanPackage(f.context), /third-party license differs/);
+    fs.unlinkSync(notice);
+    fs.symlinkSync(path.join(f.distribution, 'LICENSE'), notice);
+    assert.throws(() => cleanPackage(f.context), /regular third-party license/);
+  }
 });
