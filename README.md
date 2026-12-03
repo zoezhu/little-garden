@@ -8,7 +8,7 @@
 
 ## 开始使用
 
-**[下载 macOS 安装包（Apple 芯片）](https://github.com/zoezhu/little-garden/releases/download/v1.1.0/little-garden-1.1.0-mac-arm64.dmg)** · [所有版本](https://github.com/zoezhu/little-garden/releases)
+**[下载 macOS 安装包（Apple 芯片）](https://github.com/zoezhu/little-garden/releases/download/v1.2.0/little-garden-1.2.0-mac-arm64.dmg)** · [所有版本](https://github.com/zoezhu/little-garden/releases)
 
 当前安装包适用于 Apple 芯片（M 系列）的 Mac。
 
@@ -18,7 +18,7 @@
 
 应用常驻菜单栏，不显示 Dock 图标。
 
-更新时下载新版安装包，退出应用后替换原应用即可，本机种植记录会保留。
+更新 App 时下载新版安装包，退出应用后替换原应用即可，本机种植记录会保留。从 v1.2.0 起，也可以在应用内单独更新植物库。
 
 ## 常用操作
 

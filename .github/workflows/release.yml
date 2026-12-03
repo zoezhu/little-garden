@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Existing version tag to publish, for example v1.1.0
+        description: Existing version tag to publish, for example v1.2.0
         required: true
         type: string
 
@@ -59,10 +59,12 @@ jobs:
         run: |
           node <<'NODE'
           const assert = require('node:assert/strict');
+          const fs = require('node:fs');
           const { version } = require('./package.json');
           assert.equal(process.env.RELEASE_TAG, `v${version}`);
           assert.equal(process.platform, 'darwin');
           assert.equal(process.arch, 'arm64');
+          fs.accessSync(`docs/releases/${process.env.RELEASE_TAG}.md`);
           NODE
 
       - name: Install locked dependencies
@@ -103,30 +105,8 @@ jobs:
             cd "$release_dir"
             shasum -a 256 "$installer" > SHA256SUMS.txt
           )
-          cat > "$RUNNER_TEMP/release-notes.md" <<'NOTES'
-          一小株（Little Garden）是一款桌面种植应用。把喜欢的花卉和农作物放在桌面上，看它们慢慢长大、开花或成熟。
-
-          ## v1.1.0 更新
-
-          - 新增 10 种农作物，每种都有 12 个成长阶段；选种时区分花卉和农作物，种下后可以一起合栽。
-          - 桌面最多同时显示 5 处植物，独株和一整丛合栽各占 1 处。
-          - 盛开或成熟超过 10 天的植物可以逐株隐藏，枯枝也可以隐藏，合栽成员可分别控制。隐藏期间暂停成长和缺席惩罚，外貌与记录保留，有空位时可恢复；合栽仍有成员显示时，恢复同丛成员不额外占名额。
-          - 三档显示尺寸整体调小，新种植物默认使用「中」。
-
-          ## 下载与安装
-
-          适用于 **Apple 芯片（M 系列）的 Mac**。
-
-          下载下方的 `.dmg` 安装包，打开后将「一小株」拖入「应用程序」。启动后点击菜单栏图标即可打开花房。
-
-          更新时先退出旧版，再替换应用，本机种植记录会保留。无需账号，可离线使用。
-
-          当前安装包尚未完成 Apple Developer ID 签名和公证，首次打开时 macOS 可能提示无法验证开发者。
-
-          附带 `SHA256SUMS.txt`，可用于核对安装包完整性。
-          NOTES
           gh release create "$RELEASE_TAG" \
             "$release_dir/$installer" "$release_dir/SHA256SUMS.txt" \
             --verify-tag --latest \
             --title "一小株 $RELEASE_TAG" \
-            --notes-file "$RUNNER_TEMP/release-notes.md"
+            --notes-file "docs/releases/$RELEASE_TAG.md"

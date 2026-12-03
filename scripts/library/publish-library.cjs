@@ -149,10 +149,7 @@ function main(args = process.argv.slice(2)) {
     );
     git(checkout, ['add', 'manifest.json', 'README.md', 'files', 'versions']);
     const message = path.join(checkout, '.git', 'library-message');
-    fs.writeFileSync(
-      message,
-      `content: 发布植物库 ${build.manifest.version}\n\nAI-Co-Authored-By: Codex\n`,
-    );
+    fs.writeFileSync(message, `content: 发布植物库 ${build.manifest.version}\n`);
     git(checkout, ['commit', '-F', message]);
     const commit = git(checkout, ['rev-parse', 'HEAD']);
     // Normal fast-forward push rejects a concurrent publication; never force.

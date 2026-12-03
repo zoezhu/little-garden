@@ -236,6 +236,13 @@ async function click(id) {
   await run(`document.querySelector('#${id}').click()`);
 }
 async function capture(name, win = settings) {
+  if (win === settings) {
+    await delay(150);
+    await run(
+      'document.querySelector("#plant-library").scrollIntoView({block:"start",behavior:"instant"}); new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))',
+      win,
+    );
+  }
   fs.writeFileSync(
     path.join(output, name),
     (await win.webContents.capturePage(undefined, { stayHidden: true, stayAwake: true })).toPNG(),

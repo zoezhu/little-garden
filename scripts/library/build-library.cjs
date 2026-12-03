@@ -79,7 +79,7 @@ function encryptedTransport(root, bytes, file) {
 function buildLibrary({
   root = projectRoot,
   version,
-  minAppVersion = '1.1.0',
+  minAppVersion = '1.2.0',
   publishedAt = new Date().toISOString(),
   notes = {},
   assetBaseURL = ASSET_BASE_URL,
